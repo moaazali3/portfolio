@@ -1,0 +1,30 @@
+:root {
+  /* Brand & Theme Colors */
+  --bg: #0B0B0D;
+  --ember: #FF6A1F;
+  --text: #E6E6E6;
+  --text-dim: #9A9A9F;
+  --green-qc: #2ECC71;
+
+  /* Structural / Dim Borders */
+  --border-dim: rgba(230, 230, 230, 0.08);
+  --border-dim-hover: rgba(255, 106, 31, 0.35);
+
+  /* Spacing Scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Typography Scale */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+}
+
