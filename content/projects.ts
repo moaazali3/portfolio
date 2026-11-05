@@ -376,10 +376,17 @@ export const LAB_ITEMS: LabItem[] = [
     techStack: ["Power BI", "DAX", "SQL", "Excel"],
     award: "Best Project Award - DEPI",
     image: {
-      src: "/assets/harvest/projects/qc/qc_landing.webp",
-      alt: "Executive Sales Intelligence Analytics",
-      caption: "Cohort & Revenue Forecasting Dashboard",
+      src: "/assets/harvest/projects/sales/sales_dashboard.png",
+      alt: "Sales Data Analytics Dashboard — Power BI",
+      caption: "Power BI · DEPI Best Project award",
     },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/sales/sales_dashboard.png",
+        alt: "Sales Data Analytics Dashboard — Power BI",
+        caption: "Power BI · DEPI Best Project award",
+      },
+    ],
   },
 ];
 
