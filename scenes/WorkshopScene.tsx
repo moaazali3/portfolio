@@ -330,13 +330,15 @@ function ProjectToken({
   const capRef = useRef<THREE.Mesh | null>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const [hovered, setHovered] = useState(false);
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastClickTimeRef = useRef<number>(0);
 
   const isSelected = activeProjectIndex === index;
   const isOtherFaded = activeProjectIndex !== null && !isSelected;
   const isWorkshop = activeProjectIndex === null;
 
   const baseX = (index - (total - 1) / 2) * TOKEN_SPACING;
-  const baseRestingY = 1.04;
+  const baseRestingY = 1.045; // Group positioned resting on desk surface (desk top Y=1.015)
 
   useFrame(({ clock }, delta) => {
     if (!meshRef.current) return;
@@ -348,12 +350,15 @@ function ProjectToken({
         const focusFloat = Math.sin(time * 2.2) * 0.015;
         meshRef.current.position.y = THREE.MathUtils.lerp(
           meshRef.current.position.y,
-          baseRestingY + 0.12 + focusFloat,
+          0.1 + focusFloat,
           0.12
         );
       } else {
-        meshRef.current.position.y = baseRestingY + 0.1;
+        meshRef.current.position.y = 0.08;
       }
+      meshRef.current.position.x = THREE.MathUtils.lerp(meshRef.current.position.x, 0, 0.1);
+      meshRef.current.rotation.z = THREE.MathUtils.lerp(meshRef.current.rotation.z, 0, 0.1);
+      meshRef.current.scale.set(1, 1, 1);
     } else {
       meshRef.current.rotation.y = THREE.MathUtils.lerp(
         meshRef.current.rotation.y,
@@ -361,62 +366,108 @@ function ProjectToken({
         0.1
       );
 
-      // Baseline gentle float
+      // Baseline gentle float in workshop mode
       const idleFloat =
         quality !== "low" && isWorkshop
-          ? Math.sin(time * 1.5 + index * 0.9) * 0.008
+          ? Math.sin(time * 1.5 + index * 0.9) * 0.005
           : 0;
 
-      const targetY = hovered && isWorkshop ? baseRestingY + 0.07 : baseRestingY + idleFloat;
+      const targetY = hovered && isWorkshop ? 0.04 : idleFloat;
       meshRef.current.position.y = THREE.MathUtils.lerp(
         meshRef.current.position.y,
         targetY,
         0.15
       );
 
-      // 3. Unique Micro-signatures in Workshop Mode
+      // Unique Micro-signatures in Workshop Mode (strictly subtle & bounded; ZERO emissive modulation)
       if (isWorkshop && quality !== "low") {
         if (index === 0) {
-          // Token 1 (QC.System): brief emissive blink every ~5.5s
-          const cycle = time % 5.5;
-          const isBlink = cycle > 5.15 && cycle < 5.32;
-          if (materialRef.current) {
-            materialRef.current.emissiveIntensity = isBlink ? 0.8 : hovered ? 0.5 : 0.15;
-          }
+          // Token 1 (QC.System): subtle micro-tilt
+          meshRef.current.rotation.z = Math.sin(time * 1.2) * 0.02;
+          meshRef.current.position.x = 0;
         } else if (index === 1) {
-          // Token 2 (Ludova): breathing scale pulse
-          const breath = 1.0 + Math.sin(time * 2.1) * 0.055;
+          // Token 2 (Ludova): gentle breathing scale pulse (bounded ±2%)
+          const breath = 1.0 + Math.sin(time * 1.8) * 0.02;
           meshRef.current.scale.set(breath, breath, breath);
+          meshRef.current.position.x = 0;
+          meshRef.current.rotation.z = 0;
         } else if (index === 2) {
           // Token 3 (FPL Scout): subtle heat-shimmer micro-wobble
-          const shimmer = Math.sin(time * 8.5) * 0.0035;
-          meshRef.current.position.x = baseX + shimmer;
-        } else if (index === 3 && capRef.current) {
-          // Token 4 (Game Recommender): rotating top disc cap
-          capRef.current.rotation.y += delta * 0.5;
+          // Tiny bounded horizontal oscillation (max 0.004 units = 4mm) strictly centered at 0
+          const shimmer = Math.sin(time * 3.5) * 0.004;
+          meshRef.current.position.x = shimmer;
+          meshRef.current.rotation.z = 0;
+          meshRef.current.scale.set(1, 1, 1);
+        } else if (index === 3) {
+          meshRef.current.position.x = 0;
+          meshRef.current.rotation.z = 0;
+          meshRef.current.scale.set(1, 1, 1);
+          if (capRef.current) {
+            // Token 4 (Game Recommender): rotating top disc cap
+            capRef.current.rotation.y += delta * 0.4;
+          }
         }
+      } else {
+        meshRef.current.position.x = 0;
+        meshRef.current.rotation.z = 0;
+        meshRef.current.scale.set(1, 1, 1);
       }
     }
   });
 
   const handleClick = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
+    const now = performance.now();
+    if (now - lastClickTimeRef.current < 250) {
+      return;
+    }
+    lastClickTimeRef.current = now;
     onSelect(index);
   };
 
+  const handlePointerOver = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setHovered(true);
+  };
+
+  const handlePointerOut = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+    }
+    // 60ms exit hysteresis to eliminate edge flicker
+    hoverTimerRef.current = setTimeout(() => {
+      setHovered(false);
+      hoverTimerRef.current = null;
+    }, 60);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
   return (
     <group position={[baseX, baseRestingY, 0.2]}>
+      {/* Invisible expanded hitbox for generous, tremble-proof raycasting (~1.55x radius, taller) */}
       <mesh
-        ref={meshRef}
+        position={[0, 0.03, 0]}
         onClick={handleClick}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHovered(true);
-        }}
-        onPointerOut={() => {
-          setHovered(false);
-        }}
+        onPointerOver={handlePointerOver}
+        onPointerOut={handlePointerOut}
       >
+        <cylinderGeometry args={[0.2, 0.2, 0.14, 16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
+      {/* Visual Token Mesh */}
+      <mesh ref={meshRef}>
         <cylinderGeometry args={[0.13, 0.13, 0.06, 24]} />
         <meshStandardMaterial
           ref={materialRef}
@@ -446,7 +497,7 @@ function ProjectToken({
 
       {hovered && isWorkshop && (
         <Html
-          position={[0, 0.32, 0]}
+          position={[0, 0.22, 0]}
           center
           distanceFactor={6.5}
           style={{ pointerEvents: "none" }}
@@ -535,7 +586,7 @@ function LabShelfItem({
         ? Math.sin(clock.elapsedTime * 1.2 + index * 1.1) * 0.005
         : 0;
 
-    const targetY = hovered && isWorkshop ? baseShelfY + 0.05 : baseShelfY + idleFloat;
+    const targetY = hovered && isWorkshop ? 0.03 : idleFloat;
     meshRef.current.position.y = THREE.MathUtils.lerp(
       meshRef.current.position.y,
       targetY,
@@ -825,10 +876,17 @@ export default function WorkshopScene() {
 
   const isFocus = activeProjectIndex !== null;
   const isScrollEnabled = quality !== "low" && !isFocus;
+  const lastSelectRef = useRef<{ index: number; time: number }>({ index: -1, time: 0 });
 
   const switchProject = (targetIndex: number, navDirection?: "next" | "prev") => {
     if (isTransitioning) return;
     if (activeProjectIndex === targetIndex) return;
+
+    const now = performance.now();
+    if (lastSelectRef.current.index === targetIndex && now - lastSelectRef.current.time < 250) {
+      return;
+    }
+    lastSelectRef.current = { index: targetIndex, time: now };
 
     const fromIdx = activeProjectIndex;
 

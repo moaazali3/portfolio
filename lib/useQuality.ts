@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export type QualityLevel = "low" | "high";
+export type QualityLevel = "low" | "medium" | "high";
 
 /**
  * Quality scaling hook that dynamically tunes WebGL render parameters
@@ -27,11 +27,12 @@ export function useQuality(): QualityLevel {
     const dpr = window.devicePixelRatio || 1;
 
     // Mobile / coarse pointer check
-    // (Future mobile detection: can expand with navigator.userAgentData / touch checks here)
     const isCoarse = window.matchMedia("(pointer: coarse)").matches;
 
     if (cores < 4 || (isCoarse && dpr > 2.5)) {
       setQuality("low");
+    } else if (cores < 8 || isCoarse) {
+      setQuality("medium");
     } else {
       setQuality("high");
     }
@@ -39,4 +40,3 @@ export function useQuality(): QualityLevel {
 
   return quality;
 }
-
