@@ -1,6 +1,6 @@
 import React from "react";
 import dynamic from "next/dynamic";
-import IntroCanvas from "@/components/IntroCanvas";
+import ForgeIntro from "@/components/ForgeIntro";
 import WorkshopScene from "@/scenes/WorkshopScene";
 
 // Lazy-load below-the-fold content sections to optimize initial bundle and TBT
@@ -20,10 +20,10 @@ export default function Home() {
         width: "100%",
       }}
     >
-      {/* Scene 0: Intro section containing IntroCanvas */}
+      {/* Scene 0: The Forge Intro */}
       <section
         id="intro"
-        aria-label="Introduction"
+        aria-label="The Forge — Interactive Introduction"
         style={{
           minHeight: "100vh",
           width: "100%",
@@ -32,7 +32,7 @@ export default function Home() {
           overflow: "hidden",
         }}
       >
-        <IntroCanvas />
+        <ForgeIntro />
       </section>
 
       {/* Scene 1: Workshop 3D Interactive Scene */}
