@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 420" width="500" height="420" fill="none">
+  <!-- Foundwerks Official Vertical Logo Lockup -->
+  <!-- Isometric Cube Mark -->
+  <g transform="translate(60, 20)">
+    <!-- NAVY F COMPONENT (#042C53) -->
+    <!-- F Top Face Upper Arm -->
+    <path d="M190 20 L310 90 L250 125 L190 90 L130 125 L70 90 Z" fill="#042C53"/>
+    
+    <!-- F Left Face Top & Vertical Spine -->
+    <path d="M70 90 L130 125 L130 175 L70 140 Z" fill="#042C53"/>
+    <!-- F Left Stem Lower Corner -->
+    <path d="M70 160 L130 195 L130 270 L70 235 Z" fill="#042C53"/>
+    
+    <!-- F Top Arm Notch / Inner Face -->
+    <path d="M190 90 L250 125 L210 148 L170 125 L170 98 Z" fill="#03213F"/>
+
+    <!-- AMBER / GOLD COMPONENT (#EA951B / #EF9F27) -->
+    <!-- Center Interlocking 3D Block -->
+    <!-- Top facet of center block -->
+    <path d="M190 135 L245 167 L190 198 L135 167 Z" fill="#F3A83B"/>
+    <!-- Left facet of center block -->
+    <path d="M135 167 L190 198 L190 268 L135 237 Z" fill="#EA951B"/>
+    <!-- Right facet of center block -->
+    <path d="M190 198 L245 167 L245 237 L190 268 Z" fill="#D47E0E"/>
+
+    <!-- Bottom Amber Chevron Base -->
+    <path d="M135 255 L190 286 L245 255 L300 286 L190 350 L80 286 Z" fill="#EA951B"/>
+    <!-- Bottom Amber Right Face -->
+    <path d="M190 286 L300 286 L300 215 L355 183 L355 255 L190 350 Z" fill="#D47E0E"/>
+
+    <!-- Upper Right Amber Facet on Cube -->
+    <path d="M265 140 L355 88 L355 160 L265 212 Z" fill="#EA951B"/>
+    <!-- Top Rim of Upper Right Facet -->
+    <path d="M265 140 L320 108 L355 88 L300 120 Z" fill="#F3A83B"/>
+  </g>
+
+  <!-- Wordmark: Foundwerks -->
+  <text x="250" y="390" font-family="'Manrope', 'Plus Jakarta Sans', -apple-system, sans-serif" font-size="52" font-weight="700" fill="#042C53" text-anchor="middle" letter-spacing="-0.03em">Foundwerks</text>
+</svg>

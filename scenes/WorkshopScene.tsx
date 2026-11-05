@@ -1071,7 +1071,7 @@ export default function WorkshopScene() {
     const handleScroll = () => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
-      const scrollableDistance = rect.height - window.innerHeight;
+      const scrollableDistance = window.innerHeight;
 
       if (scrollableDistance > 0) {
         const progress = Math.max(0, Math.min(1, -rect.top / scrollableDistance));
@@ -1108,12 +1108,12 @@ export default function WorkshopScene() {
       style={{
         position: "relative",
         width: "100%",
-        height: isScrollEnabled ? "250vh" : "100vh",
+        height: "100vh",
       }}
     >
       <div
         style={{
-          position: isScrollEnabled ? "sticky" : "relative",
+          position: "relative",
           top: 0,
           width: "100%",
           height: "100vh",

@@ -11,7 +11,7 @@ export default function AboutSection() {
         width: "100%",
         borderBottom: "1px solid var(--border-dim)",
         backgroundColor: "var(--bg)",
-        padding: "clamp(80px, 10vw, 140px) var(--space-xl)",
+        padding: "clamp(48px, 6vw, 80px) var(--space-xl) clamp(80px, 10vw, 140px)",
         position: "relative",
       }}
     >
@@ -152,3 +152,4 @@ export default function AboutSection() {
     </section>
   );
 }
+

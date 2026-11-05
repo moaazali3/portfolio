@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 80" width="70" height="80" fill="none">
+  <!-- Isometric Cube Mark: Interlocking F/W geometry in Navy and Amber -->
+  <g transform="translate(0, 2)">
+    <!-- Top Face / Upper F-arm -->
+    <path d="M35 5 L65 22.3 L35 39.6 L5 22.3 Z" fill="#185FA5"/>
+    <path d="M35 12 L55 23.5 L35 35 L15 23.5 Z" fill="#0C447C"/>
+    
+    <!-- Left Face: F stem & structural notch -->
+    <path d="M5 22.3 L35 39.6 L35 74.2 L5 56.9 Z" fill="#0C447C"/>
+    <path d="M12 30 L28 39.2 L28 50 L12 40.8 Z" fill="#042C53"/>
+    <path d="M12 55 L28 64.2 L28 70 L12 60.8 Z" fill="#042C53"/>
+
+    <!-- Right Face: W interlocking facets -->
+    <path d="M35 39.6 L65 22.3 L65 56.9 L35 74.2 Z" fill="#042C53"/>
+    <path d="M42 43.6 L58 34.4 L58 46 L42 55.2 Z" fill="#EF9F27"/>
+    <path d="M42 59.2 L58 50 L58 61.6 L42 70.8 Z" fill="#185FA5"/>
+
+    <!-- Outline -->
+    <path d="M35 5 L65 22.3 L65 56.9 L35 74.2 L5 56.9 L5 22.3 Z" stroke="#042C53" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M35 39.6 L35 74.2 M35 39.6 L5 22.3 M35 39.6 L65 22.3" stroke="#042C53" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>
