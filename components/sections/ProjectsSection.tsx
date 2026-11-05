@@ -1,6 +1,15 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Reveal from "@/components/Reveal";
-import { PROJECTS } from "@/content/projects";
+import { PROJECTS, LAB_ITEMS, Project, LabItem, ProjectMedia } from "@/content/projects";
+import {
+  playClickSound,
+  playHoverTickSound,
+  playFocusSnapSound,
+  playSwooshSound,
+} from "@/lib/audio";
 
 const PROJECT_ACCENTS: Record<string, string> = {
   "qc-system": "#2ECC71",
@@ -9,7 +18,74 @@ const PROJECT_ACCENTS: Record<string, string> = {
   "game-recommender": "#E67E22",
 };
 
+interface ActiveFocusProject {
+  project: Project | LabItem;
+  accent: string;
+  isLab?: boolean;
+}
+
+function getProjectGallery(item: Project | LabItem): ProjectMedia[] {
+  if ("gallery" in item && item.gallery && item.gallery.length > 0) {
+    return item.gallery;
+  }
+  if ("primaryImage" in item) {
+    return [item.primaryImage];
+  }
+  if ("image" in item) {
+    return [item.image];
+  }
+  return [];
+}
+
 export default function ProjectsSection() {
+  const [activeFocus, setActiveFocus] = useState<ActiveFocusProject | null>(null);
+  const [activeMediaIdx, setActiveMediaIdx] = useState<number>(0);
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+
+  // Keyboard navigation inside focus mode panel
+  useEffect(() => {
+    if (!activeFocus) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        playClickSound();
+        setActiveFocus(null);
+      } else if (e.key === "ArrowRight") {
+        const gallery = getProjectGallery(activeFocus.project);
+        if (gallery.length > 0) {
+          setActiveMediaIdx((curr) => (curr + 1) % gallery.length);
+          playHoverTickSound();
+        }
+      } else if (e.key === "ArrowLeft") {
+        const gallery = getProjectGallery(activeFocus.project);
+        if (gallery.length > 0) {
+          setActiveMediaIdx((curr) => (curr - 1 + gallery.length) % gallery.length);
+          playHoverTickSound();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    // Prevent background scrolling while modal is open
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [activeFocus]);
+
+  const openFocusMode = (item: Project | LabItem, accent: string, isLab = false) => {
+    playFocusSnapSound();
+    setActiveFocus({ project: item, accent, isLab });
+    setActiveMediaIdx(0);
+  };
+
+  const closeFocusMode = () => {
+    playClickSound();
+    setActiveFocus(null);
+  };
+
   return (
     <section
       id="projects"
@@ -18,28 +94,22 @@ export default function ProjectsSection() {
         width: "100%",
         borderBottom: "1px solid var(--border-dim)",
         backgroundColor: "var(--bg)",
-        padding: "clamp(80px, 10vw, 140px) var(--space-xl)",
+        padding: "clamp(64px, 8vw, 120px) var(--space-xl)",
         position: "relative",
       }}
     >
       <div
         style={{
-          maxWidth: "1080px",
+          maxWidth: "1140px",
           margin: "0 auto",
           display: "flex",
           flexDirection: "column",
-          gap: "clamp(36px, 6vw, 64px)",
+          gap: "clamp(48px, 6vw, 72px)",
         }}
       >
         {/* Section Header */}
         <Reveal>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
-            }}
-          >
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             <div
               style={{
                 display: "flex",
@@ -48,58 +118,69 @@ export default function ProjectsSection() {
                 fontFamily: "monospace",
                 fontSize: "var(--text-xs)",
                 color: "var(--ember)",
-                letterSpacing: "2px",
+                letterSpacing: "2.5px",
                 textTransform: "uppercase",
               }}
             >
               <span>// 02</span>
               <span style={{ color: "var(--text-dim)" }}>:</span>
-              <span>CASE STUDIES</span>
+              <span>FLAGSHIP ARCHITECTURES</span>
             </div>
             <h2
               id="projects-heading"
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: "clamp(28px, 4vw, 40px)",
+                fontSize: "clamp(28px, 4vw, 42px)",
                 fontWeight: 600,
                 color: "var(--text)",
                 letterSpacing: "-0.5px",
+                margin: 0,
               }}
             >
-              Featured Engineering Projects
+              Featured Engineering Case Studies
             </h2>
           </div>
         </Reveal>
 
-        {/* Detailed Projects List */}
+        {/* 4 Flagship Project Cards */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "clamp(32px, 5vw, 48px)",
+            gap: "clamp(36px, 5vw, 56px)",
           }}
         >
           {PROJECTS.map((project, idx) => {
             const accent = PROJECT_ACCENTS[project.id] || "var(--ember)";
             const formattedIndex = String(idx + 1).padStart(2, "0");
+            const isHovered = hoveredCard === project.id;
 
             return (
-              <Reveal key={project.id} delay={idx * 100}>
+              <Reveal key={project.id} delay={idx * 80}>
                 <article
+                  onMouseEnter={() => {
+                    setHoveredCard(project.id);
+                    playHoverTickSound();
+                  }}
+                  onMouseLeave={() => setHoveredCard(null)}
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.015)",
-                    border: "1px solid var(--border-dim)",
+                    backgroundColor: "rgba(18, 19, 24, 0.65)",
+                    border: isHovered ? `1px solid ${accent}55` : "1px solid var(--border-dim)",
                     borderRadius: "4px",
-                    padding: "clamp(24px, 4vw, 44px)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "24px",
+                    padding: "clamp(24px, 3.5vw, 40px)",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))",
+                    gap: "clamp(24px, 4vw, 40px)",
                     position: "relative",
                     overflow: "hidden",
-                    transition: "border-color 0.25s, background-color 0.25s",
+                    transition: "border-color 0.25s, box-shadow 0.25s, transform 0.25s",
+                    transform: isHovered ? "translateY(-3px)" : "translateY(0)",
+                    boxShadow: isHovered
+                      ? `0 16px 48px rgba(0, 0, 0, 0.7), 0 0 24px ${accent}15`
+                      : "none",
                   }}
                 >
-                  {/* Subtle Accent Glow Indicator */}
+                  {/* Subtle Accent Glow Indicator Strip */}
                   <div
                     style={{
                       position: "absolute",
@@ -111,202 +192,935 @@ export default function ProjectsSection() {
                     }}
                   />
 
-                  {/* Top Bar: Index, Period, Live Link */}
+                  {/* Left Column: Framed Primary Visual with Technical Treatment */}
+                  <div
+                    onClick={() => openFocusMode(project, accent)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Inspect ${project.name} full media gallery`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        openFocusMode(project, accent);
+                      }
+                    }}
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      aspectRatio: "16 / 9.5",
+                      borderRadius: "3px",
+                      overflow: "hidden",
+                      border: "1px solid rgba(255, 255, 255, 0.08)",
+                      backgroundColor: "#101116",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {/* Technical Corner Brackets */}
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "6px",
+                        left: "6px",
+                        width: "10px",
+                        height: "10px",
+                        borderTop: `2px solid ${accent}`,
+                        borderLeft: `2px solid ${accent}`,
+                        zIndex: 3,
+                        pointerEvents: "none",
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: "6px",
+                        right: "6px",
+                        width: "10px",
+                        height: "10px",
+                        borderBottom: `2px solid ${accent}`,
+                        borderRight: `2px solid ${accent}`,
+                        zIndex: 3,
+                        pointerEvents: "none",
+                      }}
+                    />
+
+                    {/* Brand Logo Badge (if available, e.g. FPL Scout, Ludova) */}
+                    {project.logoSrc && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "10px",
+                          right: "10px",
+                          zIndex: 4,
+                          padding: "4px 8px",
+                          backgroundColor: "rgba(18, 19, 24, 0.85)",
+                          backdropFilter: "blur(6px)",
+                          border: `1px solid ${accent}4D`,
+                          borderRadius: "2px",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        <Image
+                          src={project.logoSrc}
+                          alt={`${project.name} logo`}
+                          width={18}
+                          height={18}
+                          style={{ objectFit: "contain" }}
+                        />
+                        <span
+                          style={{
+                            fontFamily: "monospace",
+                            fontSize: "10px",
+                            letterSpacing: "1px",
+                            color: "#FFFFFF",
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          Verified System
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Primary Screenshot with next/image */}
+                    <Image
+                      src={project.primaryImage.src}
+                      alt={project.primaryImage.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 540px)"
+                      priority={idx === 0}
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      style={{
+                        objectFit: "cover",
+                        objectPosition: "top center",
+                        transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s",
+                        transform: isHovered ? "scale(1.03)" : "scale(1)",
+                        filter: "contrast(1.03) saturate(1.02)",
+                      }}
+                    />
+
+                    {/* Hover Inspect Overlay */}
+                    <div
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        backgroundColor: "rgba(10, 11, 14, 0.65)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        opacity: isHovered ? 1 : 0,
+                        transition: "opacity 0.2s ease-out",
+                        zIndex: 2,
+                        backdropFilter: "blur(2px)",
+                      }}
+                    >
+                      <span
+                        style={{
+                          padding: "8px 16px",
+                          backgroundColor: `${accent}2A`,
+                          border: `1px solid ${accent}`,
+                          color: "#FFFFFF",
+                          fontFamily: "monospace",
+                          fontSize: "11px",
+                          letterSpacing: "1px",
+                          textTransform: "uppercase",
+                          borderRadius: "2px",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Inspect Architecture &amp; Media ({project.gallery.length} Views) ↗
+                      </span>
+                    </div>
+
+                    {/* Bottom Monospace Caption Bar */}
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        padding: "6px 12px",
+                        backgroundColor: "rgba(10, 11, 14, 0.85)",
+                        backdropFilter: "blur(6px)",
+                        borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+                        zIndex: 3,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: "monospace",
+                          fontSize: "10px",
+                          color: "var(--text-dim)",
+                          letterSpacing: "0.5px",
+                        }}
+                      >
+                        {project.primaryImage.caption || "System Overview"}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: "monospace",
+                          fontSize: "10px",
+                          color: accent,
+                          fontWeight: 600,
+                        }}
+                      >
+                        CLICK TO EXPAND
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Project Architecture & Details */}
                   <div
                     style={{
                       display: "flex",
+                      flexDirection: "column",
                       justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      flexWrap: "wrap",
-                      gap: "12px",
+                      gap: "18px",
                     }}
                   >
+                    <div>
+                      {/* Top Bar: Index, Period, Live Link */}
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginBottom: "10px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "10px",
+                            fontFamily: "monospace",
+                            fontSize: "var(--text-xs)",
+                            color: "var(--text-dim)",
+                            letterSpacing: "1px",
+                          }}
+                        >
+                          <span style={{ color: accent, fontWeight: 700 }}>
+                            {formattedIndex}
+                          </span>
+                          <span>/</span>
+                          <span>{project.period}</span>
+                        </div>
+
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playClickSound();
+                          }}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            padding: "6px 14px",
+                            fontSize: "11px",
+                            fontFamily: "monospace",
+                            letterSpacing: "1px",
+                            textTransform: "uppercase",
+                            color: "#FFFFFF",
+                            backgroundColor: `${accent}1A`,
+                            border: `1px solid ${accent}66`,
+                            borderRadius: "2px",
+                            textDecoration: "none",
+                            transition: "background-color 0.2s",
+                          }}
+                        >
+                          <span>Repository</span>
+                          <span>↗</span>
+                        </a>
+                      </div>
+
+                      {/* Title & Tagline */}
+                      <h3
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          fontSize: "clamp(22px, 2.5vw, 30px)",
+                          fontWeight: 600,
+                          color: "var(--text)",
+                          marginBottom: "6px",
+                        }}
+                      >
+                        {project.name}
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: "13px",
+                          color: accent,
+                          fontFamily: "monospace",
+                          letterSpacing: "0.5px",
+                          marginBottom: "12px",
+                        }}
+                      >
+                        {project.tagline}
+                      </p>
+
+                      {/* Description */}
+                      <p
+                        style={{
+                          fontSize: "14px",
+                          lineHeight: 1.65,
+                          color: "var(--text)",
+                          marginBottom: "16px",
+                        }}
+                      >
+                        {project.description}
+                      </p>
+
+                      {/* Architectural Breakdown (Engine & Surface) */}
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
+                          gap: "12px",
+                          padding: "14px",
+                          backgroundColor: "rgba(0, 0, 0, 0.35)",
+                          border: "1px solid rgba(255, 255, 255, 0.04)",
+                          borderRadius: "2px",
+                          marginBottom: "16px",
+                        }}
+                      >
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "10px",
+                              fontFamily: "monospace",
+                              letterSpacing: "1px",
+                              textTransform: "uppercase",
+                              color: "var(--text-dim)",
+                              marginBottom: "4px",
+                            }}
+                          >
+                            // Engine &amp; Data Pipeline
+                          </div>
+                          <p
+                            style={{
+                              fontSize: "12px",
+                              lineHeight: 1.5,
+                              color: "var(--text)",
+                              margin: 0,
+                            }}
+                          >
+                            {project.engine}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "10px",
+                              fontFamily: "monospace",
+                              letterSpacing: "1px",
+                              textTransform: "uppercase",
+                              color: "var(--text-dim)",
+                              marginBottom: "4px",
+                            }}
+                          >
+                            // Interaction &amp; Surface
+                          </div>
+                          <p
+                            style={{
+                              fontSize: "12px",
+                              lineHeight: 1.5,
+                              color: "var(--text)",
+                              margin: 0,
+                            }}
+                          >
+                            {project.surface}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Footer: Tech Stack + Inspect Button */}
                     <div
                       style={{
                         display: "flex",
+                        flexWrap: "wrap",
+                        justifyContent: "space-between",
                         alignItems: "center",
                         gap: "12px",
-                        fontFamily: "monospace",
-                        fontSize: "var(--text-xs)",
-                        color: "var(--text-dim)",
-                        letterSpacing: "1px",
+                        borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+                        paddingTop: "14px",
                       }}
                     >
-                      <span style={{ color: accent, fontWeight: 700 }}>
-                        {formattedIndex}
-                      </span>
-                      <span>/</span>
-                      <span>{project.period}</span>
-                    </div>
-
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-magnetic
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        padding: "6px 14px",
-                        fontSize: "var(--text-xs)",
-                        fontFamily: "monospace",
-                        letterSpacing: "1px",
-                        textTransform: "uppercase",
-                        color: "#FFFFFF",
-                        backgroundColor: `${accent}1F`,
-                        border: `1px solid ${accent}66`,
-                        borderRadius: "2px",
-                        textDecoration: "none",
-                        transition: "background-color 0.2s, border-color 0.2s",
-                      }}
-                    >
-                      <span>View Code</span>
-                      <span>↗</span>
-                    </a>
-                  </div>
-
-                  {/* Title & Tagline */}
-                  <div>
-                    <h3
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "clamp(22px, 3vw, 30px)",
-                        fontWeight: 600,
-                        color: "var(--text)",
-                        marginBottom: "8px",
-                      }}
-                    >
-                      {project.name}
-                    </h3>
-                    <p
-                      style={{
-                        fontSize: "clamp(14px, 1.3vw, 16px)",
-                        color: accent,
-                        fontFamily: "monospace",
-                        letterSpacing: "0.5px",
-                      }}
-                    >
-                      {project.tagline}
-                    </p>
-                  </div>
-
-                  {/* Description */}
-                  <p
-                    style={{
-                      fontSize: "clamp(15px, 1.4vw, 16px)",
-                      lineHeight: 1.7,
-                      color: "var(--text)",
-                    }}
-                  >
-                    {project.description}
-                  </p>
-
-                  {/* Architectural Breakdown (Engine & Surface) */}
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))",
-                      gap: "20px",
-                      padding: "20px",
-                      backgroundColor: "rgba(0, 0, 0, 0.25)",
-                      border: "1px solid rgba(255, 255, 255, 0.04)",
-                      borderRadius: "2px",
-                    }}
-                  >
-                    <div>
-                      <h4
+                      <div
                         style={{
-                          fontSize: "var(--text-xs)",
-                          fontFamily: "monospace",
-                          letterSpacing: "1px",
-                          textTransform: "uppercase",
-                          color: "var(--text-dim)",
-                          marginBottom: "8px",
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "6px",
                         }}
                       >
-                        Architecture &amp; Engine
-                      </h4>
-                      <p
-                        style={{
-                          fontSize: "var(--text-sm)",
-                          lineHeight: 1.6,
-                          color: "var(--text)",
-                        }}
-                      >
-                        {project.engine}
-                      </p>
-                    </div>
+                        {project.techStack.map((tech) => (
+                          <span
+                            key={tech}
+                            style={{
+                              fontSize: "11px",
+                              fontFamily: "monospace",
+                              color: "var(--text)",
+                              backgroundColor: "rgba(255, 255, 255, 0.04)",
+                              border: "1px solid rgba(255, 255, 255, 0.08)",
+                              padding: "3px 8px",
+                              borderRadius: "2px",
+                            }}
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
 
-                    <div>
-                      <h4
+                      <button
+                        type="button"
+                        onClick={() => openFocusMode(project, accent)}
                         style={{
-                          fontSize: "var(--text-xs)",
-                          fontFamily: "monospace",
-                          letterSpacing: "1px",
-                          textTransform: "uppercase",
-                          color: "var(--text-dim)",
-                          marginBottom: "8px",
-                        }}
-                      >
-                        Interaction &amp; Surface
-                      </h4>
-                      <p
-                        style={{
-                          fontSize: "var(--text-sm)",
-                          lineHeight: 1.6,
-                          color: "var(--text)",
-                        }}
-                      >
-                        {project.surface}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Tech Stack Pills */}
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: "8px",
-                      alignItems: "center",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: "var(--text-xs)",
-                        fontFamily: "monospace",
-                        color: "var(--text-dim)",
-                        letterSpacing: "1px",
-                        textTransform: "uppercase",
-                        marginRight: "4px",
-                      }}
-                    >
-                      Stack:
-                    </span>
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        style={{
+                          background: "none",
+                          border: `1px solid ${accent}4D`,
+                          color: "#FFFFFF",
                           fontSize: "11px",
                           fontFamily: "monospace",
-                          color: "var(--text)",
-                          backgroundColor: "rgba(255, 255, 255, 0.04)",
-                          border: "1px solid rgba(255, 255, 255, 0.08)",
-                          padding: "4px 10px",
+                          letterSpacing: "1px",
+                          textTransform: "uppercase",
+                          padding: "6px 12px",
                           borderRadius: "2px",
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          transition: "background-color 0.2s",
                         }}
                       >
-                        {tech}
-                      </span>
-                    ))}
+                        <span>Focus Mode</span>
+                        <span>[ {project.gallery.length} ]</span>
+                      </button>
+                    </div>
                   </div>
                 </article>
               </Reveal>
             );
           })}
         </div>
+
+        {/* ========================================== */}
+        {/* LAB PROJECTS SECTION (CognoDB, Atelier, Factory OS) */}
+        {/* ========================================== */}
+        <Reveal delay={120}>
+          <div
+            style={{
+              borderTop: "1px solid var(--border-dim)",
+              paddingTop: "clamp(36px, 5vw, 56px)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "28px",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  fontFamily: "monospace",
+                  fontSize: "var(--text-xs)",
+                  color: "var(--ember)",
+                  letterSpacing: "2px",
+                  textTransform: "uppercase",
+                }}
+              >
+                <span>// LABS &amp; TECHNICAL SPIKES</span>
+              </div>
+              <p
+                style={{
+                  fontSize: "13px",
+                  color: "var(--text-dim)",
+                  fontFamily: "monospace",
+                  margin: 0,
+                }}
+              >
+                Experimental graph models, luxury commerce physics, and industrial telemetry spikes.
+              </p>
+            </div>
+
+            {/* Labs Cards Grid */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
+                gap: "20px",
+              }}
+            >
+              {LAB_ITEMS.map((lab) => {
+                const isHovered = hoveredCard === lab.id;
+                return (
+                  <div
+                    key={lab.id}
+                    onMouseEnter={() => {
+                      setHoveredCard(lab.id);
+                      playHoverTickSound();
+                    }}
+                    onMouseLeave={() => setHoveredCard(null)}
+                    onClick={() => openFocusMode(lab, "var(--ember)", true)}
+                    style={{
+                      backgroundColor: "rgba(18, 19, 24, 0.6)",
+                      border: isHovered
+                        ? "1px solid rgba(255, 106, 31, 0.45)"
+                        : "1px solid var(--border-dim)",
+                      borderRadius: "3px",
+                      overflow: "hidden",
+                      display: "flex",
+                      flexDirection: "column",
+                      cursor: "pointer",
+                      transition: "border-color 0.25s, transform 0.25s, box-shadow 0.25s",
+                      transform: isHovered ? "translateY(-3px)" : "translateY(0)",
+                      boxShadow: isHovered
+                        ? "0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 106, 31, 0.08)"
+                        : "none",
+                    }}
+                  >
+                    {/* Lab Visual Container */}
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        aspectRatio: "16 / 10",
+                        backgroundColor: "#101116",
+                        borderBottom: "1px solid rgba(255, 255, 255, 0.06)",
+                      }}
+                    >
+                      <Image
+                        src={lab.image.src}
+                        alt={lab.image.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 360px)"
+                        loading="lazy"
+                        style={{
+                          objectFit: "cover",
+                          objectPosition: "top center",
+                          transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+                          transform: isHovered ? "scale(1.04)" : "scale(1)",
+                        }}
+                      />
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "8px",
+                          left: "8px",
+                          padding: "3px 8px",
+                          backgroundColor: "rgba(18, 19, 24, 0.88)",
+                          backdropFilter: "blur(4px)",
+                          border: "1px solid rgba(255, 106, 31, 0.3)",
+                          borderRadius: "2px",
+                          fontFamily: "monospace",
+                          fontSize: "10px",
+                          color: "var(--ember)",
+                          letterSpacing: "0.8px",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        {lab.category}
+                      </div>
+                    </div>
+
+                    {/* Lab Card Body */}
+                    <div
+                      style={{
+                        padding: "16px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "10px",
+                        flex: 1,
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <div>
+                        <h4
+                          style={{
+                            fontFamily: "var(--font-display)",
+                            fontSize: "18px",
+                            fontWeight: 600,
+                            color: "#FFFFFF",
+                            marginBottom: "4px",
+                          }}
+                        >
+                          {lab.title}
+                        </h4>
+                        <p
+                          style={{
+                            fontSize: "12px",
+                            color: "var(--text-dim)",
+                            fontFamily: "monospace",
+                            marginBottom: "8px",
+                          }}
+                        >
+                          {lab.tagline}
+                        </p>
+                        <p
+                          style={{
+                            fontSize: "13px",
+                            lineHeight: 1.55,
+                            color: "var(--text)",
+                            margin: 0,
+                          }}
+                        >
+                          {lab.description}
+                        </p>
+                      </div>
+
+                      {/* Lab Stack Chips */}
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "6px",
+                          paddingTop: "8px",
+                          borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+                        }}
+                      >
+                        {lab.techStack.map((tech) => (
+                          <span
+                            key={tech}
+                            style={{
+                              fontSize: "10px",
+                              fontFamily: "monospace",
+                              color: "var(--text-dim)",
+                              backgroundColor: "rgba(255, 255, 255, 0.03)",
+                              padding: "2px 6px",
+                              borderRadius: "2px",
+                            }}
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </Reveal>
       </div>
+
+      {/* ========================================== */}
+      {/* INTERACTIVE FOCUS MODE PANEL MODAL */}
+      {/* ========================================== */}
+      {activeFocus && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="focus-title"
+          onClick={closeFocusMode}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 99999,
+            backgroundColor: "rgba(10, 11, 14, 0.88)",
+            backdropFilter: "blur(18px)",
+            WebkitBackdropFilter: "blur(18px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "clamp(12px, 3vw, 32px)",
+          }}
+        >
+          {/* Modal Container */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: "relative",
+              width: "min(1080px, 96vw)",
+              maxHeight: "92vh",
+              backgroundColor: "#12141B",
+              border: `1px solid ${activeFocus.accent}66`,
+              borderRadius: "4px",
+              boxShadow: `0 24px 64px rgba(0, 0, 0, 0.9), 0 0 32px ${activeFocus.accent}20`,
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                padding: "16px 24px",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+                backgroundColor: "rgba(255, 255, 255, 0.02)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <span
+                  style={{
+                    width: "8px",
+                    height: "8px",
+                    borderRadius: "50%",
+                    backgroundColor: activeFocus.accent,
+                    boxShadow: `0 0 10px ${activeFocus.accent}`,
+                  }}
+                />
+                <h3
+                  id="focus-title"
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: "18px",
+                    color: "#FFFFFF",
+                    margin: 0,
+                    letterSpacing: "0.5px",
+                  }}
+                >
+                  {"name" in activeFocus.project
+                    ? activeFocus.project.name
+                    : activeFocus.project.title}
+                </h3>
+                <span
+                  style={{
+                    fontFamily: "monospace",
+                    fontSize: "11px",
+                    color: activeFocus.accent,
+                    letterSpacing: "1px",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  // FOCUS MEDIA MODE
+                </span>
+              </div>
+
+              {/* Close Button */}
+              <button
+                type="button"
+                onClick={closeFocusMode}
+                data-magnetic
+                aria-label="Close focus panel"
+                style={{
+                  background: "none",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  color: "#FFFFFF",
+                  fontFamily: "monospace",
+                  fontSize: "12px",
+                  padding: "6px 12px",
+                  borderRadius: "2px",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  transition: "background-color 0.2s",
+                }}
+              >
+                <span>ESC</span>
+                <span>✕</span>
+              </button>
+            </div>
+
+            {/* Modal Body: Scrollable area with Main Stage + Gallery Strip */}
+            <div
+              style={{
+                padding: "clamp(16px, 3vw, 28px)",
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: "20px",
+              }}
+            >
+              {(() => {
+                const gallery = getProjectGallery(activeFocus.project);
+                const currentMedia = gallery[activeMediaIdx] || gallery[0];
+
+                return (
+                  <>
+                    {/* Primary Stage Visual Container */}
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        aspectRatio: "16 / 9",
+                        backgroundColor: "#0A0B0E",
+                        borderRadius: "3px",
+                        overflow: "hidden",
+                        border: "1px solid rgba(255, 255, 255, 0.1)",
+                        boxShadow: "0 12px 36px rgba(0, 0, 0, 0.7)",
+                      }}
+                    >
+                      <Image
+                        src={currentMedia.src}
+                        alt={currentMedia.alt}
+                        fill
+                        sizes="(max-width: 1080px) 100vw, 1080px)"
+                        priority
+                        loading="eager"
+                        style={{
+                          objectFit: "contain",
+                          objectPosition: "center",
+                        }}
+                      />
+
+                      {/* Active Media Caption Overlay */}
+                      <div
+                        style={{
+                          position: "absolute",
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          padding: "10px 18px",
+                          backgroundColor: "rgba(10, 11, 14, 0.88)",
+                          backdropFilter: "blur(8px)",
+                          borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          zIndex: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontFamily: "monospace",
+                            fontSize: "12px",
+                            color: "#FFFFFF",
+                            letterSpacing: "0.5px",
+                          }}
+                        >
+                          {currentMedia.caption || currentMedia.alt}
+                        </span>
+                        <span
+                          style={{
+                            fontFamily: "monospace",
+                            fontSize: "11px",
+                            color: activeFocus.accent,
+                          }}
+                        >
+                          {activeMediaIdx + 1} / {gallery.length}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Secondary Thumbnails Strip */}
+                    {gallery.length > 1 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "12px",
+                          overflowX: "auto",
+                          paddingBottom: "8px",
+                        }}
+                      >
+                        {gallery.map((media, mIdx) => {
+                          const isActive = mIdx === activeMediaIdx;
+                          return (
+                            <button
+                              key={media.src}
+                              type="button"
+                              onClick={() => {
+                                setActiveMediaIdx(mIdx);
+                                playHoverTickSound();
+                              }}
+                              style={{
+                                position: "relative",
+                                width: "100px",
+                                height: "62px",
+                                flexShrink: 0,
+                                borderRadius: "2px",
+                                overflow: "hidden",
+                                border: isActive
+                                  ? `2px solid ${activeFocus.accent}`
+                                  : "1px solid rgba(255, 255, 255, 0.12)",
+                                padding: 0,
+                                background: "#0B0B0D",
+                                cursor: "pointer",
+                                opacity: isActive ? 1 : 0.65,
+                                transition: "opacity 0.2s, border-color 0.2s",
+                              }}
+                            >
+                              <Image
+                                src={media.src}
+                                alt={media.alt}
+                                fill
+                                sizes="100px"
+                                loading="lazy"
+                                style={{ objectFit: "cover" }}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Technical Narrative & Engine Specs in Focus Mode */}
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
+                        gap: "20px",
+                        borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                        paddingTop: "16px",
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            fontFamily: "monospace",
+                            fontSize: "11px",
+                            color: activeFocus.accent,
+                            textTransform: "uppercase",
+                            letterSpacing: "1px",
+                            marginBottom: "6px",
+                          }}
+                        >
+                          // Technical Overview
+                        </div>
+                        <p
+                          style={{
+                            fontSize: "13px",
+                            lineHeight: 1.6,
+                            color: "var(--text)",
+                            margin: 0,
+                          }}
+                        >
+                          {activeFocus.project.description}
+                        </p>
+                      </div>
+
+                      {"engine" in activeFocus.project && (
+                        <div>
+                          <div
+                            style={{
+                              fontFamily: "monospace",
+                              fontSize: "11px",
+                              color: "var(--text-dim)",
+                              textTransform: "uppercase",
+                              letterSpacing: "1px",
+                              marginBottom: "6px",
+                            }}
+                          >
+                            // Backend &amp; Architecture Engine
+                          </div>
+                          <p
+                            style={{
+                              fontSize: "13px",
+                              lineHeight: 1.6,
+                              color: "var(--text)",
+                              margin: 0,
+                            }}
+                          >
+                            {activeFocus.project.engine}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

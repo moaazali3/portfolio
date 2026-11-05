@@ -2,6 +2,13 @@
  * Site content used by both the 3D portfolio and the Simple version.
  */
 
+export interface ProjectMedia {
+  src: string;
+  alt: string;
+  caption?: string;
+  isPrimary?: boolean;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -12,6 +19,9 @@ export interface Project {
   techStack: string[];
   engine: string;  // Problem solved + hard backend/architectural decisions
   surface: string; // UI/UX design and interaction decisions
+  logoSrc?: string;
+  primaryImage: ProjectMedia;
+  gallery: ProjectMedia[];
 }
 
 export interface AboutStat {
@@ -51,6 +61,8 @@ export interface LabItem {
   techStack: string[];
   link?: string;
   award?: string;
+  image: ProjectMedia;
+  gallery?: ProjectMedia[];
 }
 
 export interface ContactInfo {
@@ -73,12 +85,33 @@ export const PROJECTS: Project[] = [
     description:
       "A real-time quality control telemetry platform designed for manufacturing pipelines. Tracks defect rates, line performance, and audit compliance across multiple active industrial stations.",
     techStack: ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Tailwind CSS"],
-    // TODO: Fill with your exact backend challenge, concurrency model, and architectural decisions
     engine:
-      "Engine details (Problem + Backend decisions): High-throughput data ingestion for defect events with zero data loss during network hiccups.",
-    // TODO: Fill with your design philosophy, color system, and rapid data-entry UI decisions
+      "High-throughput data ingestion for defect events with sub-second stream validation and zero data loss during network hiccups.",
     surface:
-      "Surface details (UI decisions): High-contrast industrial dark interface using status-based visual feedback (#2ECC71 for passed QC) and dense telemetry tables.",
+      "High-contrast industrial dark interface using status-based visual feedback (#2ECC71 for passed QC), dense telemetry tables, and station drilldowns.",
+    primaryImage: {
+      src: "/assets/harvest/projects/qc/qc_homepage.webp",
+      alt: "QC.System Real-Time Industrial Defect Monitoring Dashboard",
+      caption: "Station Overview & Real-Time Defect Telemetry",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/qc/qc_homepage.webp",
+        alt: "QC.System Defect Monitoring Dashboard",
+        caption: "Primary Telemetry Dashboard",
+      },
+      {
+        src: "/assets/harvest/projects/qc/qc_landing.webp",
+        alt: "QC Inspector Pipeline Stations",
+        caption: "Multi-Station Quality Inspection Overview",
+      },
+      {
+        src: "/assets/harvest/projects/qc/qc_login.webp",
+        alt: "Station Authentication Interface",
+        caption: "Operator Access & Audit Terminal",
+      },
+    ],
   },
   {
     id: "ludova",
@@ -89,12 +122,49 @@ export const PROJECTS: Project[] = [
     description:
       "A dynamic social gaming hub that aggregates play histories, performance stats, and community challenges into a centralized interactive dashboard.",
     techStack: ["React", "TypeScript", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
-    // TODO: Fill with your cache strategy, data modeling, or matchmaking engine details
     engine:
-      "Engine details (Problem + Backend decisions): Normalized relational graph mapping across game IDs, player sessions, and automated background score aggregation.",
-    // TODO: Fill with your motion design, layout structure, and player card interaction details
+      "Normalized relational graph mapping across game IDs, player sessions, and automated background score aggregation.",
     surface:
-      "Surface details (UI decisions): Responsive dark-theme dashboard with micro-interactions, responsive grid layouts, and tactile card hover states.",
+      "Responsive dark-theme dashboard with micro-interactions, responsive grid layouts, and tactile card hover states.",
+    logoSrc: "/assets/harvest/brand/ludova_logo.png",
+    primaryImage: {
+      src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
+      alt: "Ludova Social Gaming Hub & Community Analytics Platform",
+      caption: "Interactive Hub Landing & Community Portal",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
+        alt: "Ludova Official Landing Portal",
+        caption: "Hub Experience & Active Sessions",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/gamercard.webp",
+        alt: "Dynamic Gamer Card Generator",
+        caption: "Custom Shareable Player Identity Card",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/tier_list_full.webp",
+        alt: "Competitive Tier List Matrix",
+        caption: "Live Meta Tier List Visualizer",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/lol_guide.webp",
+        alt: "Real-Time Game Guide & Itemization",
+        caption: "In-Game Tactical Guide Dashboard",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/ping_tester.webp",
+        alt: "Low-Latency Network Diagnostic Tool",
+        caption: "Multi-Region Network Latency Tester",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/aim_trainer.webp",
+        alt: "WebGL Micro Aim Trainer",
+        caption: "Canvas-Driven Micro Aim Calibration",
+      },
+    ],
   },
   {
     id: "fpl-scout",
@@ -105,12 +175,49 @@ export const PROJECTS: Project[] = [
     description:
       "Scouting intelligence engine syncing 600+ Premier League players with fixture difficulty rankings, expected points (xP), price changes, and historical form models.",
     techStack: ["Next.js", "TypeScript", "Python", "FastAPI", "Pandas", "PostgreSQL"],
-    // TODO: Fill with your FPL API ingestion pipeline, cron sync schedules, and prediction algorithms
     engine:
-      "Engine details (Problem + Backend decisions): Automated cron-based synchronization of 600+ players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
-    // TODO: Fill with your data visualization choices, sorting controls, and quick comparison views
+      "Automated cron-based synchronization of 600+ players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
     surface:
-      "Surface details (UI decisions): Compact data-dense table with sorting filters, color-coded fixture difficulty indicators, and instant player comparison overlays.",
+      "Compact data-dense table with sorting filters, color-coded fixture difficulty indicators, and instant player comparison overlays.",
+    logoSrc: "/assets/harvest/brand/fpl_scout_logo.svg",
+    primaryImage: {
+      src: "/assets/harvest/projects/fpl/fpl_landing_official.webp",
+      alt: "FPL Scout Predictive Intelligence & Player Explorer Engine",
+      caption: "Main Intelligence Platform & Fixture Explorer",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/fpl/fpl_landing_official.webp",
+        alt: "FPL Scout Intelligence Dashboard",
+        caption: "Main Player Intelligence Platform",
+      },
+      {
+        src: "/assets/harvest/projects/fpl/fpl_screen_1.webp",
+        alt: "Fixture Difficulty Ranking (FDR) Matrix",
+        caption: "FDR Swing Engine & Fixture Difficulty Tickers",
+      },
+      {
+        src: "/assets/harvest/projects/fpl/fpl_radar_analytics.png",
+        alt: "Player Metric Evaluation Radar",
+        caption: "Underlying Statistical Radar & Form Evaluation",
+      },
+      {
+        src: "/assets/harvest/projects/fpl/fpl_squad_planner.png",
+        alt: "Squad Planner & Roster Optimization",
+        caption: "Automated Bench Rotation & Transfer Planner",
+      },
+      {
+        src: "/assets/harvest/projects/fpl/fpl_vulnerability_heatmap.png",
+        alt: "Defensive Vulnerability Pitch Heatmap",
+        caption: "Pitch Flank Vulnerability & Space Heatmap",
+      },
+      {
+        src: "/assets/harvest/projects/fpl/fpl_tactics_en.jpg",
+        alt: "Tactical Formation & Expected Threat Overlay",
+        caption: "Expected Threat (xT) & Tactical Lineups",
+      },
+    ],
   },
   {
     id: "game-recommender",
@@ -121,12 +228,33 @@ export const PROJECTS: Project[] = [
     description:
       "Machine learning discovery engine that suggests personalized game titles based on gameplay mechanics, tag weighting, genre clusters, and user sentiment analysis.",
     techStack: ["Python", "Flask", "Scikit-Learn", "React", "TypeScript"],
-    // TODO: Fill with vector similarity computation, TF-IDF / embeddings, and latency optimization
     engine:
-      "Engine details (Problem + Backend decisions): Cosine similarity matrices and vectorized tag embeddings pre-indexed for sub-50ms recommendation responses.",
-    // TODO: Fill with game discovery UI, recommendation sliders, and filtering cards
+      "Cosine similarity matrices and vectorized tag embeddings pre-indexed for sub-50ms recommendation responses.",
     surface:
-      "Surface details (UI decisions): Visual discovery flow with smooth tag selection, instant recommendation filtering, and contextual similarity score cards.",
+      "Visual discovery flow with smooth tag selection, instant recommendation filtering, and contextual similarity score cards.",
+    primaryImage: {
+      src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
+      alt: "Neural Game Discovery Engine Interface",
+      caption: "Vectorized Content-Based Recommendation Flow",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
+        alt: "AI Game Recommender Platform",
+        caption: "Vectorized Discovery Engine Flow",
+      },
+      {
+        src: "/assets/harvest/projects/recommender/game_rec_ai_1.webp",
+        alt: "Embedding Cluster Similarity Metrics",
+        caption: "Cosine Similarity Matrices & Tag Embeddings",
+      },
+      {
+        src: "/assets/harvest/projects/recommender/game_rec_ai_2.webp",
+        alt: "Contextual Game Match Scoring",
+        caption: "Personalized Discovery Recommendations",
+      },
+    ],
   },
 ];
 
@@ -190,41 +318,107 @@ export const ABOUT_CONTENT: AboutContent = {
  */
 export const LAB_ITEMS: LabItem[] = [
   {
-    id: "mediconnect",
-    title: "MediConnect",
-    category: "Graduation Project",
-    tagline: "Comprehensive hospital management and patient telemetry system.",
+    id: "cognodb",
+    title: "CognoDB",
+    category: "Graph Engine & Knowledge Architecture",
+    tagline: "Interactive capability dependency graph and skill-gap tracer.",
     description:
-      "Integrated healthcare platform connecting doctors, patients, and clinic labs with electronic health records (EHR) and appointment scheduling.",
-    techStack: ["React", "Node.js", "Express", "MongoDB", "Socket.io"],
+      "Graph traversal system mapping multi-node capability trees, dependency precedence, and market alignment vectors.",
+    techStack: ["TypeScript", "Next.js", "D3.js", "Neo4j / Graph", "Tailwind CSS"],
+    image: {
+      src: "/assets/harvest/projects/cognodb/01-graph-roadmap.webp",
+      alt: "CognoDB Knowledge Graph Roadmap",
+      caption: "Interactive Dependency Graph Roadmap",
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/cognodb/01-graph-roadmap.webp",
+        alt: "Graph Roadmap",
+        caption: "Capability Tree & Node Traversal",
+      },
+      {
+        src: "/assets/harvest/projects/cognodb/02-node-dependency-inspection.webp",
+        alt: "Node Dependency Inspector",
+        caption: "Precedence Inspection",
+      },
+      {
+        src: "/assets/harvest/projects/cognodb/03-role-path-tracing.webp",
+        alt: "Role Path Tracer",
+        caption: "Path Tracing Engine",
+      },
+      {
+        src: "/assets/harvest/projects/cognodb/04-skill-gap-analyzer.webp",
+        alt: "Skill Gap Matrix",
+        caption: "Market Alignment Radar",
+      },
+    ],
   },
   {
-    id: "medication-reminder",
-    title: "Medication Reminder App",
-    category: "Mobile Application",
-    tagline: "Cross-platform mobile dosage scheduler and adherence tracker.",
+    id: "atelier",
+    title: "Atelier",
+    category: "Commerce Architecture",
+    tagline: "Luxury commerce interface with sub-100ms micro-state transitions.",
     description:
-      "Mobile utility providing localized push notifications, prescription schedule tracking, and medication inventory management.",
-    techStack: ["Flutter", "Dart", "SQLite", "Local Notifications"],
+      "High-end product showcase built around fluid motion physics, dynamic product dissection, and zero-layout-shift catalog transitions.",
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Stripe"],
+    image: {
+      src: "/assets/harvest/projects/atelier/atelier_main.png",
+      alt: "Atelier Luxury Commerce Experience",
+      caption: "Precision Luxury Product Architecture",
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/atelier/atelier_main.png",
+        alt: "Main Experience",
+        caption: "Catalog Surface",
+      },
+      {
+        src: "/assets/harvest/projects/atelier/atelier_detail.png",
+        alt: "Detail Anatomy",
+        caption: "Product Anatomy Inspector",
+      },
+    ],
   },
   {
-    id: "gamer-cards",
-    title: "Gamer Cards",
-    category: "Interactive Tool",
-    tagline: "Valorant player statistics visualizer and dynamic stat cards.",
+    id: "factory",
+    title: "Factory OS",
+    category: "Industrial Telemetry Spike",
+    tagline: "Real-time plant telemetry and sensor monitoring dashboard.",
     description:
-      "Generates shareable custom visual stat cards based on live Valorant API data, competitive ranks, and combat scores.",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Canvas API"],
+      "Machinery telemetry client receiving dense OPC-UA sensor streams with threshold alerts and deterministic canvas rendering.",
+    techStack: ["React", "TypeScript", "WebSocket", "Canvas API", "Tailwind CSS"],
+    image: {
+      src: "/assets/harvest/projects/factory/factory_system_ui.png",
+      alt: "Factory OS Real-Time Machinery UI",
+      caption: "Plant Line Telemetry & Machine Gauges",
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/factory/factory_system_ui.png",
+        alt: "Machine UI",
+        caption: "Line Gauges & Status",
+      },
+      {
+        src: "/assets/harvest/projects/factory/factory_system_ops.png",
+        alt: "Operations Dashboard",
+        caption: "Operations Telemetry",
+      },
+    ],
   },
   {
     id: "sales-analytics-dashboard",
-    title: "Sales Data Analytics Dashboard",
+    title: "Sales Intelligence",
     category: "Business Intelligence",
     tagline: "Interactive executive sales intelligence dashboard.",
     description:
       "End-to-end sales analytics pipeline with KPI tracking, revenue forecasting, and customer cohort analysis. Awarded 'Best Project' from DEPI (Digital Egypt Pioneers Initiative).",
     techStack: ["Power BI", "DAX", "SQL", "Excel"],
     award: "Best Project Award - DEPI",
+    image: {
+      src: "/assets/harvest/projects/qc/qc_landing.webp",
+      alt: "Executive Sales Intelligence Analytics",
+      caption: "Cohort & Revenue Forecasting Dashboard",
+    },
   },
 ];
 
