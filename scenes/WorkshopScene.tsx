@@ -871,10 +871,10 @@ function LeftWallMakersMark({
       </mesh>
 
       {/* M */}
-      <mesh geometry={geometries.mGeom} material={letterMat} position={[-1.12, 0, 0]} />
+      <mesh geometry={geometries.mGeom} material={letterMat} position={[-1.15, 0, 0]} />
 
       {/* O — The Gear (Slots into place) */}
-      <group ref={oGearRef} position={[-0.64, 0, 0]}>
+      <group ref={oGearRef} position={[-0.72, 0, 0]}>
         <mesh geometry={geometries.gearOGeom} material={gearMat} />
         {/* Top index tooth accent */}
         <mesh position={[0, 0.34, 0.07]}>
@@ -888,20 +888,23 @@ function LeftWallMakersMark({
         </mesh>
       </group>
 
-      {/* A */}
-      <mesh geometry={geometries.aGeom} material={letterMat} position={[-0.14, 0, 0]} />
+      {/* A (1st in MOAAZ) */}
+      <mesh geometry={geometries.aGeom} material={letterMat} position={[-0.32, 0, 0]} />
+
+      {/* A (2nd in MOAAZ) */}
+      <mesh geometry={geometries.aGeom} material={letterMat} position={[-0.02, 0, 0]} />
 
       {/* Z */}
       <mesh geometry={geometries.zGeom} material={letterMat} position={[0.32, 0, 0]} />
 
-      {/* A */}
-      <mesh geometry={geometries.aGeom} material={letterMat} position={[0.92, 0, 0]} />
+      {/* A (in ALI) */}
+      <mesh geometry={geometries.aGeom} material={letterMat} position={[0.82, 0, 0]} />
 
       {/* L */}
-      <mesh geometry={geometries.lGeom} material={letterMat} position={[1.36, 0, 0]} />
+      <mesh geometry={geometries.lGeom} material={letterMat} position={[1.22, 0, 0]} />
 
       {/* I */}
-      <mesh geometry={geometries.iGeom} material={letterMat} position={[1.68, 0, 0]} />
+      <mesh geometry={geometries.iGeom} material={letterMat} position={[1.54, 0, 0]} />
     </group>
   );
 }

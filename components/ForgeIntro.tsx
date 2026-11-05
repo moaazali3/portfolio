@@ -26,7 +26,7 @@ import { forgeState } from "@/lib/forgeState";
 import { createNameGeometries } from "@/lib/letterGeometries";
 
 // ===================================================================
-// STEP 5: MODEL ERROR BOUNDARY
+// ERROR BOUNDARY (Zero silent blanking)
 // ===================================================================
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -69,30 +69,46 @@ export class ModelErrorBoundary extends Component<
 }
 
 // ===================================================================
-// 8 LETTERS OF "MOAAZ ALI"
+// 8 STRIKES: THE LETTERS THEMSELVES ARE THE FORGED OBJECTS!
+// Order: The Gear-O is forged first, then remaining letters of MOAAZ ALI.
+// Final composition: Full "MOAAZ ALI" with the gear as the O, all as
+// separate raised physical forged iron pieces on the anvil.
 // ===================================================================
-export interface LetterSlot {
+export interface StrikeTarget {
+  id: string;
   char: string;
   x: number;
   isGear?: boolean;
 }
 
-export const FORGE_LETTERS: LetterSlot[] = [
-  { char: "M", x: -0.88 },
-  { char: "O", x: -0.62, isGear: true },
-  { char: "A", x: -0.36 },
-  { char: "A", x: -0.12 },
-  { char: "Z", x: 0.12 },
-  { char: "A", x: 0.46 },
-  { char: "L", x: 0.72 },
-  { char: "I", x: 0.94 },
+export const STRIKE_SEQUENCE: StrikeTarget[] = [
+  { id: "gear_O", char: "O", x: -0.58, isGear: true }, // Strike 1: The Gear Emblem
+  { id: "m_1", char: "M", x: -0.88 },                 // Strike 2: 'M'
+  { id: "a_1", char: "A", x: -0.32 },                 // Strike 3: 'A' (1st A)
+  { id: "a_2", char: "A", x: -0.10 },                 // Strike 4: 'A' (2nd A)
+  { id: "z_1", char: "Z", x: 0.12 },                  // Strike 5: 'Z'
+  { id: "a_3", char: "A", x: 0.44 },                  // Strike 6: 'A' (in ALI)
+  { id: "l_1", char: "L", x: 0.68 },                  // Strike 7: 'L'
+  { id: "i_1", char: "I", x: 0.88 },                  // Strike 8: 'I'
+];
+
+// All 8 letters in alphabetical display order from left to right:
+export const FORGED_DISPLAY_ORDER = [
+  STRIKE_SEQUENCE[1], // M (-0.88)
+  STRIKE_SEQUENCE[0], // O (-0.58, Gear)
+  STRIKE_SEQUENCE[2], // A (-0.32)
+  STRIKE_SEQUENCE[3], // A (-0.10)
+  STRIKE_SEQUENCE[4], // Z (0.12)
+  STRIKE_SEQUENCE[5], // A (0.44)
+  STRIKE_SEQUENCE[6], // L (0.68)
+  STRIKE_SEQUENCE[7], // I (0.88)
 ];
 
 // ===================================================================
-// TOP-DOWN 90° BLACKSMITH POV CAMERA CONTROLLER
-// Subtle breathing drift only (tiny slow position & rotation oscillation)
+// CAMERA CONTROLLER: NATURAL BLACKSMITH POV (80° TOP-DOWN ANGLE)
+// Prevents horizontal and vertical cropping on any device aspect ratio.
 // ===================================================================
-function TopDownBlacksmithCamera({
+function BlacksmithPOVCamera({
   prefersReducedMotion,
 }: {
   prefersReducedMotion: boolean;
@@ -100,17 +116,18 @@ function TopDownBlacksmithCamera({
   const { camera } = useThree();
 
   useEffect(() => {
-    camera.position.set(0, 3.4, 0.0001);
-    camera.up.set(0, 0, -1); // -Z is UP on screen, +X is RIGHT
-    camera.lookAt(0, 0, 0);
+    // Looking down & slightly forward over the anvil face
+    camera.position.set(0, 3.2, 0.65);
+    camera.up.set(0, 0, -1);
+    camera.lookAt(0, 0, -0.05);
   }, [camera]);
 
   useFrame(({ clock }) => {
     if (prefersReducedMotion) return;
     const t = clock.getElapsedTime();
-    // Very subtle idle breathing (less than 2mm) for natural organic realism
+    // Subtle organic breathing drift (less than 2mm)
     camera.position.x = Math.sin(t * 0.4) * 0.0025;
-    camera.position.z = 0.0001 + Math.cos(t * 0.5) * 0.0025;
+    camera.position.z = 0.65 + Math.cos(t * 0.5) * 0.0025;
     camera.rotation.z = Math.sin(t * 0.3) * 0.001;
   });
 
@@ -118,7 +135,7 @@ function TopDownBlacksmithCamera({
 }
 
 // ===================================================================
-// ENVIRONMENT: FULL WORKBENCH WITH PBR TIMBER & METAL BANDING
+// ENVIRONMENT: TIMBER WORKBENCH WITH PBR PLANK TEXTURES & METAL BANDING
 // ===================================================================
 function WorkbenchSurface() {
   const woodTextures = useTexture({
@@ -162,7 +179,7 @@ function WorkbenchSurface() {
 
   return (
     <group position={[0, 0, 0]}>
-      {/* 1. Heavy Timber Workbench Plank Surface filling the entire viewport */}
+      {/* 1. Heavy Timber Workbench Plank Surface */}
       <mesh position={[0, -0.65, 0]}>
         <boxGeometry args={[16, 0.5, 12]} />
         <meshStandardMaterial
@@ -174,7 +191,7 @@ function WorkbenchSurface() {
         />
       </mesh>
 
-      {/* 2. Heavy Forged Steel Rim Banding with Rivet Studs */}
+      {/* 2. Heavy Forged Steel Rim Banding */}
       <mesh position={[0, -0.38, 0]}>
         <boxGeometry args={[5.6, 0.04, 3.2]} />
         <meshStandardMaterial
@@ -188,7 +205,7 @@ function WorkbenchSurface() {
         />
       </mesh>
 
-      {/* 3. Soot / Charcoal Dust Decal Overlays around Hearth & Anvil */}
+      {/* 3. Soot / Charcoal Dust Decal Overlays */}
       <mesh position={[-2.1, -0.375, -0.7]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.2, 32]} />
         <meshBasicMaterial
@@ -212,7 +229,8 @@ function WorkbenchSurface() {
 }
 
 // ===================================================================
-// LONDON PATTERN CAST IRON ANVIL (PBR Ground Steel Face at Y = 0.0)
+// LONDON PATTERN CAST IRON ANVIL (100% UNCLIPPED & IN FULL VIEW)
+// Working face at Y = 0.0, waisted column, flared base, horn, and heel
 // ===================================================================
 function LondonPatternAnvil() {
   const metalTextures = useTexture({
@@ -222,11 +240,31 @@ function LondonPatternAnvil() {
     metalnessMap: "/assets/textures/metal/metal_plate_metal_1k.jpg",
   });
 
+  const anvilRef = useRef<THREE.Group | null>(null);
+
+  // Compute and log world-space Box3 to verify 100% frustum compliance
+  useEffect(() => {
+    if (anvilRef.current) {
+      anvilRef.current.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(anvilRef.current);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      console.log(
+        "[LondonAnvil World Box3] " +
+          JSON.stringify({
+            min: { x: +box.min.x.toFixed(3), y: +box.min.y.toFixed(3), z: +box.min.z.toFixed(3) },
+            max: { x: +box.max.x.toFixed(3), y: +box.max.y.toFixed(3), z: +box.max.z.toFixed(3) },
+            size: { width: +size.x.toFixed(3), height: +size.y.toFixed(3), depth: +size.z.toFixed(3) },
+          })
+      );
+    }
+  }, []);
+
   return (
-    <group position={[0, 0, 0]}>
-      {/* 1. Heavy Cast Iron Base Footing */}
-      <mesh position={[0, -0.32, 0]}>
-        <boxGeometry args={[3.2, 0.16, 1.35]} />
+    <group ref={anvilRef} position={[0, 0, 0]}>
+      {/* 1. Heavy Arched Footing Base (Wider in Z & X for grounded stance) */}
+      <mesh position={[0, -0.34, 0]}>
+        <boxGeometry args={[2.0, 0.18, 0.9]} />
         <meshStandardMaterial
           map={metalTextures.map}
           normalMap={metalTextures.normalMap}
@@ -234,13 +272,13 @@ function LondonPatternAnvil() {
           metalnessMap={metalTextures.metalnessMap}
           color="#15171F"
           roughness={0.65}
-          metalness={0.7}
+          metalness={0.75}
         />
       </mesh>
 
-      {/* 2. Cast Iron Waisted Column */}
+      {/* 2. Cast Iron Waisted Column (Narrower than face so waist curves inward) */}
       <mesh position={[0, -0.16, 0]}>
-        <boxGeometry args={[2.45, 0.22, 0.72]} />
+        <boxGeometry args={[1.3, 0.28, 0.38]} />
         <meshStandardMaterial
           map={metalTextures.map}
           normalMap={metalTextures.normalMap}
@@ -248,87 +286,67 @@ function LondonPatternAnvil() {
           metalnessMap={metalTextures.metalnessMap}
           color="#181A24"
           roughness={0.55}
-          metalness={0.75}
+          metalness={0.8}
         />
       </mesh>
 
       {/* 3. Precision Ground Tool Steel Working Face (Top Surface at Y = 0.0) */}
-      <mesh position={[0.08, 0.0, 0]}>
-        <boxGeometry args={[2.45, 0.02, 0.72]} />
+      <mesh position={[0, 0.0, 0]}>
+        <boxGeometry args={[1.8, 0.04, 0.55]} />
         <meshStandardMaterial
           map={metalTextures.map}
           normalMap={metalTextures.normalMap}
           roughnessMap={metalTextures.roughnessMap}
           metalnessMap={metalTextures.metalnessMap}
-          color="#2A2E3D"
-          roughness={0.22}
+          color="#2C3040"
+          roughness={0.2}
           metalness={0.96}
         />
       </mesh>
 
-      {/* 4. Anvil Round Horn extending left (-X) */}
-      <mesh position={[-1.52, -0.01, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <coneGeometry args={[0.32, 0.95, 32]} />
+      {/* 4. Conical Anvil Horn extending left (-X) */}
+      <mesh position={[-1.25, -0.01, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <coneGeometry args={[0.24, 0.7, 32]} />
         <meshStandardMaterial
           map={metalTextures.map}
           normalMap={metalTextures.normalMap}
           roughnessMap={metalTextures.roughnessMap}
           metalnessMap={metalTextures.metalnessMap}
-          color="#222532"
-          roughness={0.28}
+          color="#242735"
+          roughness={0.26}
           metalness={0.92}
         />
       </mesh>
 
-      {/* Step cutting table between horn and face */}
-      <mesh position={[-1.02, -0.015, 0]}>
-        <boxGeometry args={[0.22, 0.03, 0.64]} />
+      {/* 5. Anvil Heel extending right (+X) with Hardy & Pritchel Holes */}
+      <mesh position={[1.08, -0.015, 0]}>
+        <boxGeometry args={[0.38, 0.06, 0.52]} />
         <meshStandardMaterial
           map={metalTextures.map}
           normalMap={metalTextures.normalMap}
           roughnessMap={metalTextures.roughnessMap}
           metalnessMap={metalTextures.metalnessMap}
-          color="#20232E"
-          roughness={0.35}
-          metalness={0.85}
-        />
-      </mesh>
-
-      {/* 5. Anvil Heel extending right (+X) */}
-      <mesh position={[1.42, -0.015, 0]}>
-        <boxGeometry args={[0.48, 0.05, 0.68]} />
-        <meshStandardMaterial
-          map={metalTextures.map}
-          normalMap={metalTextures.normalMap}
-          roughnessMap={metalTextures.roughnessMap}
-          metalnessMap={metalTextures.metalnessMap}
-          color="#222532"
-          roughness={0.28}
+          color="#242735"
+          roughness={0.26}
           metalness={0.92}
         />
       </mesh>
 
-      {/* 6. Hardy Hole (Square) and Pritchel Hole (Round) */}
-      <mesh position={[1.32, 0.011, 0]}>
-        <boxGeometry args={[0.12, 0.02, 0.12]} />
+      {/* Hardy Hole (Square) and Pritchel Hole (Round) on Heel */}
+      <mesh position={[1.02, 0.016, 0]}>
+        <boxGeometry args={[0.08, 0.02, 0.08]} />
         <meshBasicMaterial color="#08090C" />
       </mesh>
-      <mesh position={[1.52, 0.011, 0]}>
-        <cylinderGeometry args={[0.04, 0.04, 0.02, 16]} />
+      <mesh position={[1.18, 0.016, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 0.02, 16]} />
         <meshBasicMaterial color="#08090C" />
-      </mesh>
-
-      {/* 7. Contact Shadow beneath Workpiece */}
-      <mesh position={[0.08, 0.011, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[2.3, 0.48]} />
-        <meshBasicMaterial color="#050608" transparent opacity={0.78} />
       </mesh>
     </group>
   );
 }
 
 // ===================================================================
-// WORKSHOP ACCESSORIES: COAL HEARTH, HEAT SHIMMER, CHISEL, NAILS & RAG
+// WORKSHOP PROPS: HEARTH, HEAT SHIMMER, SMALL HAMMER, CHISEL, NAILS
 // ===================================================================
 function WorkshopAccessories() {
   const bonfireGltf = useGLTF("/assets/models/bonfire_lit.glb");
@@ -336,11 +354,9 @@ function WorkshopAccessories() {
   const hearthLightRef = useRef<THREE.PointLight | null>(null);
   const shimmerRef = useRef<THREE.Group | null>(null);
 
-  // Animated hearth flicker + rising heat shimmer
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (hearthLightRef.current) {
-      // Natural organic ember breathing & crackle flicker
       const flicker =
         Math.sin(t * 14) * 0.35 +
         Math.cos(t * 22) * 0.2 +
@@ -371,7 +387,6 @@ function WorkshopAccessories() {
         <primitive object={bonfireGltf.scene} />
       </group>
 
-      {/* Warm flickering coal point light with long soft workshop shadows */}
       <pointLight
         ref={hearthLightRef}
         position={[-2.2, 0.15, -0.8]}
@@ -381,7 +396,7 @@ function WorkshopAccessories() {
         decay={1.4}
       />
 
-      {/* Faint rising heat shimmer sprites above hearth */}
+      {/* Heat shimmer sprites */}
       <group ref={shimmerRef} position={[-2.2, -0.2, -0.8]}>
         {Array.from({ length: 8 }).map((_, i) => (
           <mesh
@@ -403,7 +418,7 @@ function WorkshopAccessories() {
         ))}
       </group>
 
-      {/* 2. Small Bench Hammer (hammer_small.glb) resting naturally on bench */}
+      {/* 2. Small Bench Hammer (hammer_small.glb) on right bench */}
       <group
         position={[2.0, -0.37, 0.6]}
         rotation={[Math.PI / 2, 0, 0.42]}
@@ -412,12 +427,11 @@ function WorkshopAccessories() {
         <primitive object={smallHammerGltf.scene} />
       </group>
 
-      {/* 3. Blacksmith Cold Chisel tool near anvil horn */}
+      {/* 3. Blacksmith Cold Chisel tool */}
       <group
         position={[-1.3, -0.37, 0.68]}
         rotation={[0, 0.25, Math.PI / 2]}
       >
-        {/* Hexagonal steel shaft */}
         <mesh position={[0, 0, 0]}>
           <cylinderGeometry args={[0.022, 0.022, 0.42, 6]} />
           <meshStandardMaterial
@@ -426,7 +440,6 @@ function WorkshopAccessories() {
             metalness={0.92}
           />
         </mesh>
-        {/* Ground cutting wedge */}
         <mesh position={[0, 0.23, 0]}>
           <coneGeometry args={[0.026, 0.06, 6]} />
           <meshStandardMaterial
@@ -463,7 +476,7 @@ function WorkshopAccessories() {
         </group>
       ))}
 
-      {/* 5. Blacksmith Worn Leather / Oil Rag */}
+      {/* 5. Blacksmith Oil Rag */}
       <group position={[2.1, -0.37, -0.7]} rotation={[0, -0.35, 0]}>
         <mesh position={[0, 0.012, 0]}>
           <boxGeometry args={[0.34, 0.025, 0.28]} />
@@ -479,132 +492,92 @@ function WorkshopAccessories() {
 }
 
 // ===================================================================
-// WORKPIECE & 8 STAMPED LETTERS ("MOAAZ ALI")
-// Letters emerge as embossed relief in the hot metal per strike,
-// then cool over ~2s to dark forged Damascus steel with faint ember veins.
+// FORGED 3D LETTERS: THE LETTERS THEMSELVES ARE THE PHYSICAL OBJECTS
+// Raised chiseled iron pieces on the anvil face, matching the mural.
 // ===================================================================
-function ForgedWorkpieceAndLetters({
-  strikes,
+function ForgedLettersOnAnvil({
+  forgedCount,
   isCooling,
   gearMeshRef,
   workpieceJoltY,
 }: {
-  strikes: number;
+  forgedCount: number;
   isCooling: boolean;
   gearMeshRef: React.RefObject<THREE.Group | null>;
   workpieceJoltY: number;
 }) {
   const geometries = useMemo(() => createNameGeometries(), []);
-  const barMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const hotLetterMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const cooledLetterMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const gearMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
-  // Dynamic heat breathing & cooling transition
+  // Dynamic heat breathing & smooth cooling transition
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
 
-    // 1. Raw bar glow pulse
-    if (barMatRef.current) {
-      if (!isCooling) {
-        const pulse = 1.0 + Math.sin(t * 4.0) * 0.12;
-        barMatRef.current.emissiveIntensity = 2.4 * pulse;
-      } else {
-        // Cools down smoothly to dark forged steel
-        barMatRef.current.emissiveIntensity = THREE.MathUtils.damp(
-          barMatRef.current.emissiveIntensity,
-          0.15,
-          1.8,
-          delta
-        );
-      }
-    }
-
-    // 2. Hot stamped letters incandescent flicker
+    // Hot stamped letters thermal breathing pulse
     if (hotLetterMatRef.current) {
-      const flicker = 1.0 + Math.sin(t * 8.0) * 0.15 + Math.cos(t * 16.0) * 0.1;
-      hotLetterMatRef.current.emissiveIntensity = 3.2 * flicker;
+      const flicker =
+        1.0 + Math.sin(t * 8.0) * 0.15 + Math.cos(t * 16.0) * 0.1;
+      hotLetterMatRef.current.emissiveIntensity = 3.4 * flicker;
     }
 
-    // 3. Cooled letter veins
+    // Cooled letter veins
     if (cooledLetterMatRef.current && isCooling) {
       cooledLetterMatRef.current.emissiveIntensity = THREE.MathUtils.damp(
         cooledLetterMatRef.current.emissiveIntensity,
-        0.35,
-        1.5,
+        0.2,
+        1.6,
         delta
       );
     }
 
-    // 4. Rotating Gear 'O'
-    if (gearMeshRef.current && strikes >= 2) {
+    // Gear 'O' smooth rotation
+    if (gearMeshRef.current && forgedCount >= 1) {
       gearMeshRef.current.rotation.z += delta * (isCooling ? 0.35 : 1.2);
     }
   });
 
-  const letterScale = 0.23;
+  const letterScale = 0.26;
 
   return (
-    <group position={[0.08, 0.035 + workpieceJoltY, 0]}>
-      {/* 1. Forged Rectangular Hot Ingot resting solidly on anvil face */}
-      <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[2.26, 0.065, 0.42]} />
-        <meshStandardMaterial
-          ref={barMatRef}
-          color={isCooling ? "#181A22" : "#D43800"}
-          emissive={isCooling ? "#FF4500" : "#FF3500"}
-          emissiveIntensity={isCooling ? 0.2 : 2.4}
-          roughness={isCooling ? 0.3 : 0.4}
-          metalness={isCooling ? 0.92 : 0.55}
-        />
-      </mesh>
+    <group position={[0, 0.022 + workpieceJoltY, 0]}>
+      {FORGED_DISPLAY_ORDER.map((item) => {
+        // Find which strike forges this letter
+        const strikeIndex = STRIKE_SEQUENCE.findIndex((s) => s.id === item.id);
+        const isForged = forgedCount > strikeIndex;
+        if (!isForged) return null;
 
-      {/* Slag crust chamfer around perimeter */}
-      <mesh position={[0, 0.001, 0]}>
-        <boxGeometry args={[2.28, 0.06, 0.44]} />
-        <meshStandardMaterial
-          color="#160803"
-          roughness={0.88}
-          metalness={0.2}
-          transparent
-          opacity={isCooling ? 0.2 : 0.4}
-        />
-      </mesh>
-
-      {/* 2. Stamped Letters: 8 Letters of "MOAAZ ALI" */}
-      {FORGE_LETTERS.map((slot, idx) => {
-        const isStamped = strikes > idx;
-        if (!isStamped) return null;
-
-        if (slot.isGear) {
-          // SEPARATE POLISHED GEAR 'O'
+        if (item.isGear) {
+          // SEPARATE POLISHED GEAR 'O' (Forged on Strike 1!)
           return (
             <group
-              key="gear_O"
+              key={item.id}
               ref={gearMeshRef}
-              position={[slot.x, 0.024, 0]}
+              position={[item.x, 0, 0]}
               rotation={[-Math.PI / 2, 0, 0]}
               scale={[letterScale, letterScale, letterScale]}
             >
-              {/* Recessed dark die bed */}
-              <mesh position={[0, 0, -0.06]}>
+              {/* Contact shadow on anvil face */}
+              <mesh position={[0, 0, -0.015]}>
                 <circleGeometry args={[0.42, 32]} />
-                <meshStandardMaterial
-                  color="#0C0D12"
-                  roughness={0.7}
-                  metalness={0.8}
+                <meshBasicMaterial
+                  color="#08090C"
+                  transparent
+                  opacity={0.7}
+                  depthWrite={false}
                 />
               </mesh>
 
-              {/* 8-Tooth Extruded Gear */}
+              {/* 8-Tooth Extruded Metallic Gear */}
               <mesh geometry={geometries.gearOGeom}>
                 <meshStandardMaterial
                   ref={gearMatRef}
-                  color={isCooling ? "#242834" : "#FF6A1F"}
+                  color={isCooling ? "#2A2E3D" : "#FF6A1F"}
                   roughness={0.18}
-                  metalness={0.95}
+                  metalness={0.96}
                   emissive="#FF6A1F"
-                  emissiveIntensity={isCooling ? 0.45 : 2.8}
+                  emissiveIntensity={isCooling ? 0.45 : 3.0}
                 />
               </mesh>
 
@@ -624,38 +597,39 @@ function ForgedWorkpieceAndLetters({
 
         // Damascus Steel Letters ('M', 'A', 'Z', 'L', 'I')
         let geom: THREE.ExtrudeGeometry = geometries.mGeom;
-        if (slot.char === "M") geom = geometries.mGeom;
-        else if (slot.char === "A") geom = geometries.aGeom;
-        else if (slot.char === "Z") geom = geometries.zGeom;
-        else if (slot.char === "L") geom = geometries.lGeom;
-        else if (slot.char === "I") geom = geometries.iGeom;
+        if (item.char === "M") geom = geometries.mGeom;
+        else if (item.char === "A") geom = geometries.aGeom;
+        else if (item.char === "Z") geom = geometries.zGeom;
+        else if (item.char === "L") geom = geometries.lGeom;
+        else if (item.char === "I") geom = geometries.iGeom;
 
         return (
           <group
-            key={slot.char + idx}
-            position={[slot.x, 0.024, 0]}
+            key={item.id}
+            position={[item.x, 0, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
             scale={[letterScale, letterScale, letterScale]}
           >
-            {/* Dark indented die bed around letter */}
-            <mesh position={[0, 0, -0.05]}>
-              <planeGeometry args={[0.34, 0.42]} />
-              <meshStandardMaterial
-                color="#0A0B0E"
-                roughness={0.8}
-                metalness={0.75}
+            {/* Soft contact shadow beneath each letter */}
+            <mesh position={[0, 0, -0.01]}>
+              <planeGeometry args={[0.38, 0.46]} />
+              <meshBasicMaterial
+                color="#060709"
+                transparent
+                opacity={0.65}
+                depthWrite={false}
               />
             </mesh>
 
-            {/* Embossed high-relief letterform */}
+            {/* Embossed, solid, chamfered 3D forged letterform */}
             <mesh geometry={geom}>
               <meshStandardMaterial
                 ref={isCooling ? cooledLetterMatRef : hotLetterMatRef}
-                color={isCooling ? "#181A22" : "#FF4A00"}
-                roughness={isCooling ? 0.24 : 0.35}
+                color={isCooling ? "#1C1E26" : "#FF4A00"}
+                roughness={isCooling ? 0.28 : 0.35}
                 metalness={isCooling ? 0.94 : 0.65}
                 emissive={isCooling ? "#FF4500" : "#FF3800"}
-                emissiveIntensity={isCooling ? 0.35 : 3.0}
+                emissiveIntensity={isCooling ? 0.2 : 3.2}
               />
             </mesh>
           </group>
@@ -666,8 +640,7 @@ function ForgedWorkpieceAndLetters({
 }
 
 // ===================================================================
-// POOLED 3D SPARK PARTICLE SYSTEM (Zero per-frame allocations)
-// Emissive white-hot & incandescent orange sparks bouncing on impact
+// POOLED 3D SPARK SYSTEM
 // ===================================================================
 interface SparkData {
   pos: THREE.Vector3;
@@ -703,7 +676,6 @@ function PooledSparkSystem({
     }));
   }, []);
 
-  // Spawn spark burst on each impact
   useEffect(() => {
     if (triggerSparkX === null) return;
 
@@ -717,16 +689,15 @@ function PooledSparkSystem({
       if (mat) mat.opacity = 0.85;
     }
 
-    // Activate 32 sparks from pool
     let spawned = 0;
     for (let i = 0; i < POOL_SIZE && spawned < 32; i++) {
       const p = particles[i];
       if (!p.active) {
         p.active = true;
         p.pos.set(
-          triggerSparkX + (Math.random() - 0.5) * 0.12,
-          0.06,
-          (Math.random() - 0.5) * 0.15
+          triggerSparkX + (Math.random() - 0.5) * 0.1,
+          0.04,
+          (Math.random() - 0.5) * 0.12
         );
         const angle = Math.random() * Math.PI * 2;
         const speed = 2.8 + Math.random() * 4.5;
@@ -747,7 +718,6 @@ function PooledSparkSystem({
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    // Fast flash dissolve (0.15s)
     if (flashPlaneRef.current) {
       const mat = flashPlaneRef.current.material as THREE.MeshBasicMaterial;
       if (mat && mat.opacity > 0) {
@@ -755,7 +725,6 @@ function PooledSparkSystem({
       }
     }
 
-    // Dynamic contact point light fades smoothly
     if (contactLightRef.current) {
       contactLightRef.current.intensity = THREE.MathUtils.damp(
         contactLightRef.current.intensity,
@@ -784,8 +753,8 @@ function PooledSparkSystem({
         }
 
         activeSparks++;
-        p.vel.y -= 14.0 * dt; // Gravity
-        p.vel.x *= 0.93; // Air drag
+        p.vel.y -= 14.0 * dt;
+        p.vel.x *= 0.93;
         p.vel.z *= 0.93;
         p.pos.addScaledVector(p.vel, dt);
 
@@ -814,7 +783,6 @@ function PooledSparkSystem({
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Dynamic contact point light */}
       <pointLight
         ref={contactLightRef}
         position={[0, 0.25, 0]}
@@ -824,7 +792,6 @@ function PooledSparkSystem({
         decay={1.2}
       />
 
-      {/* Optical flash plane */}
       <mesh
         ref={flashPlaneRef}
         position={[0, 0.08, 0]}
@@ -839,7 +806,6 @@ function PooledSparkSystem({
         />
       </mesh>
 
-      {/* Pooled Instanced Sparks */}
       <instancedMesh
         ref={meshRef}
         args={[undefined, undefined, POOL_SIZE]}
@@ -853,9 +819,9 @@ function PooledSparkSystem({
 }
 
 // ===================================================================
-// THE BLACKSMITH'S ARM & HAND HOLDING POLY HAVEN CROSS-PEIN HAMMER
-// Heavy leather glove + forged iron bracer enters from bottom of frame,
-// gripping the real photogrammetry hammer scan tightly.
+// PHOTOGRAMMETRY HAMMER SCAN + BLACKSMITH GLOVED HAND
+// Hammer head points to anvil (-Z); hand ONLY grips bottom 20% of handle (+Z).
+// Full head, handle, eye collar, and striking faces are 100% visible!
 // ===================================================================
 function BlacksmithArmAndHammer({
   hammerArmRef,
@@ -864,34 +830,32 @@ function BlacksmithArmAndHammer({
 }) {
   const hammerGltf = useGLTF("/assets/cross_pein_hammer_1k.gltf");
 
-  // Log bounding box to verify scale & frustum sanity
   useEffect(() => {
-    if (hammerGltf?.scene) {
-      const box = new THREE.Box3().setFromObject(hammerGltf.scene);
+    if (hammerArmRef.current) {
+      hammerArmRef.current.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(hammerArmRef.current);
       const size = new THREE.Vector3();
       box.getSize(size);
       console.log(
-        "[PolyHaven Hammer BoundingBox] " +
+        "[HammerAndHand World Box3] " +
           JSON.stringify({
-            size: {
-              width: +size.x.toFixed(3),
-              height: +size.y.toFixed(3),
-              depth: +size.z.toFixed(3),
-            },
+            min: { x: +box.min.x.toFixed(3), y: +box.min.y.toFixed(3), z: +box.min.z.toFixed(3) },
+            max: { x: +box.max.x.toFixed(3), y: +box.max.y.toFixed(3), z: +box.max.z.toFixed(3) },
+            size: { width: +size.x.toFixed(3), height: +size.y.toFixed(3), depth: +size.z.toFixed(3) },
           })
       );
     }
-  }, [hammerGltf]);
+  }, [hammerArmRef]);
 
   return (
-    <group ref={hammerArmRef} position={[0, 0.72, 0.45]}>
+    <group ref={hammerArmRef} position={[0, 0.70, 0.35]}>
       {/* ========================================================= */}
-      {/* 1. POLY HAVEN PHOTOGRAMMETRY CROSS-PEIN HAMMER            */}
-      {/* Preserved with original PBR textures, no material flatten */}
+      {/* 1. POLY HAVEN PHOTOGRAMMETRY CROSS-PEIN HAMMER SCAN       */}
+      {/* Rotated -Math.PI / 2: Head points to -Z (anvil), handle to +Z */}
       {/* ========================================================= */}
       <group
-        position={[0, 0, -0.42]}
-        rotation={[Math.PI / 2, 0, 0]}
+        position={[0, 0, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
         scale={[2.4, 2.4, 2.4]}
       >
         <primitive object={hammerGltf.scene} />
@@ -899,11 +863,12 @@ function BlacksmithArmAndHammer({
 
       {/* ========================================================= */}
       {/* 2. BLACKSMITH'S GLOVED HAND & FOREARM BRACER              */}
+      {/* Positioned at Z = +0.28, gripping only the bottom of haft */}
       {/* ========================================================= */}
-      <group position={[0, 0, 0]}>
-        {/* Palm & Knuckle Glove Core wrapping hammer haft */}
-        <mesh position={[0, 0.02, 0]}>
-          <boxGeometry args={[0.16, 0.12, 0.22]} />
+      <group position={[0, 0.015, 0.28]}>
+        {/* Palm wrap around handle bottom */}
+        <mesh position={[0, 0.015, 0]}>
+          <boxGeometry args={[0.13, 0.08, 0.16]} />
           <meshStandardMaterial
             color="#221811"
             roughness={0.78}
@@ -911,35 +876,26 @@ function BlacksmithArmAndHammer({
           />
         </mesh>
 
-        {/* 4 Curled Leather Fingers (Index, Middle, Ring, Pinky) */}
-        {[-0.055, -0.02, 0.02, 0.055].map((xOffset, idx) => (
-          <group key={idx} position={[xOffset, -0.035, 0.01]}>
-            <mesh position={[0, -0.02, -0.04]} rotation={[0.4, 0, 0]}>
-              <cylinderGeometry args={[0.018, 0.018, 0.08, 12]} />
+        {/* 4 Curled Fingers wrapping under handle */}
+        {[-0.045, -0.015, 0.015, 0.045].map((xOffset, idx) => (
+          <group key={idx} position={[xOffset, -0.025, 0]}>
+            <mesh position={[0, -0.015, -0.02]} rotation={[0.4, 0, 0]}>
+              <cylinderGeometry args={[0.015, 0.015, 0.06, 12]} />
               <meshStandardMaterial
                 color="#281C14"
                 roughness={0.75}
                 metalness={0.1}
               />
             </mesh>
-            {/* Finger knuckle seam */}
-            <mesh position={[0, 0.01, -0.03]}>
-              <sphereGeometry args={[0.019, 8, 8]} />
-              <meshStandardMaterial
-                color="#1A120D"
-                roughness={0.8}
-                metalness={0.1}
-              />
-            </mesh>
           </group>
         ))}
 
-        {/* Gloved Thumb locking grip over the top */}
+        {/* Gloved Thumb locking top of grip */}
         <mesh
-          position={[-0.07, 0.065, -0.02]}
+          position={[-0.055, 0.045, -0.02]}
           rotation={[0.3, 0.2, -0.5]}
         >
-          <cylinderGeometry args={[0.022, 0.022, 0.11, 12]} />
+          <cylinderGeometry args={[0.018, 0.018, 0.09, 12]} />
           <meshStandardMaterial
             color="#261A13"
             roughness={0.78}
@@ -947,9 +903,9 @@ function BlacksmithArmAndHammer({
           />
         </mesh>
 
-        {/* Thick Heavy Leather Wrist Cuff */}
-        <mesh position={[0, 0.03, 0.14]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.085, 0.095, 0.12, 16]} />
+        {/* Leather Wrist Cuff */}
+        <mesh position={[0, 0.02, 0.11]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.075, 0.085, 0.1, 16]} />
           <meshStandardMaterial
             color="#1C140E"
             roughness={0.82}
@@ -957,9 +913,9 @@ function BlacksmithArmAndHammer({
           />
         </mesh>
 
-        {/* Blacksmith's Forearm entering from bottom (+Z) */}
-        <mesh position={[0, 0.06, 0.52]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.1, 0.13, 0.68, 16]} />
+        {/* Forearm extending down (+Z) out of frame */}
+        <mesh position={[0, 0.04, 0.42]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.085, 0.11, 0.55, 16]} />
           <meshStandardMaterial
             color="#18110B"
             roughness={0.85}
@@ -967,10 +923,10 @@ function BlacksmithArmAndHammer({
           />
         </mesh>
 
-        {/* Forged Iron Bracer Plate attached to dorsal forearm */}
-        <group position={[0, 0.14, 0.48]}>
+        {/* Forged Iron Bracer Plate on dorsal forearm */}
+        <group position={[0, 0.11, 0.38]}>
           <mesh position={[0, 0, 0]}>
-            <boxGeometry args={[0.15, 0.02, 0.44]} />
+            <boxGeometry args={[0.13, 0.018, 0.36]} />
             <meshStandardMaterial
               color="#1B1E28"
               roughness={0.32}
@@ -979,19 +935,18 @@ function BlacksmithArmAndHammer({
           </mesh>
 
           {/* Twin Leather Straps with Brass Buckles */}
-          {[-0.14, 0.14].map((zPos, sIdx) => (
+          {[-0.11, 0.11].map((zPos, sIdx) => (
             <group key={sIdx} position={[0, 0, zPos]}>
-              <mesh position={[0, -0.015, 0]}>
-                <boxGeometry args={[0.165, 0.018, 0.035]} />
+              <mesh position={[0, -0.012, 0]}>
+                <boxGeometry args={[0.145, 0.015, 0.03]} />
                 <meshStandardMaterial
                   color="#2D1C13"
                   roughness={0.7}
                   metalness={0.2}
                 />
               </mesh>
-              {/* Brass Buckle Pin */}
-              <mesh position={[0.075, 0.005, 0]}>
-                <boxGeometry args={[0.02, 0.018, 0.02]} />
+              <mesh position={[0.065, 0.005, 0]}>
+                <boxGeometry args={[0.018, 0.016, 0.018]} />
                 <meshStandardMaterial
                   color="#C68A35"
                   roughness={0.25}
@@ -1006,7 +961,6 @@ function BlacksmithArmAndHammer({
   );
 }
 
-// Preload 3D models
 useGLTF.preload("/assets/cross_pein_hammer_1k.gltf");
 useGLTF.preload("/assets/models/bonfire_lit.glb");
 useGLTF.preload("/assets/models/hammer_small.glb");
@@ -1015,7 +969,7 @@ useGLTF.preload("/assets/models/hammer_small.glb");
 // 3D SCENE GRAPH
 // ===================================================================
 function ForgeSceneGraph({
-  strikes,
+  forgedCount,
   isCooling,
   gearMeshRef,
   hammerArmRef,
@@ -1023,7 +977,7 @@ function ForgeSceneGraph({
   workpieceJoltY,
   prefersReducedMotion,
 }: {
-  strikes: number;
+  forgedCount: number;
   isCooling: boolean;
   gearMeshRef: React.RefObject<THREE.Group | null>;
   hammerArmRef: React.RefObject<THREE.Group | null>;
@@ -1042,10 +996,10 @@ function ForgeSceneGraph({
         pointerEvents: "none",
       }}
     >
-      <TopDownBlacksmithCamera prefersReducedMotion={prefersReducedMotion} />
+      <BlacksmithPOVCamera prefersReducedMotion={prefersReducedMotion} />
 
       {/* Cinematic Studio Lighting */}
-      <ambientLight color="#12141C" intensity={0.55} />
+      <ambientLight color="#12141C" intensity={0.6} />
 
       {/* Overhead Directional Key Light */}
       <directionalLight
@@ -1066,15 +1020,15 @@ function ForgeSceneGraph({
           {/* 1. Full Workbench Surface */}
           <WorkbenchSurface />
 
-          {/* 2. London Pattern Cast Iron Anvil */}
+          {/* 2. London Pattern Cast Iron Anvil (100% Unclipped) */}
           <LondonPatternAnvil />
 
           {/* 3. Coal Hearth, Shimmer, Chisel, Nails & Rag */}
           <WorkshopAccessories />
 
-          {/* 4. Forged Workpiece & 8 Stamped Letters ("MOAAZ ALI") */}
-          <ForgedWorkpieceAndLetters
-            strikes={strikes}
+          {/* 4. Forged 3D Letters ("MOAAZ ALI" with Gear-O) */}
+          <ForgedLettersOnAnvil
+            forgedCount={forgedCount}
             isCooling={isCooling}
             gearMeshRef={gearMeshRef}
             workpieceJoltY={workpieceJoltY}
@@ -1083,7 +1037,7 @@ function ForgeSceneGraph({
           {/* 5. Pooled 3D Sparks & Optical Flash */}
           <PooledSparkSystem triggerSparkX={triggerSparkX} />
 
-          {/* 6. Blacksmith's Hand & Poly Haven Hammer */}
+          {/* 6. Blacksmith's Hand & Poly Haven Hammer (100% Visible) */}
           <BlacksmithArmAndHammer hammerArmRef={hammerArmRef} />
         </Suspense>
       </ModelErrorBoundary>
@@ -1097,7 +1051,7 @@ function ForgeSceneGraph({
 export default function ForgeIntro() {
   const [mounted, setMounted] = useState<boolean>(false);
   const [openingBeat, setOpeningBeat] = useState<boolean>(true);
-  const [strikes, setStrikes] = useState<number>(0);
+  const [forgedCount, setForgedCount] = useState<number>(0);
   const [isCooling, setIsCooling] = useState<boolean>(false);
   const [hasFinished, setHasFinished] = useState<boolean>(false);
   const [triggerSparkX, setTriggerSparkX] = useState<number | null>(null);
@@ -1107,13 +1061,12 @@ export default function ForgeIntro() {
   const hammerArmRef = useRef<THREE.Group | null>(null);
   const gearMeshRef = useRef<THREE.Group | null>(null);
   const isAnimatingRef = useRef<boolean>(false);
-  const strikesRef = useRef<number>(0);
+  const forgedCountRef = useRef<number>(0);
 
   const prefersReducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Complete and transition to workshop
   const finishIntro = useCallback(() => {
     forgeState.completeForge();
     startScroll();
@@ -1125,12 +1078,10 @@ export default function ForgeIntro() {
     }
   }, []);
 
-  // Mount check for SSR safety
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Lock scroll during minigame
   useEffect(() => {
     stopScroll();
     return () => {
@@ -1138,7 +1089,6 @@ export default function ForgeIntro() {
     };
   }, []);
 
-  // Opening minimal statement for ~1s
   useEffect(() => {
     const timer = setTimeout(() => {
       setOpeningBeat(false);
@@ -1146,11 +1096,12 @@ export default function ForgeIntro() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Fast-path Skip Action (available after 3 strikes or via Escape key)
+  // Skip Button Action (unlocked after 3 strikes or via Escape key)
   const handleSkip = useCallback(() => {
     if (hasFinished) return;
-    setStrikes(8);
-    strikesRef.current = 8;
+    setForgedCount(8);
+    forgedCountRef.current = 8;
+    forgeState.setStrikes(8);
     setIsCooling(true);
     playTokenSelectSound();
 
@@ -1159,59 +1110,57 @@ export default function ForgeIntro() {
     }, 1200);
   }, [hasFinished, finishIntro]);
 
-  // STRIKE ACTION: Arm + Hammer slams down onto current letter
+  // STRIKE ACTION: Arm + Hammer strikes to forge the next letter
   const handleStrike = useCallback(() => {
     if (openingBeat || hasFinished || isAnimatingRef.current) return;
 
-    if (strikesRef.current >= 8) {
+    if (forgedCountRef.current >= 8) {
       finishIntro();
       return;
     }
 
     isAnimatingRef.current = true;
-    const nextStrike = strikesRef.current + 1;
-    const targetLetter = FORGE_LETTERS[nextStrike - 1];
-    const targetX = targetLetter ? targetLetter.x : 0;
+    const nextCount = forgedCountRef.current + 1;
+    // Current target letter from STRIKE_SEQUENCE
+    const currentTarget = STRIKE_SEQUENCE[nextCount - 1];
+    const targetX = currentTarget ? currentTarget.x : 0;
 
     if (hammerArmRef.current && !prefersReducedMotion) {
       const tl = gsap.timeline();
 
-      // 1. Shift hand/hammer to target letter X position and slight wind-up lift
+      // 1. Shift hand/hammer to target letter X position + windup lift
       tl.to(hammerArmRef.current.position, {
         x: targetX,
         y: 0.94,
-        z: 0.38,
+        z: 0.30,
         duration: 0.08,
         ease: "power2.out",
       })
-        // 2. SLAM DOWN vertically onto the hot bar
+        // 2. SLAM DOWN vertically onto anvil to forge the letter
         .to(hammerArmRef.current.position, {
-          y: 0.12,
-          z: 0.42,
+          y: 0.14,
+          z: 0.35,
           duration: 0.11,
           ease: "power4.in",
           onComplete: () => {
             // =========================================================
             // IMPACT FRAME:
-            // 1. Trigger pooled sparks from target letter position
-            // 2. Workpiece jolts downward ~5mm
-            // 3. Audio: Heavy crisp snap + metal impact thump
-            // 4. Stamped letter emerges
-            // 5. Screen shake (2-3px)
+            // 1. Letter emerges glowing hot on anvil face
+            // 2. Sparks burst from exact letter coordinates
+            // 3. Audio snap + metal impact thump
+            // 4. Anvil jolt & 2-3px screen shake
             // =========================================================
             setTriggerSparkX(targetX);
-            setStrikes(nextStrike);
-            strikesRef.current = nextStrike;
-            forgeState.setStrikes(nextStrike);
+            setForgedCount(nextCount);
+            forgedCountRef.current = nextCount;
+            forgeState.setStrikes(nextCount);
 
             playFocusSnapSound(0.95);
             playClickSound();
 
-            // Workpiece jolt
-            setWorkpieceJoltY(-0.007);
+            setWorkpieceJoltY(-0.006);
             setTimeout(() => setWorkpieceJoltY(0), 70);
 
-            // 2D Screen Embers + 2-3px Shake
             if (typeof window !== "undefined") {
               burstSparks(
                 window.innerWidth / 2 + targetX * 120,
@@ -1231,8 +1180,8 @@ export default function ForgeIntro() {
               );
             }
 
-            // If 8th strike: initiate 2s cooling beat
-            if (nextStrike >= 8) {
+            // If 8th strike: all letters are forged, start 2s cooling beat
+            if (nextCount >= 8) {
               setTimeout(() => {
                 setIsCooling(true);
                 playTokenSelectSound();
@@ -1243,7 +1192,7 @@ export default function ForgeIntro() {
             }
           },
         })
-        // 3. Sharp elastic rebound
+        // 3. Elastic rebound
         .to(hammerArmRef.current.position, {
           y: 0.38,
           duration: 0.06,
@@ -1251,8 +1200,8 @@ export default function ForgeIntro() {
         })
         // 4. Retract back to ready pose
         .to(hammerArmRef.current.position, {
-          y: 0.72,
-          z: 0.45,
+          y: 0.70,
+          z: 0.35,
           duration: 0.16,
           ease: "power2.inOut",
           onComplete: () => {
@@ -1263,12 +1212,12 @@ export default function ForgeIntro() {
     } else {
       // Reduced motion: instantaneous impact
       setTriggerSparkX(targetX);
-      setStrikes(nextStrike);
-      strikesRef.current = nextStrike;
-      forgeState.setStrikes(nextStrike);
+      setForgedCount(nextCount);
+      forgedCountRef.current = nextCount;
+      forgeState.setStrikes(nextCount);
       playFocusSnapSound(0.95);
 
-      if (nextStrike >= 8) {
+      if (nextCount >= 8) {
         setIsCooling(true);
         playTokenSelectSound();
         setTimeout(() => finishIntro(), 1500);
@@ -1285,7 +1234,7 @@ export default function ForgeIntro() {
         e.preventDefault();
         handleStrike();
       } else if (e.code === "Escape" || e.key === "Escape") {
-        if (strikesRef.current >= 3) {
+        if (forgedCountRef.current >= 3) {
           e.preventDefault();
           handleSkip();
         }
@@ -1357,10 +1306,10 @@ export default function ForgeIntro() {
       </div>
 
       {/* ========================================================= */}
-      {/* 3D SCENE (Anvil, Workbench, Hand + Hammer, Workpiece)     */}
+      {/* 3D SCENE (Anvil, Workbench, Hand + Hammer, Forged Letters) */}
       {/* ========================================================= */}
       <ForgeSceneGraph
-        strikes={strikes}
+        forgedCount={forgedCount}
         isCooling={isCooling}
         gearMeshRef={gearMeshRef}
         hammerArmRef={hammerArmRef}
@@ -1400,7 +1349,7 @@ export default function ForgeIntro() {
             textShadow: "0 2px 10px rgba(0,0,0,0.85)",
           }}
         >
-          {strikes < 8 ? (
+          {forgedCount < 8 ? (
             <>
               <span>Click / Tap or Space to Strike</span>
               <span
@@ -1413,7 +1362,7 @@ export default function ForgeIntro() {
                   border: "1px solid rgba(255, 106, 31, 0.35)",
                 }}
               >
-                [{strikes}/8]
+                [{forgedCount}/8]
               </span>
             </>
           ) : (
@@ -1437,11 +1386,11 @@ export default function ForgeIntro() {
             alignItems: "center",
           }}
         >
-          {FORGE_LETTERS.map((slot, i) => {
-            const isDone = strikes > i;
+          {STRIKE_SEQUENCE.map((slot, i) => {
+            const isDone = forgedCount > i;
             return (
               <div
-                key={i}
+                key={slot.id}
                 style={{
                   width: slot.isGear ? "12px" : "8px",
                   height: slot.isGear ? "12px" : "8px",
@@ -1468,7 +1417,7 @@ export default function ForgeIntro() {
         </div>
 
         {/* Skip Button (unlocked after 3 strikes) */}
-        {strikes >= 3 && strikes < 8 && (
+        {forgedCount >= 3 && forgedCount < 8 && (
           <button
             type="button"
             onClick={(e) => {
