@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -38,19 +39,49 @@ export default function TopBar() {
         pointerEvents: "none", // Does not block clicks on the page below
       }}
     >
-      {/* Left: Name (text only) */}
-      <div
+      {/* Left: Logo mark + Name */}
+      <a
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        data-magnetic
         style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "var(--text-sm)",
-          color: "var(--text)",
-          letterSpacing: "1.5px",
-          textTransform: "uppercase",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          textDecoration: "none",
           pointerEvents: "auto",
+          cursor: "pointer",
         }}
       >
-        Moaaz Ali
-      </div>
+        <Image
+          src="/logo-mark.svg"
+          alt="Moaaz Ali Gear Logo"
+          width={32}
+          height={32}
+          priority
+          style={{
+            display: "block",
+            width: "clamp(28px, 4vw, 32px)",
+            height: "clamp(28px, 4vw, 32px)",
+            flexShrink: 0,
+          }}
+        />
+        <span
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: "var(--text-sm)",
+            color: "var(--text)",
+            letterSpacing: "1.5px",
+            textTransform: "uppercase",
+            lineHeight: 1,
+          }}
+        >
+          Moaaz Ali
+        </span>
+      </a>
 
       {/* Right: Actions */}
       <div
