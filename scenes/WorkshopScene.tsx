@@ -54,40 +54,57 @@ export function getProjectAccent(project: Project, index: number): string {
   return PROJECT_ACCENTS[project.id] || DEFAULT_ACCENTS[index % DEFAULT_ACCENTS.length];
 }
 
-/**
- * Returns the customized focus camera pose for a given token index.
- */
-export function getProjectFocusPose(index: number, total: number): CameraPose {
-  const tokenX = (index - (total - 1) / 2) * TOKEN_SPACING;
-
+// Precomputed focus camera poses for each project index to eliminate runtime allocations
+const PROJECT_FOCUS_POSES: CameraPose[] = PROJECTS.map((_, idx) => {
+  const tokenX = (idx - (PROJECTS.length - 1) / 2) * TOKEN_SPACING;
   return {
     position: new THREE.Vector3(tokenX + 0.41, 1.24, 0.95),
     lookAt: new THREE.Vector3(tokenX + 0.19, 1.11, 0.2),
   };
+});
+
+/**
+ * Returns the customized focus camera pose for a given token index.
+ */
+export function getProjectFocusPose(index: number, total: number = PROJECTS.length): CameraPose {
+  return (
+    PROJECT_FOCUS_POSES[index] || {
+      position: new THREE.Vector3((index - (total - 1) / 2) * TOKEN_SPACING + 0.41, 1.24, 0.95),
+      lookAt: new THREE.Vector3((index - (total - 1) / 2) * TOKEN_SPACING + 0.19, 1.11, 0.2),
+    }
+  );
 }
+
+// Hoisted reusable vectors to eliminate per-frame garbage collection pauses
+const _interpolatedPos = new THREE.Vector3();
+const _interpolatedLook = new THREE.Vector3();
+const _tempTargetPos = new THREE.Vector3();
+const _tempTargetLookAt = new THREE.Vector3();
 
 /**
  * Smoothly interpolates across the 3 workshop poses based on normalized scroll [0, 1].
  */
-function getInterpolatedWorkshopPose(t: number): {
+function getInterpolatedWorkshopPose(
+  t: number,
+  outPos: THREE.Vector3 = _interpolatedPos,
+  outLook: THREE.Vector3 = _interpolatedLook
+): {
   position: THREE.Vector3;
   lookAt: THREE.Vector3;
 } {
   const clamped = Math.max(0, Math.min(1, t));
-  const pos = new THREE.Vector3();
-  const look = new THREE.Vector3();
 
   if (clamped < 0.5) {
     const factor = clamped * 2;
-    pos.lerpVectors(CAMERA_POSE_START.position, CAMERA_POSE_MID.position, factor);
-    look.lerpVectors(CAMERA_POSE_START.lookAt, CAMERA_POSE_MID.lookAt, factor);
+    outPos.lerpVectors(CAMERA_POSE_START.position, CAMERA_POSE_MID.position, factor);
+    outLook.lerpVectors(CAMERA_POSE_START.lookAt, CAMERA_POSE_MID.lookAt, factor);
   } else {
     const factor = (clamped - 0.5) * 2;
-    pos.lerpVectors(CAMERA_POSE_MID.position, CAMERA_POSE_END.position, factor);
-    look.lerpVectors(CAMERA_POSE_MID.lookAt, CAMERA_POSE_END.lookAt, factor);
+    outPos.lerpVectors(CAMERA_POSE_MID.position, CAMERA_POSE_END.position, factor);
+    outLook.lerpVectors(CAMERA_POSE_MID.lookAt, CAMERA_POSE_END.lookAt, factor);
   }
 
-  return { position: pos, lookAt: look };
+  return { position: outPos, lookAt: outLook };
 }
 
 /**
@@ -121,6 +138,12 @@ function DustMotes({ quality }: { quality: QualityLevel }) {
 
   const count = quality === "high" ? 75 : 35;
   const texture = useMemo(() => createCircleTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
 
   // Preallocate arrays and seed data
   const [positions, seeds] = useMemo(() => {
@@ -213,8 +236,8 @@ function WorkshopCameraController({
   useFrame((state, delta) => {
     const isFocus = activeProjectIndex !== null;
 
-    let targetPos = new THREE.Vector3();
-    let targetLookAt = new THREE.Vector3();
+    const targetPos = _tempTargetPos;
+    const targetLookAt = _tempTargetLookAt;
 
     if (isFocus) {
       const targetPose = getProjectFocusPose(activeProjectIndex, PROJECTS.length);
@@ -244,9 +267,7 @@ function WorkshopCameraController({
           4.5,
           delta
         );
-        const interpolated = getInterpolatedWorkshopPose(currentProgress.current);
-        targetPos = interpolated.position;
-        targetLookAt = interpolated.lookAt;
+        getInterpolatedWorkshopPose(currentProgress.current, targetPos, targetLookAt);
       }
     }
 
@@ -1109,7 +1130,7 @@ export default function WorkshopScene() {
             ],
             fov: WORKSHOP_CAMERA_FOV,
           }}
-          dpr={quality === "high" ? [1, 2] : 1}
+          dpr={quality === "high" ? [1, 2] : quality === "medium" ? [1, 1.5] : 1}
           gl={{
             antialias: quality === "high",
             alpha: false,
