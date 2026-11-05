@@ -15,6 +15,13 @@ html, body {
   cursor: none;
 }
 
+/* Touch & coarse pointer devices: restore native cursor, prevent phantom artifacts */
+@media (pointer: coarse), (hover: none) {
+  html, body {
+    cursor: auto;
+  }
+}
+
 /* Hide native cursor over 3D and 2D canvas elements so only ember cursor shows */
 canvas {
   cursor: none !important;

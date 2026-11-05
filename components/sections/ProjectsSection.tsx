@@ -94,7 +94,7 @@ export default function ProjectsSection() {
         width: "100%",
         borderBottom: "1px solid var(--border-dim)",
         backgroundColor: "var(--bg)",
-        padding: "clamp(64px, 8vw, 120px) var(--space-xl)",
+        padding: "clamp(64px, 8vw, 120px) clamp(16px, 4vw, var(--space-xl))",
         position: "relative",
       }}
     >
@@ -849,15 +849,17 @@ export default function ProjectsSection() {
             {/* Modal Header */}
             <div
               style={{
-                padding: "16px 24px",
+                padding: "clamp(12px, 2.5vw, 16px) clamp(14px, 3vw, 24px)",
                 borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
                 backgroundColor: "rgba(255, 255, 255, 0.02)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: "10px",
+                flexWrap: "wrap",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
                 <span
                   style={{
                     width: "8px",
@@ -865,16 +867,20 @@ export default function ProjectsSection() {
                     borderRadius: "50%",
                     backgroundColor: activeFocus.accent,
                     boxShadow: `0 0 10px ${activeFocus.accent}`,
+                    flexShrink: 0,
                   }}
                 />
                 <h3
                   id="focus-title"
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontSize: "18px",
+                    fontSize: "clamp(15px, 2vw, 18px)",
                     color: "#FFFFFF",
                     margin: 0,
                     letterSpacing: "0.5px",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                   }}
                 >
                   {"name" in activeFocus.project
@@ -884,13 +890,14 @@ export default function ProjectsSection() {
                 <span
                   style={{
                     fontFamily: "monospace",
-                    fontSize: "11px",
+                    fontSize: "10px",
                     color: activeFocus.accent,
                     letterSpacing: "1px",
                     textTransform: "uppercase",
+                    display: "inline-block",
                   }}
                 >
-                  // FOCUS MEDIA MODE
+                  // FOCUS
                 </span>
               </div>
 
@@ -899,20 +906,21 @@ export default function ProjectsSection() {
                 type="button"
                 onClick={closeFocusMode}
                 data-magnetic
-                aria-label="Close focus panel"
+                aria-label="Close focus panel (Escape)"
                 style={{
                   background: "none",
                   border: "1px solid rgba(255, 255, 255, 0.15)",
                   color: "#FFFFFF",
                   fontFamily: "monospace",
-                  fontSize: "12px",
-                  padding: "6px 12px",
+                  fontSize: "11px",
+                  padding: "5px 10px",
                   borderRadius: "2px",
                   cursor: "pointer",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
                   transition: "background-color 0.2s",
+                  flexShrink: 0,
                 }}
               >
                 <span>ESC</span>
@@ -923,11 +931,11 @@ export default function ProjectsSection() {
             {/* Modal Body: Scrollable area with Main Stage + Gallery Strip */}
             <div
               style={{
-                padding: "clamp(16px, 3vw, 28px)",
+                padding: "clamp(14px, 3vw, 28px)",
                 overflowY: "auto",
                 display: "flex",
                 flexDirection: "column",
-                gap: "20px",
+                gap: "16px",
               }}
             >
               {(() => {
@@ -962,6 +970,76 @@ export default function ProjectsSection() {
                         }}
                       />
 
+                      {/* On-Screen Touch / Click Navigation Arrows */}
+                      {gallery.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveMediaIdx((curr) => (curr - 1 + gallery.length) % gallery.length);
+                              playHoverTickSound();
+                            }}
+                            aria-label="Previous image"
+                            style={{
+                              position: "absolute",
+                              left: "10px",
+                              top: "50%",
+                              transform: "translateY(-50%)",
+                              width: "34px",
+                              height: "34px",
+                              borderRadius: "50%",
+                              backgroundColor: "rgba(18, 20, 27, 0.8)",
+                              backdropFilter: "blur(6px)",
+                              border: "1px solid rgba(255, 255, 255, 0.25)",
+                              color: "#FFFFFF",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              cursor: "pointer",
+                              zIndex: 4,
+                              fontSize: "18px",
+                              lineHeight: 1,
+                              transition: "background-color 0.2s, border-color 0.2s",
+                            }}
+                          >
+                            ‹
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveMediaIdx((curr) => (curr + 1) % gallery.length);
+                              playHoverTickSound();
+                            }}
+                            aria-label="Next image"
+                            style={{
+                              position: "absolute",
+                              right: "10px",
+                              top: "50%",
+                              transform: "translateY(-50%)",
+                              width: "34px",
+                              height: "34px",
+                              borderRadius: "50%",
+                              backgroundColor: "rgba(18, 20, 27, 0.8)",
+                              backdropFilter: "blur(6px)",
+                              border: "1px solid rgba(255, 255, 255, 0.25)",
+                              color: "#FFFFFF",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              cursor: "pointer",
+                              zIndex: 4,
+                              fontSize: "18px",
+                              lineHeight: 1,
+                              transition: "background-color 0.2s, border-color 0.2s",
+                            }}
+                          >
+                            ›
+                          </button>
+                        </>
+                      )}
+
                       {/* Active Media Caption Overlay */}
                       <div
                         style={{
@@ -969,7 +1047,7 @@ export default function ProjectsSection() {
                           bottom: 0,
                           left: 0,
                           right: 0,
-                          padding: "10px 18px",
+                          padding: "8px 14px",
                           backgroundColor: "rgba(10, 11, 14, 0.88)",
                           backdropFilter: "blur(8px)",
                           borderTop: "1px solid rgba(255, 255, 255, 0.08)",
@@ -982,9 +1060,13 @@ export default function ProjectsSection() {
                         <span
                           style={{
                             fontFamily: "monospace",
-                            fontSize: "12px",
+                            fontSize: "11px",
                             color: "#FFFFFF",
                             letterSpacing: "0.5px",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            paddingRight: "8px",
                           }}
                         >
                           {currentMedia.caption || currentMedia.alt}
@@ -994,6 +1076,7 @@ export default function ProjectsSection() {
                             fontFamily: "monospace",
                             fontSize: "11px",
                             color: activeFocus.accent,
+                            flexShrink: 0,
                           }}
                         >
                           {activeMediaIdx + 1} / {gallery.length}
@@ -1006,9 +1089,9 @@ export default function ProjectsSection() {
                       <div
                         style={{
                           display: "flex",
-                          gap: "12px",
+                          gap: "10px",
                           overflowX: "auto",
-                          paddingBottom: "8px",
+                          paddingBottom: "6px",
                         }}
                       >
                         {gallery.map((media, mIdx) => {
@@ -1017,14 +1100,15 @@ export default function ProjectsSection() {
                             <button
                               key={media.src}
                               type="button"
+                              aria-label={`View image ${mIdx + 1} of ${gallery.length}`}
                               onClick={() => {
                                 setActiveMediaIdx(mIdx);
                                 playHoverTickSound();
                               }}
                               style={{
                                 position: "relative",
-                                width: "100px",
-                                height: "62px",
+                                width: "90px",
+                                height: "56px",
                                 flexShrink: 0,
                                 borderRadius: "2px",
                                 overflow: "hidden",
@@ -1042,7 +1126,7 @@ export default function ProjectsSection() {
                                 src={media.src}
                                 alt={media.alt}
                                 fill
-                                sizes="100px"
+                                sizes="90px"
                                 loading="lazy"
                                 style={{ objectFit: "cover" }}
                               />

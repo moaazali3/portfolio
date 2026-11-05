@@ -17,7 +17,7 @@ export default function AboutSection() {
         width: "100%",
         borderBottom: "1px solid var(--border-dim)",
         backgroundColor: "var(--bg)",
-        padding: "clamp(64px, 8vw, 110px) var(--space-xl)",
+        padding: "clamp(64px, 8vw, 110px) clamp(16px, 4vw, var(--space-xl))",
         position: "relative",
       }}
     >
@@ -401,6 +401,8 @@ export default function AboutSection() {
                         letterSpacing: "0.8px",
                         textTransform: "uppercase",
                         fontFamily: "monospace",
+                        lineHeight: 1.4,
+                        wordBreak: "break-word",
                       }}
                     >
                       {stat.label}

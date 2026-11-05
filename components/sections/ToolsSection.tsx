@@ -11,22 +11,22 @@ const TOOL_CATEGORIES: ToolCategory[] = [
   {
     title: "Core Languages",
     description: "Type-safe system & script languages",
-    items: ["TypeScript", "JavaScript (ESNext)", "Python", "SQL", "Dart"],
+    items: ["C#", "TypeScript", "JavaScript", "Python", "SQL", "Dart"],
+  },
+  {
+    title: "Backend & Concurrency",
+    description: "Clean Architectures & real-time pipelines",
+    items: [".NET / ASP.NET Core", "EF Core", "SignalR", "Node.js", "Express", "FastAPI", "RESTful Architecture"],
   },
   {
     title: "Frontend & UI Systems",
     description: "Component architectures & 3D runtimes",
-    items: ["Next.js (App Router)", "React 19", "Three.js / R3F", "Tailwind CSS", "GSAP", "HTML5 Canvas"],
-  },
-  {
-    title: "Backend & Concurrency",
-    description: "Distributed APIs & server pipelines",
-    items: ["Node.js", "Express", "FastAPI", "Flask", "RESTful Architecture", "WebSockets"],
+    items: ["Next.js (App Router)", "React 19", "Three.js / R3F", "Flutter", "Tailwind CSS", "GSAP", "HTML5 Canvas"],
   },
   {
     title: "Data & Persistence",
     description: "Relational, document, and analytics stores",
-    items: ["PostgreSQL", "MongoDB", "SQLite", "Pandas", "Scikit-Learn", "Power BI / DAX"],
+    items: ["SQL Server", "PostgreSQL", "MongoDB", "SQLite", "Power BI / DAX", "Scikit-Learn"],
   },
   {
     title: "Tooling & Environment",
@@ -44,7 +44,7 @@ export default function ToolsSection() {
         width: "100%",
         borderBottom: "1px solid var(--border-dim)",
         backgroundColor: "var(--bg)",
-        padding: "clamp(80px, 10vw, 140px) var(--space-xl)",
+        padding: "clamp(80px, 10vw, 140px) clamp(16px, 4vw, var(--space-xl))",
         position: "relative",
       }}
     >

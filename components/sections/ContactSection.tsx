@@ -23,7 +23,7 @@ export default function ContactSection() {
         width: "100%",
         borderBottom: "1px solid var(--border-dim)",
         backgroundColor: "var(--bg)",
-        padding: "clamp(80px, 10vw, 140px) var(--space-xl)",
+        padding: "clamp(80px, 10vw, 140px) clamp(16px, 4vw, var(--space-xl))",
         position: "relative",
       }}
     >

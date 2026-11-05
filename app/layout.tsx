@@ -26,25 +26,49 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Moaaz Ali | Software Engineer & Systems Builder",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://moaazali.dev"
+  ),
+  title: "Moaaz Ali | Backend Developer & Systems Builder",
   description:
-    "Interactive engineering workshop and technical case studies of Moaaz Ali — software engineer specializing in resilient full-stack architectures, high-throughput systems, and precision web experiences.",
+    "Backend Developer and Systems Builder engineering high-throughput platforms, 4-layer Clean Architectures, and interactive systems that run. Precision full-stack systems across .NET, TypeScript, Python, and WebGL (AR/EN aware).",
   keywords: [
     "Moaaz Ali",
+    "Backend Developer",
+    "Systems Builder",
     "Software Engineer",
-    "Full-Stack Developer",
-    "Next.js",
+    ".NET",
+    "ASP.NET Core",
+    "Clean Architecture",
     "TypeScript",
+    "Next.js",
     "Three.js",
-    "Portfolio",
+    "QC.System",
+    "Ludova",
+    "FPL Scout",
   ],
   authors: [{ name: "Moaaz Ali" }],
   openGraph: {
-    title: "Moaaz Ali | Software Engineer & Systems Builder",
+    title: "Moaaz Ali | Backend Developer & Systems Builder",
     description:
-      "Interactive 3D engineering workshop and technical case studies by Moaaz Ali.",
+      "Backend Developer building systems that run. Enterprise architectures, high-throughput engines, and precision engineering case studies.",
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: "/assets/harvest/projects/qc/qc_homepage.webp",
+        width: 1200,
+        height: 630,
+        alt: "Moaaz Ali — Systems Builder & Software Engineer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Moaaz Ali | Backend Developer & Systems Builder",
+    description:
+      "Backend Developer building systems that run. Enterprise architectures and precision systems.",
+    images: ["/assets/harvest/projects/qc/qc_homepage.webp"],
   },
 };
 

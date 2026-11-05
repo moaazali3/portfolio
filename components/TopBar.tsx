@@ -34,7 +34,7 @@ export default function TopBar() {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: "var(--space-md) var(--space-xl)",
+        padding: "clamp(10px, 2vw, 16px) clamp(12px, 3vw, var(--space-xl))",
         zIndex: 9990,
         pointerEvents: "none", // Does not block clicks on the page below
       }}
@@ -47,13 +47,15 @@ export default function TopBar() {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
         data-magnetic
+        aria-label="Scroll to top"
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "10px",
+          gap: "8px",
           textDecoration: "none",
           pointerEvents: "auto",
           cursor: "pointer",
+          minWidth: 0,
         }}
       >
         <Image
@@ -64,19 +66,20 @@ export default function TopBar() {
           priority
           style={{
             display: "block",
-            width: "clamp(28px, 4vw, 32px)",
-            height: "clamp(28px, 4vw, 32px)",
+            width: "clamp(26px, 3.5vw, 32px)",
+            height: "clamp(26px, 3.5vw, 32px)",
             flexShrink: 0,
           }}
         />
         <span
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: "var(--text-sm)",
+            fontSize: "clamp(12px, 1.8vw, var(--text-sm))",
             color: "var(--text)",
             letterSpacing: "1.5px",
             textTransform: "uppercase",
             lineHeight: 1,
+            whiteSpace: "nowrap",
           }}
         >
           Moaaz Ali
@@ -88,25 +91,28 @@ export default function TopBar() {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "var(--space-md)",
+          gap: "clamp(6px, 1.5vw, var(--space-md))",
           pointerEvents: "auto",
+          flexShrink: 0,
         }}
       >
         {/* Placeholder button with data-magnetic */}
         <button
           type="button"
           data-magnetic
+          aria-label="Switch to simple text version"
           style={{
             background: "transparent",
             color: "var(--text-dim)",
             border: "1px solid var(--border-dim)",
-            padding: "var(--space-xs) var(--space-md)",
+            padding: "var(--space-xs) clamp(8px, 1.5vw, var(--space-md))",
             fontSize: "var(--text-xs)",
             letterSpacing: "1px",
             textTransform: "uppercase",
             borderRadius: "2px",
             cursor: "pointer",
             transition: "border-color 0.2s, color 0.2s",
+            whiteSpace: "nowrap",
           }}
         >
           Simple version
@@ -117,12 +123,13 @@ export default function TopBar() {
           type="button"
           onClick={toggleSound}
           data-magnetic
+          aria-label={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
           title={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
           style={{
             background: soundActive ? "rgba(255, 106, 31, 0.12)" : "transparent",
             color: soundActive ? "var(--ember)" : "var(--text-dim)",
             border: `1px solid ${soundActive ? "var(--ember)" : "var(--border-dim)"}`,
-            padding: "var(--space-xs) var(--space-md)",
+            padding: "var(--space-xs) clamp(8px, 1.5vw, var(--space-md))",
             fontSize: "var(--text-xs)",
             letterSpacing: "1px",
             textTransform: "uppercase",
@@ -132,6 +139,7 @@ export default function TopBar() {
             display: "inline-flex",
             alignItems: "center",
             gap: "6px",
+            whiteSpace: "nowrap",
           }}
         >
           <span>{soundActive ? "🔊 Sound [On]" : "🔇 Sound [Off]"}</span>
