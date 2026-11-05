@@ -671,35 +671,80 @@ function ForgeSceneGraph({
         color="#7086A0"
       />
 
-      {/* 1. Dark Forged Anvil Base */}
-      <DarkForgedAnvilBase />
+      <ModelErrorBoundary name="ForgeSceneGraph">
+        <React.Suspense fallback={null}>
+          {/* 1. Dark Forged Anvil Base */}
+          <DarkForgedAnvilBase />
 
-      {/* 2. Before Strike: Sleek Glowing Red/Orange Raw Iron Bar */}
-      <RawGlowingIronBar isForged={isForged} />
+          {/* 2. Before Strike: Sleek Glowing Red/Orange Raw Iron Bar */}
+          <RawGlowingIronBar isForged={isForged} />
 
-      {/* 3. After Strike (Behind Flash): Ultra-Clean Damascus 'MOAZ ALI' */}
-      <DamascusLetterforms isForged={isForged} gearMeshRef={gearMeshRef} />
+          {/* 3. After Strike (Behind Flash): Ultra-Clean Damascus 'MOAZ ALI' */}
+          <DamascusLetterforms isForged={isForged} gearMeshRef={gearMeshRef} />
 
-      {/* 4. Residual Embers Orbiting the Spinning Gear 'O' */}
-      <ResidualGearEmbers isForged={isForged} />
+          {/* 4. Residual Embers Orbiting the Spinning Gear 'O' */}
+          <ResidualGearEmbers isForged={isForged} />
 
-      {/* 5. 0.15s High-Density Spark & Optical Flash Cloak */}
-      <HighDensitySparkBurstAndFlash triggerFlash={triggerFlash} />
+          {/* 5. 0.15s High-Density Spark & Optical Flash Cloak */}
+          <HighDensitySparkBurstAndFlash triggerFlash={triggerFlash} />
 
-      {/* 6. Hammer Plunging Vertically from Camera View */}
-      <BlacksmithHammer hammerRef={hammerRef} />
+          {/* 6. Hammer Plunging Vertically from Camera View */}
+          <BlacksmithHammer hammerRef={hammerRef} />
+        </React.Suspense>
+      </ModelErrorBoundary>
     </Canvas>
   );
+}
+
+// ===================================================================
+// STEP 5: MODEL ERROR BOUNDARY
+// ===================================================================
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+  fallback?: React.ReactNode;
+  name?: string;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+}
+
+export class ModelErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("[ModelErrorBoundary] Caught 3D asset error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? null;
+    }
+    return this.props.children;
+  }
 }
 
 // ===================================================================
 // MAIN EXPORT: THE FORGE INTRO COMPONENT
 // ===================================================================
 export default function ForgeIntro() {
+  const [mounted, setMounted] = useState<boolean>(false);
   const [openingBeat, setOpeningBeat] = useState<boolean>(true);
   const [isForged, setIsForged] = useState<boolean>(false);
   const [triggerFlash, setTriggerFlash] = useState<boolean>(false);
   const [hasFinished, setHasFinished] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const hammerRef = useRef<THREE.Group | null>(null);
@@ -839,7 +884,7 @@ export default function ForgeIntro() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleStrike]);
 
-  if (hasFinished) {
+  if (!mounted || hasFinished) {
     return null;
   }
 
