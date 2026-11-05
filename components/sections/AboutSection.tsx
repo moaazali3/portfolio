@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import { ABOUT_CONTENT } from "@/content/projects";
 import { playHoverTickSound } from "@/lib/audio";
 
 export default function AboutSection() {
-  const [hoveredShowreel, setHoveredShowreel] = useState<string | null>(null);
-
   const skillsList = ABOUT_CONTENT.skillsLine.split(" • ");
 
   return (
@@ -413,175 +411,6 @@ export default function AboutSection() {
             </Reveal>
           </div>
         </div>
-
-        {/* Compact Motion Engineering Showreel Section */}
-        <Reveal delay={340}>
-          <div
-            style={{
-              borderTop: "1px solid var(--border-dim)",
-              paddingTop: "clamp(32px, 5vw, 48px)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "20px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-                gap: "12px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  fontFamily: "monospace",
-                  fontSize: "var(--text-xs)",
-                  color: "var(--text-dim)",
-                  letterSpacing: "2px",
-                  textTransform: "uppercase",
-                }}
-              >
-                <span>// MOTION &amp; REACTION BENCHMARKS</span>
-              </div>
-              <span
-                style={{
-                  fontSize: "12px",
-                  color: "var(--text-dim)",
-                  fontFamily: "monospace",
-                }}
-              >
-                Physics-modeled pointer loops &amp; spatial glides
-              </span>
-            </div>
-
-            {/* Showreel Media Tiles Grid */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))",
-                gap: "20px",
-              }}
-            >
-              {ABOUT_CONTENT.showreel.map((item, idx) => {
-                const isHovered = hoveredShowreel === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    onMouseEnter={() => {
-                      setHoveredShowreel(item.id);
-                      playHoverTickSound();
-                    }}
-                    onMouseLeave={() => setHoveredShowreel(null)}
-                    style={{
-                      backgroundColor: "rgba(18, 19, 24, 0.7)",
-                      border: isHovered
-                        ? "1px solid rgba(255, 106, 31, 0.45)"
-                        : "1px solid var(--border-dim)",
-                      borderRadius: "3px",
-                      overflow: "hidden",
-                      transition: "border-color 0.25s, transform 0.25s, box-shadow 0.25s",
-                      transform: isHovered ? "translateY(-3px)" : "translateY(0)",
-                      boxShadow: isHovered
-                        ? "0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 106, 31, 0.08)"
-                        : "none",
-                    }}
-                  >
-                    {/* Header Strip */}
-                    <div
-                      style={{
-                        padding: "10px 16px",
-                        backgroundColor: "rgba(255, 255, 255, 0.02)",
-                        borderBottom: "1px solid var(--border-dim)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontFamily: "monospace",
-                          fontSize: "11px",
-                          color: "var(--ember)",
-                          letterSpacing: "1px",
-                          textTransform: "uppercase",
-                          fontWeight: 600,
-                        }}
-                      >
-                        [0{idx + 1}] {item.tag}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: "monospace",
-                          fontSize: "10px",
-                          color: "var(--text-dim)",
-                          letterSpacing: "0.5px",
-                        }}
-                      >
-                        60 FPS • LOOP
-                      </span>
-                    </div>
-
-                    {/* Motion Video Player */}
-                    <div
-                      style={{
-                        position: "relative",
-                        width: "100%",
-                        aspectRatio: "16 / 9",
-                        backgroundColor: "#0B0B0D",
-                      }}
-                    >
-                      <video
-                        src={item.videoSrc}
-                        poster={item.posterSrc}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        preload="metadata"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
-                      />
-                    </div>
-
-                    {/* Footer Info */}
-                    <div style={{ padding: "14px 18px" }}>
-                      <div
-                        style={{
-                          fontFamily: "var(--font-display)",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          color: "#FFFFFF",
-                          letterSpacing: "0.4px",
-                          marginBottom: "4px",
-                        }}
-                      >
-                        {item.title}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "12px",
-                          color: "var(--text-dim)",
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        {item.description}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

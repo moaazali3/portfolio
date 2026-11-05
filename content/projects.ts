@@ -29,15 +29,6 @@ export interface AboutStat {
   label: string;
 }
 
-export interface MotionShowreelItem {
-  id: string;
-  title: string;
-  tag: string;
-  videoSrc: string;
-  posterSrc?: string;
-  description: string;
-}
-
 export interface AboutContent {
   portraitPath: string;
   name: string;
@@ -47,7 +38,6 @@ export interface AboutContent {
   bioParagraph2: string;
   skillsLine: string;
   stats: AboutStat[];
-  showreel: MotionShowreelItem[];
   statementPrimary?: string;
   statementSecondary?: string;
 }
@@ -265,28 +255,6 @@ export const PROJECTS: Project[] = [
 export const ABOUT_PORTRAIT_PATH = "/assets/harvest/portrait/moaaz_portrait_hd.jpg";
 
 /**
- * Compact motion engineering benchmark showreel items.
- */
-export const ABOUT_SHOWREEL: MotionShowreelItem[] = [
-  {
-    id: "motion-micro-interactions",
-    title: "Tactile Interaction System",
-    tag: "Micro-Interactions",
-    videoSrc: "/assets/harvest/video/click_motion_demo.mp4",
-    posterSrc: "/assets/harvest/video/frames/frame_30.jpg",
-    description: "Physics-modeled pointer feedback, reactive spring bounds, and deterministic state transitions.",
-  },
-  {
-    id: "motion-camera-glide",
-    title: "Spatial Camera Glides",
-    tag: "Motion Dynamics",
-    videoSrc: "/assets/harvest/video/transition_motion_demo.mp4",
-    posterSrc: "/assets/harvest/video/frames/frame_70.jpg",
-    description: "Multi-axis viewport damping, arched token-to-token focus journeys, and responsive easing curves.",
-  },
-];
-
-/**
  * About section statistics, bio narrative, and identity statements
  */
 export const ABOUT_CONTENT: AboutContent = {
@@ -306,7 +274,6 @@ export const ABOUT_CONTENT: AboutContent = {
     { value: "sub-50ms", label: "Query Targets" },
     { value: "600+", label: "Telemetry Entities" },
   ],
-  showreel: ABOUT_SHOWREEL,
   statementPrimary:
     "I engineer full-stack systems from the data pipeline up to the rendering layer, prioritizing deterministic architectures and sub-millisecond query performance.",
   statementSecondary:
