@@ -182,3 +182,4 @@ export function createNameGeometries(): {
     iGeom: new THREE.ExtrudeGeometry(createIShape(), extrudeSettings),
   };
 }
+
