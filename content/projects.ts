@@ -19,10 +19,27 @@ export interface AboutStat {
   label: string;
 }
 
+export interface MotionShowreelItem {
+  id: string;
+  title: string;
+  tag: string;
+  videoSrc: string;
+  posterSrc?: string;
+  description: string;
+}
+
 export interface AboutContent {
+  portraitPath: string;
+  name: string;
+  role: string;
+  statusBadge: string;
+  bioParagraph1: string;
+  bioParagraph2: string;
+  skillsLine: string;
   stats: AboutStat[];
-  statementPrimary: string;
-  statementSecondary: string;
+  showreel: MotionShowreelItem[];
+  statementPrimary?: string;
+  statementSecondary?: string;
 }
 
 export interface LabItem {
@@ -114,21 +131,58 @@ export const PROJECTS: Project[] = [
 ];
 
 /**
- * About section statistics and statements
+ * Configurable single source of truth for the About section portrait.
+ * Replace this path with any new portrait or headshot to update across the site.
+ */
+export const ABOUT_PORTRAIT_PATH = "/assets/harvest/portrait/moaaz_portrait_hd.jpg";
+
+/**
+ * Compact motion engineering benchmark showreel items.
+ */
+export const ABOUT_SHOWREEL: MotionShowreelItem[] = [
+  {
+    id: "motion-micro-interactions",
+    title: "Tactile Interaction System",
+    tag: "Micro-Interactions",
+    videoSrc: "/assets/harvest/video/click_motion_demo.mp4",
+    posterSrc: "/assets/harvest/video/frames/frame_30.jpg",
+    description: "Physics-modeled pointer feedback, reactive spring bounds, and deterministic state transitions.",
+  },
+  {
+    id: "motion-camera-glide",
+    title: "Spatial Camera Glides",
+    tag: "Motion Dynamics",
+    videoSrc: "/assets/harvest/video/transition_motion_demo.mp4",
+    posterSrc: "/assets/harvest/video/frames/frame_70.jpg",
+    description: "Multi-axis viewport damping, arched token-to-token focus journeys, and responsive easing curves.",
+  },
+];
+
+/**
+ * About section statistics, bio narrative, and identity statements
  */
 export const ABOUT_CONTENT: AboutContent = {
+  portraitPath: ABOUT_PORTRAIT_PATH,
+  name: "Moaaz Ali",
+  role: "Software Engineer & Systems Builder",
+  statusBadge: "Active Builder • Open for High-Impact Roles",
+  bioParagraph1:
+    "I engineer full-stack systems from the data pipeline up to the rendering layer. My work spans high-throughput industrial telemetry in QC.System, automated sports analytics engines in FPL Scout, and graph-modeled platforms in Ludova and CognoDB — always prioritizing deterministic architectures, sub-millisecond query performance, and resilient backend pipelines.",
+  bioParagraph2:
+    "I believe mission-critical software should feel as sharp and tactile as precision hardware. Whether authoring WebGL canvases in Three.js, structuring micro-interaction physics, or tuning distributed services in Node, Python, and PostgreSQL, I build products that are fast, dependable, and architected to scale.",
+  skillsLine:
+    "Full-Stack Architecture • High-Throughput Engines • WebGL & Three.js • Distributed Systems • Python & TypeScript",
   stats: [
-    { value: "6", label: "Projects Completed" },
-    { value: "3", label: "Live Products" },
-    { value: "10+", label: "Tools & Technologies" },
-    { value: "600+", label: "Players Synced" },
+    { value: "6+", label: "Architected Systems" },
+    { value: "4", label: "Flagship Products" },
+    { value: "sub-50ms", label: "Query Targets" },
+    { value: "600+", label: "Telemetry Entities" },
   ],
-  // TODO: Add your personalized background summary sentence
+  showreel: ABOUT_SHOWREEL,
   statementPrimary:
-    "I am a software engineer focused on building robust full-stack applications with resilient architectures and polished user experiences.",
-  // TODO: Add your technical philosophy / engineering focus sentence
+    "I engineer full-stack systems from the data pipeline up to the rendering layer, prioritizing deterministic architectures and sub-millisecond query performance.",
   statementSecondary:
-    "From distributed backends and data pipelines to micro-interactions and smooth frontend rendering, I bridge the engine and the surface.",
+    "Whether authoring WebGL canvases in Three.js or tuning distributed services in Node, Python, and PostgreSQL, I build products that are fast and architected to scale.",
 };
 
 /**
