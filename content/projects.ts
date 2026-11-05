@@ -38,8 +38,6 @@ export interface AboutContent {
   bioParagraph2: string;
   skillsLine: string;
   stats: AboutStat[];
-  statementPrimary?: string;
-  statementSecondary?: string;
 }
 
 export interface LabItem {
@@ -263,21 +261,17 @@ export const ABOUT_CONTENT: AboutContent = {
   role: "Software Engineer & Systems Builder",
   statusBadge: "Active Builder • Open for High-Impact Roles",
   bioParagraph1:
-    "I engineer full-stack systems from the data pipeline up to the rendering layer. My work spans high-throughput industrial telemetry in QC.System, automated sports analytics engines in FPL Scout, and graph-modeled platforms in Ludova and CognoDB — always prioritizing deterministic architectures, sub-millisecond query performance, and resilient backend pipelines.",
+    "I engineer full-stack systems with a focus on structured backend architecture, clean domain boundaries, and real-time data flows. On QC.System, I developed an Arabic-first, multi-tenant enterprise platform across four sister companies and 30+ clients using a 4-layer Clean Architecture in ASP.NET Core and EF Core, incorporating SQL Server, SignalR for live updates, and role-based access control (RBAC).",
   bioParagraph2:
-    "I believe mission-critical software should feel as sharp and tactile as precision hardware. Whether authoring WebGL canvases in Three.js, structuring micro-interaction physics, or tuning distributed services in Node, Python, and PostgreSQL, I build products that are fast, dependable, and architected to scale.",
+    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. In machine learning, I developed Game Recommender to analyze Steam player reviews and deliver bilingual Arabic and English (AR/EN) summaries powered by Groq AI alongside content-based recommendation models.",
   skillsLine:
-    "Full-Stack Architecture • High-Throughput Engines • WebGL & Three.js • Distributed Systems • Python & TypeScript",
+    ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • Three.js • SignalR • PostgreSQL • Python",
   stats: [
-    { value: "6+", label: "Architected Systems" },
-    { value: "4", label: "Flagship Products" },
-    { value: "sub-50ms", label: "Query Targets" },
-    { value: "600+", label: "Telemetry Entities" },
+    { value: "6", label: "projects" },
+    { value: "3", label: "live products" },
+    { value: "10+", label: "tools (Ludova)" },
+    { value: "600+", label: "players synced (FPL Scout)" },
   ],
-  statementPrimary:
-    "I engineer full-stack systems from the data pipeline up to the rendering layer, prioritizing deterministic architectures and sub-millisecond query performance.",
-  statementSecondary:
-    "Whether authoring WebGL canvases in Three.js or tuning distributed services in Node, Python, and PostgreSQL, I build products that are fast and architected to scale.",
 };
 
 /**
