@@ -1,15 +1,11 @@
 import React from "react";
 import IntroCanvas from "@/components/IntroCanvas";
 import WorkshopScene from "@/scenes/WorkshopScene";
-
-const REMAINING_SCENES = [
-  { id: "scene-2-pipeline", label: "// SCENE 02 : PIPELINE" },
-  { id: "scene-3-about", label: "// SCENE 03 : ABOUT" },
-  { id: "scene-4-machines", label: "// SCENE 04 : MACHINES" },
-  { id: "scene-5-project", label: "// SCENE 05 : PROJECT" },
-  { id: "scene-6-lab", label: "// SCENE 06 : LAB" },
-  { id: "scene-7-contact", label: "// SCENE 07 : CONTACT" },
-];
+import AboutSection from "@/components/sections/AboutSection";
+import ProjectsSection from "@/components/sections/ProjectsSection";
+import ToolsSection from "@/components/sections/ToolsSection";
+import ContactSection from "@/components/sections/ContactSection";
+import Footer from "@/components/sections/Footer";
 
 export default function Home() {
   return (
@@ -23,7 +19,8 @@ export default function Home() {
     >
       {/* Scene 0: Intro section containing IntroCanvas */}
       <section
-        id="scene-0-intro"
+        id="intro"
+        aria-label="Introduction"
         style={{
           minHeight: "100vh",
           width: "100%",
@@ -35,9 +32,10 @@ export default function Home() {
         <IntroCanvas />
       </section>
 
-      {/* Scene 1: Workshop 3D Scene */}
+      {/* Scene 1: Workshop 3D Interactive Scene */}
       <section
-        id="scene-1-workshop"
+        id="workshop"
+        aria-label="Interactive 3D Workshop"
         style={{
           minHeight: "100vh",
           width: "100%",
@@ -48,36 +46,20 @@ export default function Home() {
         <WorkshopScene />
       </section>
 
-      {/* Scenes 2 - 7 */}
-      {REMAINING_SCENES.map((scene) => (
-        <section
-          key={scene.id}
-          id={scene.id}
-          style={{
-            minHeight: "100vh",
-            width: "100%",
-            borderBottom: "1px solid var(--border-dim)",
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "flex-start",
-            padding: "var(--space-2xl) var(--space-xl)",
-            position: "relative",
-          }}
-        >
-          <span
-            style={{
-              fontSize: "var(--text-xs)",
-              color: "var(--text-dim)",
-              letterSpacing: "2px",
-              textTransform: "uppercase",
-              fontFamily: "monospace",
-              userSelect: "none",
-            }}
-          >
-            {scene.label}
-          </span>
-        </section>
-      ))}
+      {/* Section 2: About */}
+      <AboutSection />
+
+      {/* Section 3: Featured Projects (Detailed Case Studies) */}
+      <ProjectsSection />
+
+      {/* Section 4: Capabilities, Tools & Architecture Stack */}
+      <ToolsSection />
+
+      {/* Section 5: Contact & Networks */}
+      <ContactSection />
+
+      {/* Section 6: Minimal Footer */}
+      <Footer />
     </main>
   );
 }

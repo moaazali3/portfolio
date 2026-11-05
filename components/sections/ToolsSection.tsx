@@ -1,0 +1,179 @@
+import React from "react";
+import Reveal from "@/components/Reveal";
+
+interface ToolCategory {
+  title: string;
+  description: string;
+  items: string[];
+}
+
+const TOOL_CATEGORIES: ToolCategory[] = [
+  {
+    title: "Core Languages",
+    description: "Type-safe system & script languages",
+    items: ["TypeScript", "JavaScript (ESNext)", "Python", "SQL", "Dart"],
+  },
+  {
+    title: "Frontend & UI Systems",
+    description: "Component architectures & 3D runtimes",
+    items: ["Next.js (App Router)", "React 19", "Three.js / R3F", "Tailwind CSS", "GSAP", "HTML5 Canvas"],
+  },
+  {
+    title: "Backend & Concurrency",
+    description: "Distributed APIs & server pipelines",
+    items: ["Node.js", "Express", "FastAPI", "Flask", "RESTful Architecture", "WebSockets"],
+  },
+  {
+    title: "Data & Persistence",
+    description: "Relational, document, and analytics stores",
+    items: ["PostgreSQL", "MongoDB", "SQLite", "Pandas", "Scikit-Learn", "Power BI / DAX"],
+  },
+  {
+    title: "Tooling & Environment",
+    description: "Development workflow & containerization",
+    items: ["Git / GitHub", "Docker", "Linux CLI", "Vite", "Turbopack", "Postman"],
+  },
+];
+
+export default function ToolsSection() {
+  return (
+    <section
+      id="tools"
+      aria-labelledby="tools-heading"
+      style={{
+        width: "100%",
+        borderBottom: "1px solid var(--border-dim)",
+        backgroundColor: "var(--bg)",
+        padding: "clamp(80px, 10vw, 140px) var(--space-xl)",
+        position: "relative",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "1080px",
+          margin: "0 auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: "clamp(36px, 6vw, 56px)",
+        }}
+      >
+        {/* Section Header */}
+        <Reveal>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                fontFamily: "monospace",
+                fontSize: "var(--text-xs)",
+                color: "var(--ember)",
+                letterSpacing: "2px",
+                textTransform: "uppercase",
+              }}
+            >
+              <span>// 03</span>
+              <span style={{ color: "var(--text-dim)" }}>:</span>
+              <span>CAPABILITIES</span>
+            </div>
+            <h2
+              id="tools-heading"
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(28px, 4vw, 40px)",
+                fontWeight: 600,
+                color: "var(--text)",
+                letterSpacing: "-0.5px",
+              }}
+            >
+              Technologies &amp; Systems Stack
+            </h2>
+          </div>
+        </Reveal>
+
+        {/* Compact Tool Categories Grid */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+            gap: "20px",
+          }}
+        >
+          {TOOL_CATEGORIES.map((cat, idx) => (
+            <Reveal key={cat.title} delay={idx * 80}>
+              <div
+                style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.015)",
+                  border: "1px solid var(--border-dim)",
+                  borderRadius: "3px",
+                  padding: "24px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "16px",
+                  height: "100%",
+                  transition: "border-color 0.2s, background-color 0.2s",
+                }}
+              >
+                <div>
+                  <h3
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: "18px",
+                      fontWeight: 600,
+                      color: "var(--text)",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    {cat.title}
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: "var(--text-xs)",
+                      color: "var(--text-dim)",
+                      fontFamily: "monospace",
+                    }}
+                  >
+                    {cat.description}
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                    marginTop: "auto",
+                  }}
+                >
+                  {cat.items.map((item) => (
+                    <span
+                      key={item}
+                      style={{
+                        fontSize: "12px",
+                        fontFamily: "monospace",
+                        color: "var(--text)",
+                        backgroundColor: "rgba(255, 255, 255, 0.03)",
+                        border: "1px solid rgba(255, 255, 255, 0.08)",
+                        padding: "5px 12px",
+                        borderRadius: "2px",
+                        letterSpacing: "0.3px",
+                      }}
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
