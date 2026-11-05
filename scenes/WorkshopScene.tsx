@@ -317,6 +317,7 @@ function ProjectToken({
   activeProjectIndex,
   quality,
   onSelect,
+  onHoverChange,
 }: {
   project: Project;
   index: number;
@@ -325,6 +326,7 @@ function ProjectToken({
   activeProjectIndex: number | null;
   quality: QualityLevel;
   onSelect: (index: number) => void;
+  onHoverChange: (index: number, isHovered: boolean) => void;
 }) {
   const meshRef = useRef<THREE.Mesh | null>(null);
   const capRef = useRef<THREE.Mesh | null>(null);
@@ -432,6 +434,7 @@ function ProjectToken({
       hoverTimerRef.current = null;
     }
     setHovered(true);
+    onHoverChange(index, true);
   };
 
   const handlePointerOut = () => {
@@ -441,6 +444,7 @@ function ProjectToken({
     // 60ms exit hysteresis to eliminate edge flicker
     hoverTimerRef.current = setTimeout(() => {
       setHovered(false);
+      onHoverChange(index, false);
       hoverTimerRef.current = null;
     }, 60);
   };
@@ -494,62 +498,6 @@ function ProjectToken({
           </mesh>
         )}
       </mesh>
-
-      {hovered && isWorkshop && (
-        <Html
-          position={[0, 0.22, 0]}
-          center
-          distanceFactor={6.5}
-          style={{ pointerEvents: "none" }}
-        >
-          <div
-            style={{
-              backgroundColor: "rgba(22, 24, 30, 0.95)",
-              border: `1px solid ${color}`,
-              borderRadius: "4px",
-              padding: "10px 14px",
-              width: "220px",
-              textAlign: "left",
-              boxShadow: "0 6px 24px rgba(0, 0, 0, 0.7)",
-              backdropFilter: "blur(8px)",
-              userSelect: "none",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "12px",
-                fontFamily: "var(--font-display), sans-serif",
-                color: "#FFFFFF",
-                letterSpacing: "0.5px",
-                marginBottom: "4px",
-              }}
-            >
-              {project.name}
-            </div>
-            <div
-              style={{
-                fontSize: "11px",
-                color: "var(--text-dim)",
-                lineHeight: 1.4,
-              }}
-            >
-              {project.tagline}
-            </div>
-            <div
-              style={{
-                fontSize: "10px",
-                color,
-                marginTop: "6px",
-                fontWeight: 600,
-                letterSpacing: "0.5px",
-                textTransform: "uppercase",
-              }}
-            >
-              Click to inspect →
-            </div>
-          </div>
-        </Html>
-      )}
     </group>
   );
 }
@@ -781,6 +729,72 @@ function WorkshopArchitecture() {
 }
 
 /**
+ * Projects the hovered token's world top anchor to 2D screen coordinates each frame,
+ * applying viewport clamping and consistent vertical spacing.
+ */
+function TokenHoverAnchorSync({
+  hoveredIndex,
+  isFocus,
+  isTransitioning,
+  cardRef,
+}: {
+  hoveredIndex: number | null;
+  isFocus: boolean;
+  isTransitioning: boolean;
+  cardRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const tempVec = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(({ camera, size }) => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    const shouldShow = hoveredIndex !== null && !isFocus && !isTransitioning;
+    if (!shouldShow) {
+      el.style.opacity = "0";
+      return;
+    }
+
+    // World-space anchor at visual top of hovered token: resting Y (1.045) + hover lift (0.04) + cylinder half-height (0.03)
+    const tokenX = (hoveredIndex - (PROJECTS.length - 1) / 2) * TOKEN_SPACING;
+    const tokenTopWorldY = 1.045 + 0.04 + 0.03;
+    tempVec.set(tokenX, tokenTopWorldY, 0.2);
+
+    // Project world anchor to screen NDC coordinates [-1, 1] through active camera
+    tempVec.project(camera);
+
+    // Behind camera clipping plane check
+    if (tempVec.z > 1 || tempVec.z < -1) {
+      el.style.opacity = "0";
+      return;
+    }
+
+    // Convert NDC [-1, 1] to screen-space pixel coordinates
+    const screenX = ((tempVec.x + 1) / 2) * size.width;
+    const screenY = ((-tempVec.y + 1) / 2) * size.height;
+
+    // Small consistent vertical gap: card bottom sits 14px above token top
+    const targetY = screenY - 14;
+
+    // Viewport clamping so 220px card never overflows/clips screen edges
+    const CARD_HALF_WIDTH = 110;
+    const CARD_HEIGHT = 85;
+    const MARGIN = 16;
+
+    const clampedX = Math.max(
+      CARD_HALF_WIDTH + MARGIN,
+      Math.min(size.width - CARD_HALF_WIDTH - MARGIN, screenX)
+    );
+    const clampedY = Math.max(CARD_HEIGHT + MARGIN, targetY);
+
+    el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -100%)`;
+    el.style.opacity = "1";
+  });
+
+  return null;
+}
+
+/**
  * Complete 3D scene graph with generalized lighting and selection logic.
  */
 function WorkshopSceneGraph({
@@ -790,6 +804,10 @@ function WorkshopSceneGraph({
   transitionProgress,
   scrollProgressRef,
   onSelectProject,
+  hoveredTokenIndex,
+  isTransitioning,
+  hoverCardRef,
+  onHoverToken,
 }: {
   quality: QualityLevel;
   activeProjectIndex: number | null;
@@ -797,6 +815,10 @@ function WorkshopSceneGraph({
   transitionProgress: number;
   scrollProgressRef: React.MutableRefObject<number>;
   onSelectProject: (index: number) => void;
+  hoveredTokenIndex: number | null;
+  isTransitioning: boolean;
+  hoverCardRef: React.RefObject<HTMLDivElement | null>;
+  onHoverToken: (index: number, isHovered: boolean) => void;
 }) {
   const isFocus = activeProjectIndex !== null;
 
@@ -808,6 +830,13 @@ function WorkshopSceneGraph({
         fromProjectIndex={fromProjectIndex}
         transitionProgress={transitionProgress}
         quality={quality}
+      />
+
+      <TokenHoverAnchorSync
+        hoveredIndex={hoveredTokenIndex}
+        isFocus={isFocus}
+        isTransitioning={isTransitioning}
+        cardRef={hoverCardRef}
       />
 
       <fog attach="fog" args={["#1A1C22", 5.2, 12.0]} />
@@ -838,6 +867,7 @@ function WorkshopSceneGraph({
           activeProjectIndex={activeProjectIndex}
           quality={quality}
           onSelect={onSelectProject}
+          onHoverChange={onHoverToken}
         />
       ))}
 
@@ -874,6 +904,25 @@ export default function WorkshopScene() {
   const [panelVisible, setPanelVisible] = useState(false);
   const [slideDirection, setSlideDirection] = useState<"left" | "right">("right");
 
+  const [hoveredTokenIndex, setHoveredTokenIndex] = useState<number | null>(null);
+  const [activeHoverData, setActiveHoverData] = useState<{
+    project: Project;
+    accent: string;
+  } | null>(null);
+  const hoverCardRef = useRef<HTMLDivElement | null>(null);
+
+  const handleHoverToken = (index: number, isHovered: boolean) => {
+    if (isHovered) {
+      setHoveredTokenIndex(index);
+      setActiveHoverData({
+        project: PROJECTS[index],
+        accent: getProjectAccent(PROJECTS[index], index),
+      });
+    } else {
+      setHoveredTokenIndex((curr) => (curr === index ? null : curr));
+    }
+  };
+
   const isFocus = activeProjectIndex !== null;
   const isScrollEnabled = quality !== "low" && !isFocus;
   const lastSelectRef = useRef<{ index: number; time: number }>({ index: -1, time: 0 });
@@ -887,6 +936,11 @@ export default function WorkshopScene() {
       return;
     }
     lastSelectRef.current = { index: targetIndex, time: now };
+
+    setHoveredTokenIndex(null);
+    if (hoverCardRef.current) {
+      hoverCardRef.current.style.opacity = "0";
+    }
 
     const fromIdx = activeProjectIndex;
 
@@ -1070,8 +1124,74 @@ export default function WorkshopScene() {
             transitionProgress={transitionProgress}
             scrollProgressRef={scrollProgressRef}
             onSelectProject={(index) => switchProject(index)}
+            hoveredTokenIndex={hoveredTokenIndex}
+            isTransitioning={isTransitioning}
+            hoverCardRef={hoverCardRef}
+            onHoverToken={handleHoverToken}
           />
         </Canvas>
+
+        {/* Screen-space Anchored Token Hover Card */}
+        <div
+          ref={hoverCardRef}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "220px",
+            backgroundColor: "rgba(22, 24, 30, 0.95)",
+            border: `1px solid ${activeHoverData?.accent || "var(--ember)"}`,
+            borderRadius: "4px",
+            padding: "10px 14px",
+            textAlign: "left",
+            boxShadow: "0 6px 24px rgba(0, 0, 0, 0.7)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            userSelect: "none",
+            pointerEvents: "none",
+            zIndex: 25,
+            opacity: 0,
+            transition: "opacity 120ms ease-out, border-color 120ms ease-out",
+            willChange: "transform, opacity",
+          }}
+        >
+          {activeHoverData && (
+            <>
+              <div
+                style={{
+                  fontSize: "12px",
+                  fontFamily: "var(--font-display), sans-serif",
+                  color: "#FFFFFF",
+                  letterSpacing: "0.5px",
+                  marginBottom: "4px",
+                }}
+              >
+                {activeHoverData.project.name}
+              </div>
+              <div
+                style={{
+                  fontSize: "11px",
+                  color: "var(--text-dim)",
+                  lineHeight: 1.4,
+                }}
+              >
+                {activeHoverData.project.tagline}
+              </div>
+              <div
+                style={{
+                  fontSize: "10px",
+                  color: activeHoverData.accent,
+                  marginTop: "6px",
+                  fontWeight: 600,
+                  letterSpacing: "0.5px",
+                  textTransform: "uppercase",
+                }}
+              >
+                Click to inspect →
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Explore Chevron Hint (workshop mode only) */}
         {!isFocus && quality !== "low" && chevronOpacity > 0.01 && (
