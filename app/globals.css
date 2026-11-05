@@ -12,7 +12,31 @@ html, body {
   font-family: var(--font-body), sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
+  cursor: none;
+}
+
+/* Hide native cursor over 3D and 2D canvas elements so only ember cursor shows */
+canvas {
+  cursor: none !important;
+}
+
+/* Usable native pointer cursor over interactive HTML detail panels, links, and buttons */
+a,
+button,
+input,
+select,
+textarea,
+[role="button"] {
+  cursor: pointer;
+}
+
+.project-detail-panel {
   cursor: default;
+}
+
+.project-detail-panel a,
+.project-detail-panel button {
+  cursor: pointer;
 }
 
 h1, h2, h3, h4, h5, h6 {

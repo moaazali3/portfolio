@@ -1,8 +1,28 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import {
+  isSoundEnabled,
+  setSoundEnabled,
+  playTokenSelectSound,
+} from "@/lib/audio";
 
 export default function TopBar() {
+  const [soundActive, setSoundActive] = useState(false);
+
+  useEffect(() => {
+    setSoundActive(isSoundEnabled());
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundActive;
+    setSoundActive(next);
+    setSoundEnabled(next);
+    if (next) {
+      playTokenSelectSound();
+    }
+  };
+
   return (
     <header
       style={{
@@ -61,23 +81,29 @@ export default function TopBar() {
           Simple version
         </button>
 
-        {/* Sound toggle placeholder */}
+        {/* Global Sound toggle */}
         <button
           type="button"
+          onClick={toggleSound}
+          data-magnetic
+          title={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
           style={{
-            background: "transparent",
-            color: "var(--text-dim)",
-            border: "1px solid var(--border-dim)",
+            background: soundActive ? "rgba(255, 106, 31, 0.12)" : "transparent",
+            color: soundActive ? "var(--ember)" : "var(--text-dim)",
+            border: `1px solid ${soundActive ? "var(--ember)" : "var(--border-dim)"}`,
             padding: "var(--space-xs) var(--space-md)",
             fontSize: "var(--text-xs)",
             letterSpacing: "1px",
             textTransform: "uppercase",
             borderRadius: "2px",
             cursor: "pointer",
-            transition: "border-color 0.2s, color 0.2s",
+            transition: "border-color 0.2s, color 0.2s, background-color 0.2s",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
           }}
         >
-          Sound [Off]
+          <span>{soundActive ? "🔊 Sound [On]" : "🔇 Sound [Off]"}</span>
         </button>
       </div>
     </header>

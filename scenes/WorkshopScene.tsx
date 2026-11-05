@@ -1,94 +1,450 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { PROJECTS, LAB_ITEMS, Project, LabItem } from "@/content/projects";
 import { useQuality, QualityLevel } from "@/lib/useQuality";
+import {
+  playTokenSelectSound,
+  playWhooshSound,
+} from "@/lib/audio";
 
 // ==========================================
-// CAMERA CONFIGURATION
-// Desk occupies the lower half, shelf in the upper third,
-// room background and floor fully visible.
+// CAMERA POSES
 // ==========================================
-export const WORKSHOP_CAMERA_POSITION: [number, number, number] = [0, 1.45, 4.3];
-export const WORKSHOP_CAMERA_LOOK_AT: [number, number, number] = [0, 1.25, 0];
+export interface CameraPose {
+  position: THREE.Vector3;
+  lookAt: THREE.Vector3;
+}
+
+// 1. Scroll-driven workshop poses (recalibrated so every key pose frames tokens directly)
+export const CAMERA_POSE_START: CameraPose = {
+  position: new THREE.Vector3(0, 1.42, 4.15),
+  lookAt: new THREE.Vector3(0, 1.2, 0.15),
+};
+
+export const CAMERA_POSE_MID: CameraPose = {
+  position: new THREE.Vector3(-0.3, 1.28, 2.85),
+  lookAt: new THREE.Vector3(-0.2, 1.1, 0.2),
+};
+
+export const CAMERA_POSE_END: CameraPose = {
+  position: new THREE.Vector3(0.35, 1.2, 2.25),
+  lookAt: new THREE.Vector3(0.2, 1.06, 0.2),
+};
+
 export const WORKSHOP_CAMERA_FOV = 44;
 
-// Distinct subtle accent colors for the 4 flagship projects
-const PROJECT_COLORS = [
-  "#2ECC71", // QC.System (Industrial green)
-  "#5C6BC0", // Ludova (Interactive indigo)
-  "#FF6A1F", // FPL Scout (Ember orange)
-  "#E67E22", // Game Recommender (Warm amber)
-];
+// Token horizontal spacing on the 3.0m workbench desk (compressed to comfortably fit all viewports)
+export const TOKEN_SPACING = 0.5;
+
+// Distinct accent colors for each flagship project
+export const PROJECT_ACCENTS: Record<string, string> = {
+  "qc-system": "#2ECC71", // Industrial green
+  ludova: "#5C6BC0", // Interactive indigo
+  "fpl-scout": "#FF6A1F", // Ember orange
+  "game-recommender": "#E67E22", // Warm amber
+};
+
+const DEFAULT_ACCENTS = ["#2ECC71", "#5C6BC0", "#FF6A1F", "#E67E22"];
+
+export function getProjectAccent(project: Project, index: number): string {
+  return PROJECT_ACCENTS[project.id] || DEFAULT_ACCENTS[index % DEFAULT_ACCENTS.length];
+}
 
 /**
- * Single project token resting on the workbench surface.
- * Lifts slightly on hover and displays an HTML label with name and tagline.
+ * Returns the customized focus camera pose for a given token index.
+ */
+export function getProjectFocusPose(index: number, total: number): CameraPose {
+  const tokenX = (index - (total - 1) / 2) * TOKEN_SPACING;
+
+  return {
+    position: new THREE.Vector3(tokenX + 0.41, 1.24, 0.95),
+    lookAt: new THREE.Vector3(tokenX + 0.19, 1.11, 0.2),
+  };
+}
+
+/**
+ * Smoothly interpolates across the 3 workshop poses based on normalized scroll [0, 1].
+ */
+function getInterpolatedWorkshopPose(t: number): {
+  position: THREE.Vector3;
+  lookAt: THREE.Vector3;
+} {
+  const clamped = Math.max(0, Math.min(1, t));
+  const pos = new THREE.Vector3();
+  const look = new THREE.Vector3();
+
+  if (clamped < 0.5) {
+    const factor = clamped * 2;
+    pos.lerpVectors(CAMERA_POSE_START.position, CAMERA_POSE_MID.position, factor);
+    look.lerpVectors(CAMERA_POSE_START.lookAt, CAMERA_POSE_MID.lookAt, factor);
+  } else {
+    const factor = (clamped - 0.5) * 2;
+    pos.lerpVectors(CAMERA_POSE_MID.position, CAMERA_POSE_END.position, factor);
+    look.lerpVectors(CAMERA_POSE_MID.lookAt, CAMERA_POSE_END.lookAt, factor);
+  }
+
+  return { position: pos, lookAt: look };
+}
+
+/**
+ * Procedurally generates a soft radial gradient circular sprite texture.
+ */
+function createCircleTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, "rgba(255, 238, 215, 1)");
+    gradient.addColorStop(0.3, "rgba(255, 235, 210, 0.65)");
+    gradient.addColorStop(0.7, "rgba(255, 230, 200, 0.15)");
+    gradient.addColorStop(1, "rgba(255, 230, 200, 0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * 1. FLOATING DUST MOTES
+ * Drifting particles visible within the warm lamp light cone.
+ */
+function DustMotes({ quality }: { quality: QualityLevel }) {
+  if (quality === "low") return null;
+
+  const count = quality === "high" ? 75 : 35;
+  const texture = useMemo(() => createCircleTexture(), []);
+
+  // Preallocate arrays and seed data
+  const [positions, seeds] = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const s = new Float32Array(count * 3); // [speedY, swaySpeed, phase]
+
+    for (let i = 0; i < count; i++) {
+      // Concentrated inside the lamp light volume
+      pos[i * 3 + 0] = (Math.random() - 0.5) * 1.6;
+      pos[i * 3 + 1] = 1.0 + Math.random() * 1.4;
+      pos[i * 3 + 2] = 0.2 + (Math.random() - 0.5) * 0.8;
+
+      s[i * 3 + 0] = 0.0012 + Math.random() * 0.0018; // speedY
+      s[i * 3 + 1] = 0.7 + Math.random() * 0.9; // swaySpeed
+      s[i * 3 + 2] = Math.random() * Math.PI * 2; // phase
+    }
+    return [pos, s];
+  }, [count]);
+
+  const pointsRef = useRef<THREE.Points | null>(null);
+
+  useFrame(({ clock }) => {
+    if (!pointsRef.current) return;
+    const geom = pointsRef.current.geometry;
+    const posAttr = geom.attributes.position;
+    const posArray = posAttr.array as Float32Array;
+    const time = clock.elapsedTime;
+
+    for (let i = 0; i < count; i++) {
+      const idx = i * 3;
+      const speedY = seeds[idx + 0];
+      const swaySpeed = seeds[idx + 1];
+      const phase = seeds[idx + 2];
+
+      // Gentle downward descent
+      posArray[idx + 1] -= speedY;
+
+      // Soft horizontal sway
+      posArray[idx + 0] += Math.sin(time * swaySpeed + phase) * 0.0006;
+
+      // Wrap when sinking below the desk threshold
+      if (posArray[idx + 1] < 1.0) {
+        posArray[idx + 1] = 2.4;
+      }
+    }
+
+    posAttr.needsUpdate = true;
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[positions, 3]}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.016}
+        map={texture}
+        transparent
+        opacity={0.35}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        color="#FFEBD2"
+      />
+    </points>
+  );
+}
+
+/**
+ * Camera controller managing workshop scroll navigation and arched project-to-project transitions.
+ */
+function WorkshopCameraController({
+  scrollProgressRef,
+  activeProjectIndex,
+  fromProjectIndex,
+  transitionProgress,
+  quality,
+}: {
+  scrollProgressRef: React.MutableRefObject<number>;
+  activeProjectIndex: number | null;
+  fromProjectIndex: number | null;
+  transitionProgress: number;
+  quality: QualityLevel;
+}) {
+  const currentProgress = useRef(0);
+  const currentLookAt = useRef(CAMERA_POSE_START.lookAt.clone());
+
+  useFrame((state, delta) => {
+    const isFocus = activeProjectIndex !== null;
+
+    let targetPos = new THREE.Vector3();
+    let targetLookAt = new THREE.Vector3();
+
+    if (isFocus) {
+      const targetPose = getProjectFocusPose(activeProjectIndex, PROJECTS.length);
+
+      if (fromProjectIndex !== null && fromProjectIndex !== activeProjectIndex && quality !== "low") {
+        const fromPose = getProjectFocusPose(fromProjectIndex, PROJECTS.length);
+        const smoothT = THREE.MathUtils.smoothstep(transitionProgress, 0, 1);
+
+        targetPos.lerpVectors(fromPose.position, targetPose.position, smoothT);
+        targetLookAt.lerpVectors(fromPose.lookAt, targetPose.lookAt, smoothT);
+
+        // Vertical arc lift (+0.32 at midpoint)
+        const arcLift = Math.sin(smoothT * Math.PI) * 0.32;
+        targetPos.y += arcLift;
+      } else {
+        targetPos.copy(targetPose.position);
+        targetLookAt.copy(targetPose.lookAt);
+      }
+    } else {
+      if (quality === "low") {
+        targetPos.copy(CAMERA_POSE_START.position);
+        targetLookAt.copy(CAMERA_POSE_START.lookAt);
+      } else {
+        currentProgress.current = THREE.MathUtils.damp(
+          currentProgress.current,
+          scrollProgressRef.current,
+          4.5,
+          delta
+        );
+        const interpolated = getInterpolatedWorkshopPose(currentProgress.current);
+        targetPos = interpolated.position;
+        targetLookAt = interpolated.lookAt;
+      }
+    }
+
+    if (quality === "low") {
+      state.camera.position.copy(targetPos);
+      state.camera.lookAt(targetLookAt);
+      return;
+    }
+
+    const dampSpeed = isFocus ? 5.2 : 4.5;
+
+    state.camera.position.x = THREE.MathUtils.damp(
+      state.camera.position.x,
+      targetPos.x,
+      dampSpeed,
+      delta
+    );
+    state.camera.position.y = THREE.MathUtils.damp(
+      state.camera.position.y,
+      targetPos.y,
+      dampSpeed,
+      delta
+    );
+    state.camera.position.z = THREE.MathUtils.damp(
+      state.camera.position.z,
+      targetPos.z,
+      dampSpeed,
+      delta
+    );
+
+    currentLookAt.current.x = THREE.MathUtils.damp(
+      currentLookAt.current.x,
+      targetLookAt.x,
+      dampSpeed,
+      delta
+    );
+    currentLookAt.current.y = THREE.MathUtils.damp(
+      currentLookAt.current.y,
+      targetLookAt.y,
+      dampSpeed,
+      delta
+    );
+    currentLookAt.current.z = THREE.MathUtils.damp(
+      currentLookAt.current.z,
+      targetLookAt.z,
+      dampSpeed,
+      delta
+    );
+
+    state.camera.lookAt(currentLookAt.current);
+  });
+
+  return null;
+}
+
+/**
+ * 3. TOKEN IDLE SIGNATURES & INTERACTION
+ * - Token 1: Occasional brief emissive blink (every ~5.5s)
+ * - Token 2: Soft breathing scale pulse (~3s period, ±6%)
+ * - Token 3: Faint heat-shimmer wobble (high-frequency x noise)
+ * - Token 4: Slow rotating top piece
  */
 function ProjectToken({
   project,
   index,
   total,
   color,
+  activeProjectIndex,
   quality,
+  onSelect,
 }: {
   project: Project;
   index: number;
   total: number;
   color: string;
+  activeProjectIndex: number | null;
   quality: QualityLevel;
+  onSelect: (index: number) => void;
 }) {
   const meshRef = useRef<THREE.Mesh | null>(null);
+  const capRef = useRef<THREE.Mesh | null>(null);
+  const materialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const [hovered, setHovered] = useState(false);
 
-  // Distribute along X axis across workbench surface
-  const spacing = 0.58;
-  const baseX = (index - (total - 1) / 2) * spacing;
+  const isSelected = activeProjectIndex === index;
+  const isOtherFaded = activeProjectIndex !== null && !isSelected;
+  const isWorkshop = activeProjectIndex === null;
+
+  const baseX = (index - (total - 1) / 2) * TOKEN_SPACING;
   const baseRestingY = 1.04;
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     if (!meshRef.current) return;
+    const time = clock.elapsedTime;
 
-    // Subtle gentle float idle motion (only active in high quality mode)
-    const idleFloat =
-      quality === "high"
-        ? Math.sin(clock.elapsedTime * 1.5 + index * 0.9) * 0.008
-        : 0;
+    if (isSelected) {
+      if (quality !== "low") {
+        meshRef.current.rotation.y += delta * 0.8;
+        const focusFloat = Math.sin(time * 2.2) * 0.015;
+        meshRef.current.position.y = THREE.MathUtils.lerp(
+          meshRef.current.position.y,
+          baseRestingY + 0.12 + focusFloat,
+          0.12
+        );
+      } else {
+        meshRef.current.position.y = baseRestingY + 0.1;
+      }
+    } else {
+      meshRef.current.rotation.y = THREE.MathUtils.lerp(
+        meshRef.current.rotation.y,
+        0,
+        0.1
+      );
 
-    const targetY = hovered ? baseRestingY + 0.08 : baseRestingY + idleFloat;
+      // Baseline gentle float
+      const idleFloat =
+        quality !== "low" && isWorkshop
+          ? Math.sin(time * 1.5 + index * 0.9) * 0.008
+          : 0;
 
-    meshRef.current.position.y = THREE.MathUtils.lerp(
-      meshRef.current.position.y,
-      targetY,
-      0.15
-    );
+      const targetY = hovered && isWorkshop ? baseRestingY + 0.07 : baseRestingY + idleFloat;
+      meshRef.current.position.y = THREE.MathUtils.lerp(
+        meshRef.current.position.y,
+        targetY,
+        0.15
+      );
+
+      // 3. Unique Micro-signatures in Workshop Mode
+      if (isWorkshop && quality !== "low") {
+        if (index === 0) {
+          // Token 1 (QC.System): brief emissive blink every ~5.5s
+          const cycle = time % 5.5;
+          const isBlink = cycle > 5.15 && cycle < 5.32;
+          if (materialRef.current) {
+            materialRef.current.emissiveIntensity = isBlink ? 0.8 : hovered ? 0.5 : 0.15;
+          }
+        } else if (index === 1) {
+          // Token 2 (Ludova): breathing scale pulse
+          const breath = 1.0 + Math.sin(time * 2.1) * 0.055;
+          meshRef.current.scale.set(breath, breath, breath);
+        } else if (index === 2) {
+          // Token 3 (FPL Scout): subtle heat-shimmer micro-wobble
+          const shimmer = Math.sin(time * 8.5) * 0.0035;
+          meshRef.current.position.x = baseX + shimmer;
+        } else if (index === 3 && capRef.current) {
+          // Token 4 (Game Recommender): rotating top disc cap
+          capRef.current.rotation.y += delta * 0.5;
+        }
+      }
+    }
   });
+
+  const handleClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    onSelect(index);
+  };
 
   return (
     <group position={[baseX, baseRestingY, 0.2]}>
       <mesh
         ref={meshRef}
+        onClick={handleClick}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHovered(true);
         }}
-        onPointerOut={() => setHovered(false)}
+        onPointerOut={() => {
+          setHovered(false);
+        }}
       >
         <cylinderGeometry args={[0.13, 0.13, 0.06, 24]} />
         <meshStandardMaterial
+          ref={materialRef}
           color={color}
           roughness={0.25}
           metalness={0.7}
           emissive={color}
-          emissiveIntensity={hovered ? 0.5 : 0.15}
+          emissiveIntensity={isSelected ? 0.65 : hovered ? 0.5 : 0.15}
+          transparent
+          opacity={isOtherFaded ? (hovered ? 0.55 : 0.3) : 1.0}
         />
+
+        {/* Token 4 special cap element for rotating micro-signature */}
+        {index === 3 && (
+          <mesh ref={capRef} position={[0, 0.035, 0]}>
+            <cylinderGeometry args={[0.075, 0.075, 0.015, 16]} />
+            <meshStandardMaterial
+              color="#FFE199"
+              roughness={0.2}
+              metalness={0.8}
+              emissive={color}
+              emissiveIntensity={0.25}
+            />
+          </mesh>
+        )}
       </mesh>
 
-      {/* Floating HTML label on hover showing project name + tagline from content */}
-      {hovered && (
+      {hovered && isWorkshop && (
         <Html
           position={[0, 0.32, 0]}
           center
@@ -98,7 +454,7 @@ function ProjectToken({
           <div
             style={{
               backgroundColor: "rgba(22, 24, 30, 0.95)",
-              border: "1px solid rgba(255, 106, 31, 0.6)",
+              border: `1px solid ${color}`,
               borderRadius: "4px",
               padding: "10px 14px",
               width: "220px",
@@ -128,6 +484,18 @@ function ProjectToken({
             >
               {project.tagline}
             </div>
+            <div
+              style={{
+                fontSize: "10px",
+                color,
+                marginTop: "6px",
+                fontWeight: 600,
+                letterSpacing: "0.5px",
+                textTransform: "uppercase",
+              }}
+            >
+              Click to inspect →
+            </div>
           </div>
         </Html>
       )}
@@ -137,17 +505,20 @@ function ProjectToken({
 
 /**
  * Small lab items sitting on the shelf above the workbench.
- * Hover shows name only.
  */
 function LabShelfItem({
   item,
   index,
   total,
+  isFaded,
+  isWorkshop,
   quality,
 }: {
   item: LabItem;
   index: number;
   total: number;
+  isFaded: boolean;
+  isWorkshop: boolean;
   quality: QualityLevel;
 }) {
   const meshRef = useRef<THREE.Mesh | null>(null);
@@ -160,11 +531,11 @@ function LabShelfItem({
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const idleFloat =
-      quality === "high"
+      quality !== "low" && isWorkshop
         ? Math.sin(clock.elapsedTime * 1.2 + index * 1.1) * 0.005
         : 0;
 
-    const targetY = hovered ? baseShelfY + 0.05 : baseShelfY + idleFloat;
+    const targetY = hovered && isWorkshop ? baseShelfY + 0.05 : baseShelfY + idleFloat;
     meshRef.current.position.y = THREE.MathUtils.lerp(
       meshRef.current.position.y,
       targetY,
@@ -184,14 +555,15 @@ function LabShelfItem({
       >
         <boxGeometry args={[0.22, 0.06, 0.16]} />
         <meshStandardMaterial
-          color={hovered ? "#70758A" : "#484C5C"} // Brightened for clear visibility
+          color={hovered && isWorkshop ? "#70758A" : "#484C5C"}
           roughness={0.45}
           metalness={0.55}
+          transparent
+          opacity={isFaded ? 0.3 : 1.0}
         />
       </mesh>
 
-      {/* Floating HTML label on hover (name only) */}
-      {hovered && (
+      {hovered && isWorkshop && (
         <Html
           position={[0, 0.2, 0]}
           center
@@ -220,19 +592,42 @@ function LabShelfItem({
 }
 
 /**
- * 2. VISIBLE WARM LAMP FIXTURE & ENHANCED LIGHT POOL
- * High-intensity warm point light throwing an obvious warm glow across the desk.
+ * 2. ORGANIC LAMP FLICKER & FIXTURE
+ * Subtle ±4% organic intensity flicker with dual overlapping sines and micro-jitter.
  */
-function LampFixture() {
+function LampFixture({ quality }: { quality: QualityLevel }) {
+  const lightRef = useRef<THREE.PointLight | null>(null);
+  const bulbRef = useRef<THREE.Mesh | null>(null);
+
+  useFrame(({ clock }) => {
+    if (!lightRef.current || quality === "low") return;
+    const time = clock.elapsedTime;
+
+    // Dual overlapping sin waves for organic breath
+    const wave1 = Math.sin(time * 1.8) * 0.024;
+    const wave2 = Math.sin(time * 4.3) * 0.016;
+
+    // Rare tiny micro-jitter
+    const microJitter = Math.sin(time * 13.7) > 0.97 ? (Math.random() - 0.5) * 0.012 : 0;
+    const flickerFactor = 1.0 + wave1 + wave2 + microJitter; // Stays strictly within ±4%
+
+    lightRef.current.intensity = 24.0 * flickerFactor;
+
+    if (bulbRef.current) {
+      const mat = bulbRef.current.material as THREE.MeshStandardMaterial;
+      if (mat) {
+        mat.emissiveIntensity = 8.0 * flickerFactor;
+      }
+    }
+  });
+
   return (
     <group position={[0, 2.5, 0.2]}>
-      {/* Ceiling suspension cord */}
       <mesh position={[0, 0.5, 0]}>
         <cylinderGeometry args={[0.01, 0.01, 1.0, 8]} />
         <meshStandardMaterial color="#22242C" roughness={0.8} />
       </mesh>
 
-      {/* Lamp shade hood */}
       <mesh position={[0, 0.06, 0]}>
         <coneGeometry args={[0.26, 0.18, 24, 1, true]} />
         <meshStandardMaterial
@@ -243,65 +638,54 @@ function LampFixture() {
         />
       </mesh>
 
-      {/* Glowing physical warm bulb */}
-      <mesh position={[0, 0.02, 0]}>
+      <mesh ref={bulbRef} position={[0, 0.02, 0]}>
         <sphereGeometry args={[0.065, 16, 16]} />
         <meshStandardMaterial
           color="#FFA55E"
           emissive="#FFA55E"
-          emissiveIntensity={8.0} // Increased bulb glow
+          emissiveIntensity={8.0}
           roughness={0.2}
         />
       </mesh>
 
-      {/* Strengthened primary warm desk light pool */}
       <pointLight
+        ref={lightRef}
         position={[0, -0.05, 0]}
-        intensity={24.0} // Strengthened from 8.5 -> 24.0
+        intensity={24.0}
         color="#FF9E4A"
-        distance={9.5}  // Increased range from 6.5 -> 9.5
-        decay={1.4}     // Softer decay for wider, brighter warm spread
+        distance={9.5}
+        decay={1.4}
       />
     </group>
   );
 }
 
 /**
- * 3. BRIGHTENED WORKBENCH GEOMETRY & ROOM SURROUNDINGS
- * Slightly lighter materials so room and furniture read clearly at a glance.
+ * Workbench geometry and room boundaries.
  */
 function WorkshopArchitecture() {
   return (
     <group>
-      {/* Back wall: Distinct warm dark-gray plane (#262832, raised from #16171B) */}
       <mesh position={[0, 2.0, -1.8]}>
         <planeGeometry args={[14, 7]} />
         <meshStandardMaterial color="#262832" roughness={0.9} metalness={0.06} />
       </mesh>
 
-      {/* Floor: Clearly grounded, distinguishable from back wall (#1C1E24, raised from #101114) */}
       <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[14, 9]} />
         <meshStandardMaterial color="#1C1E24" roughness={0.82} metalness={0.15} />
       </mesh>
 
-      {/* Desk Top Surface: (#42454E, raised from #28292E) catches the warm light pool clearly */}
       <mesh position={[0, 0.98, 0.15]}>
         <boxGeometry args={[3.0, 0.07, 1.2]} />
-        <meshStandardMaterial
-          color="#42454E"
-          roughness={0.32}
-          metalness={0.2}
-        />
+        <meshStandardMaterial color="#42454E" roughness={0.32} metalness={0.2} />
       </mesh>
 
-      {/* Desk front apron trim */}
       <mesh position={[0, 0.91, 0.72]}>
         <boxGeometry args={[2.96, 0.07, 0.04]} />
         <meshStandardMaterial color="#30333C" roughness={0.65} metalness={0.35} />
       </mesh>
 
-      {/* Desk 4 Steel Corner Legs (#2C2E38, raised from #18191E) */}
       <mesh position={[-1.38, 0.47, 0.65]}>
         <boxGeometry args={[0.07, 0.94, 0.07]} />
         <meshStandardMaterial color="#2C2E38" roughness={0.45} metalness={0.65} />
@@ -319,7 +703,6 @@ function WorkshopArchitecture() {
         <meshStandardMaterial color="#2C2E38" roughness={0.45} metalness={0.65} />
       </mesh>
 
-      {/* Bottom side stretchers linking legs */}
       <mesh position={[-1.38, 0.12, 0.15]}>
         <boxGeometry args={[0.05, 0.05, 0.95]} />
         <meshStandardMaterial color="#22242C" roughness={0.55} metalness={0.6} />
@@ -329,13 +712,11 @@ function WorkshopArchitecture() {
         <meshStandardMaterial color="#22242C" roughness={0.55} metalness={0.6} />
       </mesh>
 
-      {/* Upper wall shelf (#3A3C46, raised from #222329) */}
       <mesh position={[0, 1.88, -0.35]}>
         <boxGeometry args={[2.2, 0.045, 0.38]} />
         <meshStandardMaterial color="#3A3C46" roughness={0.6} metalness={0.18} />
       </mesh>
 
-      {/* Shelf wall brackets */}
       <mesh position={[-0.85, 1.78, -0.5]}>
         <boxGeometry args={[0.04, 0.18, 0.22]} />
         <meshStandardMaterial color="#282A33" roughness={0.45} metalness={0.7} />
@@ -349,49 +730,75 @@ function WorkshopArchitecture() {
 }
 
 /**
- * Complete 3D scene graph for the Workshop.
+ * Complete 3D scene graph with generalized lighting and selection logic.
  */
-function WorkshopSceneGraph({ quality }: { quality: QualityLevel }) {
+function WorkshopSceneGraph({
+  quality,
+  activeProjectIndex,
+  fromProjectIndex,
+  transitionProgress,
+  scrollProgressRef,
+  onSelectProject,
+}: {
+  quality: QualityLevel;
+  activeProjectIndex: number | null;
+  fromProjectIndex: number | null;
+  transitionProgress: number;
+  scrollProgressRef: React.MutableRefObject<number>;
+  onSelectProject: (index: number) => void;
+}) {
+  const isFocus = activeProjectIndex !== null;
+
   return (
     <>
-      {/* 4. Atmospheric Fog: Starts behind desk, gently softening the back wall */}
+      <WorkshopCameraController
+        scrollProgressRef={scrollProgressRef}
+        activeProjectIndex={activeProjectIndex}
+        fromProjectIndex={fromProjectIndex}
+        transitionProgress={transitionProgress}
+        quality={quality}
+      />
+
       <fog attach="fog" args={["#1A1C22", 5.2, 12.0]} />
 
-      {/* 1. Raised Ambient & Fill: Ensures dim but clearly readable room lighting */}
-      <ambientLight intensity={1.8} color="#7E8396" />
+      <ambientLight intensity={isFocus ? 1.1 : 1.8} color="#7E8396" />
 
-      {/* 4. Cool-toned rim/back light for crisp edge separation and contrast */}
       <directionalLight
         position={[-2.8, 3.4, -2.2]}
-        intensity={2.4}
+        intensity={isFocus ? 1.6 : 2.4}
         color="#85A4C6"
       />
 
-      {/* 2. Visual lamp fixture & strengthened warm anchor light pool */}
-      <LampFixture />
+      <LampFixture quality={quality} />
 
-      {/* 3. Room architecture, visible desk, and shelf */}
+      {/* 1. Dust motes in the lamp cone */}
+      <DustMotes quality={quality} />
+
       <WorkshopArchitecture />
 
-      {/* Flagship project tokens on the desk */}
+      {/* 4 Flagship project tokens */}
       {PROJECTS.map((project, idx) => (
         <ProjectToken
           key={project.id}
           project={project}
           index={idx}
           total={PROJECTS.length}
-          color={PROJECT_COLORS[idx % PROJECT_COLORS.length]}
+          color={getProjectAccent(project, idx)}
+          activeProjectIndex={activeProjectIndex}
           quality={quality}
+          onSelect={onSelectProject}
         />
       ))}
 
-      {/* Lab items on the upper shelf */}
+      {/* 4 Lab items */}
       {LAB_ITEMS.map((item, idx) => (
         <LabShelfItem
           key={item.id}
           item={item}
           index={idx}
           total={LAB_ITEMS.length}
+          isFaded={isFocus}
+          isWorkshop={!isFocus}
           quality={quality}
         />
       ))}
@@ -400,32 +807,194 @@ function WorkshopSceneGraph({ quality }: { quality: QualityLevel }) {
 }
 
 /**
- * Main WorkshopScene component with responsive WebGL Canvas and data-flow proof.
+ * Main WorkshopScene component with atmosphere, micro-motion, and procedural audio.
  */
 export default function WorkshopScene() {
   const quality = useQuality();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const scrollProgressRef = useRef(0);
+  const [uiProgress, setUiProgress] = useState(0);
+
+  const [activeProjectIndex, setActiveProjectIndex] = useState<number | null>(null);
+  const [fromProjectIndex, setFromProjectIndex] = useState<number | null>(null);
+  const [transitionProgress, setTransitionProgress] = useState(1);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const [panelVisible, setPanelVisible] = useState(false);
+  const [slideDirection, setSlideDirection] = useState<"left" | "right">("right");
+
+  const isFocus = activeProjectIndex !== null;
+  const isScrollEnabled = quality !== "low" && !isFocus;
+
+  const switchProject = (targetIndex: number, navDirection?: "next" | "prev") => {
+    if (isTransitioning) return;
+    if (activeProjectIndex === targetIndex) return;
+
+    const fromIdx = activeProjectIndex;
+
+    let dir: "left" | "right";
+    if (navDirection) {
+      dir = navDirection === "next" ? "left" : "right";
+    } else {
+      dir = fromIdx !== null && targetIndex > fromIdx ? "left" : "right";
+    }
+
+    setSlideDirection(dir);
+    setIsTransitioning(true);
+    setPanelVisible(false);
+
+    // Play procedural whoosh on transition
+    playWhooshSound();
+
+    if (fromIdx === null) {
+      // First entry into focus mode
+      playTokenSelectSound();
+      setFromProjectIndex(null);
+      setActiveProjectIndex(targetIndex);
+      setTransitionProgress(1);
+
+      const delay = quality !== "low" ? 600 : 50;
+      setTimeout(() => {
+        setPanelVisible(true);
+        setIsTransitioning(false);
+      }, delay);
+      return;
+    }
+
+    // Token-to-token transition
+    setFromProjectIndex(fromIdx);
+    setActiveProjectIndex(targetIndex);
+
+    if (quality === "low") {
+      setTransitionProgress(1);
+      setTimeout(() => {
+        setPanelVisible(true);
+        setIsTransitioning(false);
+        setFromProjectIndex(null);
+      }, 100);
+      return;
+    }
+
+    const startTime = performance.now();
+    const duration = 800;
+
+    const animateArc = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      setTransitionProgress(progress);
+
+      if (progress < 1) {
+        requestAnimationFrame(animateArc);
+      } else {
+        setFromProjectIndex(null);
+        setTimeout(() => {
+          setPanelVisible(true);
+          setIsTransitioning(false);
+        }, 150);
+      }
+    };
+
+    requestAnimationFrame(animateArc);
+  };
+
+  const handlePrev = () => {
+    if (activeProjectIndex === null) return;
+    const prevIdx = (activeProjectIndex - 1 + PROJECTS.length) % PROJECTS.length;
+    switchProject(prevIdx, "prev");
+  };
+
+  const handleNext = () => {
+    if (activeProjectIndex === null) return;
+    const nextIdx = (activeProjectIndex + 1) % PROJECTS.length;
+    switchProject(nextIdx, "next");
+  };
+
+  const handleExitFocus = () => {
+    playWhooshSound();
+    setPanelVisible(false);
+    setIsTransitioning(false);
+    setFromProjectIndex(null);
+    setActiveProjectIndex(null);
+  };
+
+  useEffect(() => {
+    if (!isFocus) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleExitFocus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isFocus]);
+
+  useEffect(() => {
+    if (!isScrollEnabled) return;
+
+    const handleScroll = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const scrollableDistance = rect.height - window.innerHeight;
+
+      if (scrollableDistance > 0) {
+        const progress = Math.max(0, Math.min(1, -rect.top / scrollableDistance));
+        scrollProgressRef.current = progress;
+        setUiProgress(progress);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isScrollEnabled]);
+
+  const activeProject = activeProjectIndex !== null ? PROJECTS[activeProjectIndex] : null;
+  const activeColor =
+    activeProject && activeProjectIndex !== null
+      ? getProjectAccent(activeProject, activeProjectIndex)
+      : "var(--ember)";
+
+  const chevronOpacity = Math.max(0, 0.4 * (1 - uiProgress * 4.5));
+
+  const panelTranslateX = panelVisible
+    ? "translateX(0)"
+    : slideDirection === "left"
+    ? "translateX(40px)"
+    : "translateX(-40px)";
 
   return (
     <div
+      ref={containerRef}
       style={{
         position: "relative",
         width: "100%",
-        display: "flex",
-        flexDirection: "column",
+        height: isScrollEnabled ? "250vh" : "100vh",
       }}
     >
-      {/* 3D WebGL Canvas */}
       <div
         style={{
+          position: isScrollEnabled ? "sticky" : "relative",
+          top: 0,
           width: "100%",
           height: "100vh",
-          position: "relative",
+          overflow: "hidden",
           backgroundColor: "#1A1C22",
         }}
       >
         <Canvas
           camera={{
-            position: WORKSHOP_CAMERA_POSITION,
+            position: [
+              CAMERA_POSE_START.position.x,
+              CAMERA_POSE_START.position.y,
+              CAMERA_POSE_START.position.z,
+            ],
             fov: WORKSHOP_CAMERA_FOV,
           }}
           dpr={quality === "high" ? [1, 2] : 1}
@@ -434,79 +1003,321 @@ export default function WorkshopScene() {
             alpha: false,
             powerPreference: "high-performance",
           }}
-          onCreated={({ camera }) => {
-            camera.lookAt(new THREE.Vector3(...WORKSHOP_CAMERA_LOOK_AT));
-          }}
         >
-          {/* Canvas clear color */}
           <color attach="background" args={["#1A1C22"]} />
-          <WorkshopSceneGraph quality={quality} />
+          <WorkshopSceneGraph
+            quality={quality}
+            activeProjectIndex={activeProjectIndex}
+            fromProjectIndex={fromProjectIndex}
+            transitionProgress={transitionProgress}
+            scrollProgressRef={scrollProgressRef}
+            onSelectProject={(index) => switchProject(index)}
+          />
         </Canvas>
-      </div>
 
-      {/* Plain temporary HTML section to prove data flow (to be removed in Stage 3) */}
-      <div
-        style={{
-          padding: "var(--space-xl)",
-          backgroundColor: "#0B0B0D",
-          borderTop: "1px solid var(--border-dim)",
-          width: "100%",
-        }}
-      >
-        <h3
-          style={{
-            fontSize: "var(--text-xs)",
-            color: "var(--text-dim)",
-            textTransform: "uppercase",
-            letterSpacing: "2px",
-            fontFamily: "monospace",
-            marginBottom: "var(--space-md)",
-          }}
-        >
-          // Data Flow Verification (Temporary - Stage 1)
-        </h3>
-        <ul
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "var(--space-md)",
-            listStyle: "none",
-            padding: 0,
-            margin: 0,
-          }}
-        >
-          {PROJECTS.map((project) => (
-            <li
-              key={project.id}
+        {/* Explore Chevron Hint (workshop mode only) */}
+        {!isFocus && quality !== "low" && chevronOpacity > 0.01 && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: "28px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "6px",
+              opacity: chevronOpacity,
+              pointerEvents: "none",
+              userSelect: "none",
+              transition: "opacity 0.15s ease-out",
+            }}
+          >
+            <span
               style={{
-                padding: "var(--space-md)",
-                border: "1px solid var(--border-dim)",
-                borderRadius: "2px",
-                backgroundColor: "rgba(255, 255, 255, 0.02)",
+                fontSize: "11px",
+                letterSpacing: "2px",
+                textTransform: "uppercase",
+                color: "var(--text-dim)",
+                fontFamily: "monospace",
               }}
             >
+              Explore
+            </span>
+            <svg
+              width="16"
+              height="10"
+              viewBox="0 0 16 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{ stroke: "var(--text-dim)", strokeWidth: "1.5" }}
+            >
+              <path d="M1 1L8 8L15 1" />
+            </svg>
+          </div>
+        )}
+
+        {/* Generalized Project HTML Detail Panel */}
+        {activeProject && (
+          <aside
+            aria-label="Project Details"
+            className="project-detail-panel"
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              width: "min(480px, 92vw)",
+              height: "100%",
+              backgroundColor: "rgba(18, 19, 24, 0.88)",
+              backdropFilter: "blur(14px)",
+              WebkitBackdropFilter: "blur(14px)",
+              borderLeft: "1px solid rgba(255, 255, 255, 0.08)",
+              padding: "clamp(24px, 4vw, 44px)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              zIndex: 30,
+              boxShadow: "-12px 0 40px rgba(0, 0, 0, 0.6)",
+              opacity: panelVisible ? 1 : 0,
+              transform: panelTranslateX,
+              transition:
+                "opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+            }}
+          >
+            <div>
               <div
                 style={{
-                  color: "var(--ember)",
-                  fontWeight: 600,
-                  fontSize: "var(--text-sm)",
-                  marginBottom: "var(--space-xs)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "var(--space-xl)",
                 }}
               >
-                {project.name}
+                <button
+                  type="button"
+                  onClick={handleExitFocus}
+                  data-magnetic
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid rgba(255, 255, 255, 0.12)",
+                    color: "var(--text)",
+                    padding: "10px 18px",
+                    fontSize: "12px",
+                    letterSpacing: "1px",
+                    textTransform: "uppercase",
+                    borderRadius: "2px",
+                    cursor: "pointer",
+                    transition: "background-color 0.2s, border-color 0.2s",
+                  }}
+                >
+                  <span>←</span>
+                  <span>Back to workshop</span>
+                </button>
+
+                <div
+                  style={{
+                    fontSize: "12px",
+                    fontFamily: "monospace",
+                    letterSpacing: "2px",
+                    fontWeight: 700,
+                    color: activeColor,
+                    backgroundColor: `${activeColor}15`,
+                    border: `1px solid ${activeColor}33`,
+                    padding: "6px 12px",
+                    borderRadius: "2px",
+                  }}
+                >
+                  0{(activeProjectIndex ?? 0) + 1} / 0{PROJECTS.length}
+                </div>
               </div>
+
               <div
                 style={{
+                  fontSize: "11px",
+                  color: activeColor,
+                  fontFamily: "monospace",
+                  letterSpacing: "2px",
+                  textTransform: "uppercase",
+                  marginBottom: "8px",
+                }}
+              >
+                // FLAGSHIP • {activeProject.period}
+              </div>
+
+              <h2
+                style={{
+                  fontSize: "clamp(26px, 3.2vw, 36px)",
+                  fontFamily: "var(--font-display), sans-serif",
+                  color: "#FFFFFF",
+                  lineHeight: 1.1,
+                  marginBottom: "12px",
+                }}
+              >
+                {activeProject.name}
+              </h2>
+
+              <p
+                style={{
+                  fontSize: "15px",
+                  color: "var(--text)",
+                  fontWeight: 500,
+                  lineHeight: 1.45,
+                  marginBottom: "20px",
+                }}
+              >
+                {activeProject.tagline}
+              </p>
+
+              <p
+                style={{
+                  fontSize: "13px",
                   color: "var(--text-dim)",
-                  fontSize: "var(--text-xs)",
-                  lineHeight: 1.4,
+                  lineHeight: 1.65,
+                  marginBottom: "28px",
                 }}
               >
-                {project.tagline}
+                {activeProject.description}
+              </p>
+
+              <div style={{ marginBottom: "28px" }}>
+                <div
+                  style={{
+                    fontSize: "11px",
+                    color: "var(--text-dim)",
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
+                    marginBottom: "10px",
+                    fontFamily: "monospace",
+                  }}
+                >
+                  Tech Stack
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                  }}
+                >
+                  {activeProject.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      style={{
+                        fontSize: "11px",
+                        color: "var(--text)",
+                        backgroundColor: "rgba(255, 255, 255, 0.05)",
+                        border: "1px solid rgba(255, 255, 255, 0.1)",
+                        padding: "4px 10px",
+                        borderRadius: "2px",
+                      }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </li>
-          ))}
-        </ul>
+            </div>
+
+            <div
+              style={{
+                borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                paddingTop: "20px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
+              }}
+            >
+              <div style={{ display: "flex", gap: "12px" }}>
+                <button
+                  type="button"
+                  disabled={isTransitioning}
+                  onClick={handlePrev}
+                  data-magnetic
+                  style={{
+                    flex: 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                    padding: "12px 16px",
+                    backgroundColor: "rgba(255, 255, 255, 0.03)",
+                    border: `1px solid ${activeColor}4D`,
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    letterSpacing: "1px",
+                    textTransform: "uppercase",
+                    borderRadius: "2px",
+                    cursor: isTransitioning ? "not-allowed" : "pointer",
+                    opacity: isTransitioning ? 0.6 : 1,
+                    transition: "background-color 0.2s, border-color 0.2s, opacity 0.2s",
+                  }}
+                >
+                  <span>← Prev</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isTransitioning}
+                  onClick={handleNext}
+                  data-magnetic
+                  style={{
+                    flex: 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                    padding: "12px 16px",
+                    backgroundColor: "rgba(255, 255, 255, 0.03)",
+                    border: `1px solid ${activeColor}4D`,
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    letterSpacing: "1px",
+                    textTransform: "uppercase",
+                    borderRadius: "2px",
+                    cursor: isTransitioning ? "not-allowed" : "pointer",
+                    opacity: isTransitioning ? 0.6 : 1,
+                    transition: "background-color 0.2s, border-color 0.2s, opacity 0.2s",
+                  }}
+                >
+                  <span>Next →</span>
+                </button>
+              </div>
+
+              <a
+                href={activeProject.link}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="project"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  width: "100%",
+                  padding: "14px 20px",
+                  backgroundColor: `${activeColor}1F`,
+                  border: `1px solid ${activeColor}`,
+                  color: "#FFFFFF",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  letterSpacing: "1px",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                  borderRadius: "2px",
+                  transition: "background-color 0.2s",
+                }}
+              >
+                <span>View project</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );

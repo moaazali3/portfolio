@@ -158,14 +158,11 @@ export default function EmberCursor() {
       const mouseX = e.clientX;
       const mouseY = e.clientY;
 
-      // 1. Smoothly follow the mouse with 0.15s delay (instant if reduced motion)
+      // 1. Instantly follow the mouse pointer with zero lag (eliminates 150ms delay)
       if (dotRef.current) {
-        gsap.to(dotRef.current, {
+        gsap.set(dotRef.current, {
           x: mouseX,
           y: mouseY,
-          duration: isReducedMotion ? 0 : 0.15,
-          ease: "power2.out",
-          overwrite: "auto",
         });
       }
 
@@ -203,11 +200,25 @@ export default function EmberCursor() {
       lastMouseX = mouseX;
       lastMouseY = mouseY;
 
-      // 3. Detect hover states (project card, normal text, normal background)
+      // 3. Detect hover states (interactive HTML controls, project card, normal text)
       const target = e.target as HTMLElement | null;
+      const isNativeInteractive = Boolean(
+        target?.closest("a, button, [role='button'], input, select, textarea, .project-detail-panel")
+      );
+
+      // Seamlessly hide ember dot when over interactive HTML elements so native pointer is unobstructed
+      if (dotRef.current) {
+        gsap.to(dotRef.current, {
+          opacity: isNativeInteractive ? 0 : 1,
+          duration: 0.15,
+          overwrite: "auto",
+        });
+      }
+
       const isProject = target?.closest('[data-cursor="project"]');
       const isText =
         !isProject &&
+        !isNativeInteractive &&
         !target?.closest("[data-magnetic]") &&
         target?.closest("p, span, h1, h2, h3, h4, h5, h6, li, blockquote, label");
 
