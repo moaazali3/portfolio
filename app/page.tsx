@@ -1,8 +1,8 @@
 import React from "react";
 import IntroCanvas from "@/components/IntroCanvas";
+import WorkshopScene from "@/scenes/WorkshopScene";
 
 const REMAINING_SCENES = [
-  { id: "scene-1-workshop", label: "// SCENE 01 : WORKSHOP" },
   { id: "scene-2-pipeline", label: "// SCENE 02 : PIPELINE" },
   { id: "scene-3-about", label: "// SCENE 03 : ABOUT" },
   { id: "scene-4-machines", label: "// SCENE 04 : MACHINES" },
@@ -35,7 +35,20 @@ export default function Home() {
         <IntroCanvas />
       </section>
 
-      {/* Scenes 1 - 7 */}
+      {/* Scene 1: Workshop 3D Scene */}
+      <section
+        id="scene-1-workshop"
+        style={{
+          minHeight: "100vh",
+          width: "100%",
+          borderBottom: "1px solid var(--border-dim)",
+          position: "relative",
+        }}
+      >
+        <WorkshopScene />
+      </section>
+
+      {/* Scenes 2 - 7 */}
       {REMAINING_SCENES.map((scene) => (
         <section
           key={scene.id}
