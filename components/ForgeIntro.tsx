@@ -1,58 +1,555 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import * as THREE from "three";
+import { Canvas, useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import { burstSparks } from "@/components/EmberCursor";
 import { stopScroll, startScroll } from "@/components/SmoothScroll";
 import { playClickSound, playFocusSnapSound } from "@/lib/audio";
+import { forgeState } from "@/lib/forgeState";
+import { createNameGeometries } from "@/lib/letterGeometries";
 
-interface AmbientSpark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  alpha: number;
-  maxAlpha: number;
-  decay: number;
+// Letter target positions in the 3D forge scene (centered above the anvil)
+const LETTER_CONFIGS = [
+  { char: "M", x: -1.95, y: 2.1, z: -0.9, strikeReq: 1 },
+  { char: "O", x: -1.35, y: 2.1, z: -0.9, strikeReq: 2, isGear: true },
+  { char: "A1", x: -0.8, y: 2.1, z: -0.9, strikeReq: 3 },
+  { char: "A2", x: -0.3, y: 2.1, z: -0.9, strikeReq: 4 },
+  { char: "Z", x: 0.22, y: 2.1, z: -0.9, strikeReq: 5 },
+  { char: "A3", x: 0.95, y: 2.1, z: -0.9, strikeReq: 6 },
+  { char: "L", x: 1.45, y: 2.1, z: -0.9, strikeReq: 7 },
+  { char: "I", x: 1.85, y: 2.1, z: -0.9, strikeReq: 7 },
+];
+
+interface SparkParticle {
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  target: THREE.Vector3;
+  life: number;
+  maxLife: number;
+  scale: number;
+  color: THREE.Color;
+  active: boolean;
 }
 
+/**
+ * 3D Spark Particle Swarm:
+ * Sparks burst from anvil impact, swirl with chaotic noise, and assemble into the target letter.
+ */
+function SparkSwarm({
+  activeBurst,
+  targetLetterIdx,
+}: {
+  activeBurst: number;
+  targetLetterIdx: number;
+}) {
+  const meshRef = useRef<THREE.InstancedMesh | null>(null);
+  const MAX_PARTICLES = 280;
+
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const particles = useMemo<SparkParticle[]>(() => {
+    return Array.from({ length: MAX_PARTICLES }, () => ({
+      pos: new THREE.Vector3(0, -10, 0),
+      vel: new THREE.Vector3(0, 0, 0),
+      target: new THREE.Vector3(0, 2, 0),
+      life: 0,
+      maxLife: 1,
+      scale: 0.02,
+      color: new THREE.Color("#FF4500"),
+      active: false,
+    }));
+  }, [MAX_PARTICLES]);
+
+  const targetConfig = LETTER_CONFIGS[Math.min(targetLetterIdx, LETTER_CONFIGS.length - 1)];
+
+  // Trigger spark burst on strike
+  useEffect(() => {
+    if (activeBurst === 0) return;
+
+    const count = activeBurst === 8 ? 160 : 70;
+    const targetPos = new THREE.Vector3(targetConfig.x, targetConfig.y, targetConfig.z);
+
+    let spawned = 0;
+    for (let i = 0; i < MAX_PARTICLES && spawned < count; i++) {
+      const p = particles[i];
+      if (!p.active) {
+        p.active = true;
+        p.pos.set(
+          (Math.random() - 0.5) * 0.2,
+          1.11, // Anvil face top
+          (Math.random() - 0.5) * 0.2
+        );
+
+        // Fountain burst upward and outward
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 4.0;
+        p.vel.set(
+          Math.cos(angle) * (speed * 0.7),
+          3.5 + Math.random() * 3.5,
+          Math.sin(angle) * (speed * 0.5)
+        );
+
+        // Scatter slightly around letter target
+        p.target.copy(targetPos).add(
+          new THREE.Vector3(
+            (Math.random() - 0.5) * 0.45,
+            (Math.random() - 0.5) * 0.45,
+            (Math.random() - 0.5) * 0.15
+          )
+        );
+
+        p.life = 0;
+        p.maxLife = 1.0 + Math.random() * 0.7;
+        p.scale = 0.025 + Math.random() * 0.035;
+        p.color.set(Math.random() > 0.3 ? "#FF3B1F" : "#FFA500");
+        spawned++;
+      }
+    }
+  }, [activeBurst, targetConfig, particles]);
+
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
+    const dt = Math.min(delta, 0.05);
+
+    let activeCount = 0;
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particles[i];
+      if (p.active) {
+        p.life += dt;
+        const progress = p.life / p.maxLife;
+
+        if (progress >= 1.0) {
+          p.active = false;
+          dummy.position.set(0, -10, 0);
+          dummy.scale.set(0, 0, 0);
+          dummy.updateMatrix();
+          meshRef.current.setMatrixAt(i, dummy.matrix);
+          continue;
+        }
+
+        activeCount++;
+
+        // Phase 1 (0 to 0.4): chaotic swirl with gravity & noise
+        if (progress < 0.35) {
+          p.vel.y -= 7.5 * dt; // gravity
+          p.vel.x += Math.sin(p.pos.y * 5 + p.life * 10) * 0.4;
+          p.vel.z += Math.cos(p.pos.x * 5 + p.life * 10) * 0.4;
+          p.pos.addScaledVector(p.vel, dt);
+        } else {
+          // Phase 2 (0.35 to 1.0): magnetic attraction toward letter target
+          const pullSpeed = Math.min(1.0, (progress - 0.35) * 3.5);
+          p.pos.lerp(p.target, pullSpeed * 0.18);
+          p.vel.multiplyScalar(0.85);
+          p.pos.addScaledVector(p.vel, dt);
+        }
+
+        const currentScale = p.scale * (1.0 - progress * 0.6);
+        dummy.position.copy(p.pos);
+        dummy.scale.set(currentScale, currentScale, currentScale);
+        dummy.updateMatrix();
+
+        meshRef.current.setMatrixAt(i, dummy.matrix);
+        meshRef.current.setColorAt(i, p.color);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.set(0, 0, 0);
+        dummy.updateMatrix();
+        meshRef.current.setMatrixAt(i, dummy.matrix);
+      }
+    }
+
+    if (activeCount > 0) {
+      meshRef.current.instanceMatrix.needsUpdate = true;
+      if (meshRef.current.instanceColor) {
+        meshRef.current.instanceColor.needsUpdate = true;
+      }
+    }
+  });
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[undefined, undefined, MAX_PARTICLES]}
+      frustumCulled={false}
+    >
+      <sphereGeometry args={[1, 6, 6]} />
+      <meshBasicMaterial toneMapped={false} />
+    </instancedMesh>
+  );
+}
+
+/**
+ * 3D Hammer coming strictly from ABOVE:
+ * Slams down along the vertical axis onto the anvil face, then retracts.
+ */
+function Hammer3D({
+  hammerRef,
+}: {
+  hammerRef: React.RefObject<THREE.Group | null>;
+}) {
+  return (
+    <group ref={hammerRef} position={[0, 3.8, 0]} rotation={[0.12, 0, 0]}>
+      {/* Sledge / Cross-Peen Head (Hardened Tool Steel) */}
+      <mesh position={[0, 0, 0]}>
+        <boxGeometry args={[0.72, 0.46, 0.46]} />
+        <meshStandardMaterial
+          color="#1E2028"
+          roughness={0.35}
+          metalness={0.9}
+        />
+      </mesh>
+
+      {/* Glowing-Hot Striking Face (Emissive Heat near bottom impact) */}
+      <mesh position={[0, -0.24, 0]}>
+        <boxGeometry args={[0.66, 0.05, 0.4]} />
+        <meshStandardMaterial
+          color="#3A1C14"
+          emissive="#FF3B1F"
+          emissiveIntensity={2.2}
+          roughness={0.2}
+          metalness={0.7}
+        />
+      </mesh>
+
+      {/* Heavy Wooden Handle extending upward */}
+      <mesh position={[0, 1.15, 0]}>
+        <cylinderGeometry args={[0.045, 0.055, 2.1, 14]} />
+        <meshStandardMaterial
+          color="#5B3820"
+          roughness={0.7}
+          metalness={0.1}
+        />
+      </mesh>
+
+      {/* Handle top steel wedge collar */}
+      <mesh position={[0, 0.26, 0]}>
+        <cylinderGeometry args={[0.07, 0.07, 0.08, 12]} />
+        <meshStandardMaterial color="#2B2D38" roughness={0.4} metalness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * 3D Anvil:
+ * Heavy cast iron body, conical horn, flat ground steel face, and bolt footings.
+ */
+function Anvil3D() {
+  return (
+    <group position={[0, 0, 0]}>
+      {/* Anvil Base Footing */}
+      <mesh position={[0, 0.22, 0]}>
+        <boxGeometry args={[1.9, 0.44, 1.1]} />
+        <meshStandardMaterial color="#171820" roughness={0.75} metalness={0.4} />
+      </mesh>
+
+      {/* Base Arched Cutout */}
+      <mesh position={[0, 0.12, 0]}>
+        <boxGeometry args={[0.9, 0.25, 1.12]} />
+        <meshStandardMaterial color="#0B0B0D" roughness={0.9} />
+      </mesh>
+
+      {/* Anvil Waist Column */}
+      <mesh position={[0, 0.65, 0]}>
+        <boxGeometry args={[1.2, 0.48, 0.72]} />
+        <meshStandardMaterial color="#1C1E26" roughness={0.65} metalness={0.5} />
+      </mesh>
+
+      {/* Conical Horn extending left */}
+      <mesh position={[-1.1, 0.94, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <coneGeometry args={[0.3, 0.88, 16]} />
+        <meshStandardMaterial color="#222530" roughness={0.5} metalness={0.65} />
+      </mesh>
+
+      {/* Working Table Block */}
+      <mesh position={[0.2, 0.94, 0]}>
+        <boxGeometry args={[1.5, 0.24, 0.8]} />
+        <meshStandardMaterial color="#222530" roughness={0.5} metalness={0.65} />
+      </mesh>
+
+      {/* Ground Steel Face Plate (Impact Zone at Y=1.09) */}
+      <mesh position={[0.2, 1.08, 0]}>
+        <boxGeometry args={[1.48, 0.04, 0.78]} />
+        <meshStandardMaterial
+          color="#424756"
+          roughness={0.25}
+          metalness={0.85}
+        />
+      </mesh>
+
+      {/* Hardy hole cut into anvil plate */}
+      <mesh position={[0.65, 1.09, 0]}>
+        <boxGeometry args={[0.1, 0.05, 0.1]} />
+        <meshBasicMaterial color="#0B0B0D" />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * 3D Letters ("MOAAZ ALI"):
+ * Letters assemble from sparks across the 8 strikes.
+ * The letter "O" IS the 8-tooth gear!
+ * On strike 8, the name ascends to the wall, and the O-Gear detaches to become the scroll companion.
+ */
+function NameAssembly3D({
+  strikes,
+  isMountingOnWall,
+  isGearDetached,
+  gearDetachedRef,
+}: {
+  strikes: number;
+  isMountingOnWall: boolean;
+  isGearDetached: boolean;
+  gearDetachedRef: React.RefObject<THREE.Group | null>;
+}) {
+  const geometries = useMemo(() => createNameGeometries(), []);
+  const nameGroupRef = useRef<THREE.Group | null>(null);
+
+  // Materials: unformed/dust -> glowing red-hot -> cooled steel edge
+  const hotEmberMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#2A1812",
+        emissive: "#FF3B1F",
+        emissiveIntensity: 1.8,
+        roughness: 0.35,
+        metalness: 0.85,
+      }),
+    []
+  );
+
+  const orangeIndexMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#FF6A1F",
+        emissive: "#FF6A1F",
+        emissiveIntensity: 2.2,
+        roughness: 0.2,
+        metalness: 0.5,
+      }),
+    []
+  );
+
+  const cooledMetalMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#1E2028",
+        emissive: "#FF3B1F",
+        emissiveIntensity: 0.35,
+        roughness: 0.5,
+        metalness: 0.85,
+      }),
+    []
+  );
+
+  // Animate whole name mounting up onto the wall after Strike 8
+  useFrame((_, delta) => {
+    if (!nameGroupRef.current) return;
+    const dt = Math.min(delta, 0.05);
+
+    if (isMountingOnWall) {
+      // Ascends and mounts onto the workshop wall above the anvil
+      nameGroupRef.current.position.y = THREE.MathUtils.lerp(
+        nameGroupRef.current.position.y,
+        2.9,
+        dt * 2.5
+      );
+      nameGroupRef.current.position.z = THREE.MathUtils.lerp(
+        nameGroupRef.current.position.z,
+        -1.7,
+        dt * 2.5
+      );
+      nameGroupRef.current.scale.lerp(new THREE.Vector3(1.15, 1.15, 1.15), dt * 2.0);
+
+      // Cooled metallic edge transition
+      hotEmberMat.emissiveIntensity = THREE.MathUtils.lerp(
+        hotEmberMat.emissiveIntensity,
+        0.4,
+        dt * 1.5
+      );
+    }
+  });
+
+  return (
+    <group ref={nameGroupRef} position={[0, 0, 0]}>
+      {LETTER_CONFIGS.map((cfg, idx) => {
+        const isForged = strikes >= cfg.strikeReq || strikes === 8;
+        const currentMat = isMountingOnWall ? cooledMetalMat : hotEmberMat;
+
+        // Skip rendering the O inside the name once detached as companion
+        if (cfg.isGear && isGearDetached) {
+          return null;
+        }
+
+        let geom: THREE.ExtrudeGeometry = geometries.mGeom;
+        if (cfg.char === "M") geom = geometries.mGeom;
+        else if (cfg.char === "O") geom = geometries.gearOGeom;
+        else if (cfg.char.startsWith("A")) geom = geometries.aGeom;
+        else if (cfg.char === "Z") geom = geometries.zGeom;
+        else if (cfg.char === "L") geom = geometries.lGeom;
+        else if (cfg.char === "I") geom = geometries.iGeom;
+
+        return (
+          <group
+            key={cfg.char + idx}
+            position={[cfg.x, cfg.y, cfg.z]}
+            scale={isForged ? [1, 1, 1] : [0.92, 0.92, 0.92]}
+          >
+            {/* If not yet forged: faint ember dust silhouette (readable from start) */}
+            {!isForged && (
+              <mesh geometry={geom}>
+                <meshBasicMaterial
+                  color="#FF3B1F"
+                  wireframe
+                  transparent
+                  opacity={0.16 + strikes * 0.04}
+                />
+              </mesh>
+            )}
+
+            {/* If forged: solid incandescent 3D letter */}
+            {isForged && (
+              <mesh geometry={geom} material={currentMat} castShadow receiveShadow>
+                {/* For the Gear O on strike 8: signature ember top tooth */}
+                {cfg.isGear && strikes >= 8 && (
+                  <mesh position={[0, 0.32, 0.01]} material={orangeIndexMat}>
+                    <boxGeometry args={[0.1, 0.1, 0.15]} />
+                  </mesh>
+                )}
+              </mesh>
+            )}
+          </group>
+        );
+      })}
+
+      {/* DETACHED SCROLL COMPANION O-GEAR */}
+      {isGearDetached && (
+        <group
+          ref={gearDetachedRef}
+          position={[-1.35, 2.9, -1.4]}
+          scale={[1.15, 1.15, 1.15]}
+        >
+          <mesh geometry={geometries.gearOGeom} material={hotEmberMat}>
+            <mesh position={[0, 0.32, 0.01]} material={orangeIndexMat}>
+              <boxGeometry args={[0.1, 0.1, 0.15]} />
+            </mesh>
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
+/**
+ * Main 3D Canvas Scene
+ */
+function ForgeScene3D({
+  strikes,
+  isMountingOnWall,
+  isGearDetached,
+  gearDetachedRef,
+  hammerRef,
+  activeBurst,
+  targetLetterIdx,
+}: {
+  strikes: number;
+  isMountingOnWall: boolean;
+  isGearDetached: boolean;
+  gearDetachedRef: React.RefObject<THREE.Group | null>;
+  hammerRef: React.RefObject<THREE.Group | null>;
+  activeBurst: number;
+  targetLetterIdx: number;
+}) {
+  return (
+    <Canvas
+      camera={{ position: [0, 4.4, 3.2], fov: 46 }}
+      dpr={[1, 2]}
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+      }}
+    >
+      <ambientLight color="#181A22" intensity={0.7} />
+
+      {/* Overhead warm forge light beam */}
+      <spotLight
+        position={[0, 5.2, 0.5]}
+        angle={0.65}
+        penumbra={0.85}
+        intensity={4.2}
+        color="#FF7528"
+      />
+
+      {/* Anvil face hot bounce glow */}
+      <pointLight
+        position={[0, 1.25, 0.1]}
+        color="#FF3B1F"
+        intensity={strikes > 0 ? 1.8 + strikes * 0.3 : 0.8}
+        distance={4.5}
+      />
+
+      {/* The 3D Anvil */}
+      <Anvil3D />
+
+      {/* The 3D Hammer coming from above */}
+      <Hammer3D hammerRef={hammerRef} />
+
+      {/* The 3D Name forged from sparks with the O-Gear */}
+      <NameAssembly3D
+        strikes={strikes}
+        isMountingOnWall={isMountingOnWall}
+        isGearDetached={isGearDetached}
+        gearDetachedRef={gearDetachedRef}
+      />
+
+      {/* Swirling Spark Particle System assembling into letters */}
+      <SparkSwarm
+        activeBurst={activeBurst}
+        targetLetterIdx={targetLetterIdx}
+      />
+    </Canvas>
+  );
+}
+
+// ===============================================================
+// MAIN EXPORT: FORGE INTRO MINIGAME (REWORKED)
+// ===============================================================
 export default function ForgeIntro() {
   const [openingBeat, setOpeningBeat] = useState<boolean>(true);
   const [strikes, setStrikes] = useState<number>(0);
-  const [isHammerStriking, setIsHammerStriking] = useState<boolean>(false);
-  const [isFlashActive, setIsFlashActive] = useState<boolean>(false);
-  const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [activeBurst, setActiveBurst] = useState<number>(0);
+  const [isMountingOnWall, setIsMountingOnWall] = useState<boolean>(false);
+  const [isGearDetached, setIsGearDetached] = useState<boolean>(false);
   const [hasFinished, setHasFinished] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const hammerGroupRef = useRef<SVGGElement | null>(null);
-  const workpieceRef = useRef<SVGGElement | null>(null);
-  const nameRef = useRef<HTMLHeadingElement | null>(null);
-  const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
+  const hammerRef = useRef<THREE.Group | null>(null);
+  const gearDetachedRef = useRef<THREE.Group | null>(null);
   const strikesRef = useRef<number>(0);
-  const isHammerStrikingRef = useRef<boolean>(false);
   const hammerTimelineRef = useRef<gsap.core.Timeline | null>(null);
 
-  // Check user reduced motion preference
   const prefersReducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Finish intro and hand off to main site
+  // Complete the minigame and smoothly transition to site
   const finishIntro = useCallback(() => {
+    forgeState.completeForge();
     startScroll();
     setHasFinished(true);
-    // Smoothly scroll down past the intro to the workshop scene
+
     const workshop = document.getElementById("workshop");
     if (workshop) {
       workshop.scrollIntoView({ behavior: "smooth" });
     }
   }, []);
 
-  // Lock scrolling during intro
+  // Lock scrolling during the minigame
   useEffect(() => {
     stopScroll();
     return () => {
@@ -60,84 +557,15 @@ export default function ForgeIntro() {
     };
   }, []);
 
-  // Beat 1: Black screen with industrial quote for ~1.2s, then cross-fade to the forge
+  // Beat 1: Black screen with quote for ~1s, then fade into the 3D forge
   useEffect(() => {
     const timer = setTimeout(() => {
       setOpeningBeat(false);
-    }, 1200);
-
+    }, 1100);
     return () => clearTimeout(timer);
   }, []);
 
-  // Ambient floating background embers canvas
-  useEffect(() => {
-    if (openingBeat || hasFinished) return;
-
-    const canvas = bgCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const onResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", onResize);
-
-    const embers: AmbientSpark[] = [];
-    const MAX_EMBERS = 35;
-
-    for (let i = 0; i < MAX_EMBERS; i++) {
-      embers.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: -0.4 - Math.random() * 0.6,
-        size: 1 + Math.random() * 1.5,
-        alpha: Math.random() * 0.7,
-        maxAlpha: 0.3 + Math.random() * 0.5,
-        decay: 0.003 + Math.random() * 0.004,
-      });
-    }
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < embers.length; i++) {
-        const e = embers[i];
-        e.x += e.vx;
-        e.y += e.vy;
-        e.alpha -= e.decay;
-
-        if (e.y < 0 || e.alpha <= 0) {
-          e.x = Math.random() * width;
-          e.y = height + 10;
-          e.alpha = e.maxAlpha;
-        }
-
-        ctx.fillStyle = `rgba(255, 106, 31, ${Math.max(0, e.alpha)})`;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [openingBeat, hasFinished]);
-
-  // Execute a hammer strike
+  // Hammer strike handler coming strictly from ABOVE
   const handleStrike = useCallback(() => {
     if (openingBeat || hasFinished) return;
     if (strikesRef.current >= 8) return;
@@ -145,114 +573,75 @@ export default function ForgeIntro() {
     const nextCount = strikesRef.current + 1;
     strikesRef.current = nextCount;
     setStrikes(nextCount);
+    forgeState.setStrikes(nextCount);
 
     // Audio feedback
     if (nextCount === 8) {
-      playFocusSnapSound(0.55);
+      playFocusSnapSound(0.6);
     } else {
-      playClickSound(0.4);
+      playClickSound(0.45);
     }
 
-    // Impact position (anvil center top face in viewport)
-    let impactX = window.innerWidth / 2;
-    let impactY = window.innerHeight * 0.52;
+    // Trigger 3D spark swarm + 2D EmberCursor particles
+    setActiveBurst(nextCount);
+    burstSparks(window.innerWidth / 2, window.innerHeight * 0.48, nextCount === 8 ? 26 : 10);
 
-    if (workpieceRef.current) {
-      const rect = workpieceRef.current.getBoundingClientRect();
-      impactX = rect.left + rect.width / 2;
-      impactY = rect.top + rect.height / 2;
-    }
-
-    // Spark bursts: 10 sparks on normal strikes, 28 massive sparks on final strike
-    burstSparks(impactX, impactY, nextCount === 8 ? 28 : 12);
-
-    // White-hot flash on workpiece
-    setIsFlashActive(true);
-    setTimeout(() => setIsFlashActive(false), 120);
-
-    // Screen-shake (subtle 2-3px, 90ms)
-    if (!prefersReducedMotion && stageRef.current) {
-      gsap.killTweensOf(stageRef.current);
-      gsap.fromTo(
-        stageRef.current,
-        {
-          x: (Math.random() - 0.5) * 5,
-          y: (Math.random() - 0.5) * 4,
-        },
-        {
-          x: 0,
-          y: 0,
-          duration: 0.1,
-          ease: "power2.out",
-        }
-      );
-    }
-
-    // Hammer animation with weighty anticipation and slam
-    if (hammerGroupRef.current) {
+    // Hammer animation descending from ABOVE down onto anvil (Y=1.34), then retracting
+    if (hammerRef.current) {
       if (hammerTimelineRef.current) {
         hammerTimelineRef.current.kill();
       }
 
-      setIsHammerStriking(true);
-      isHammerStrikingRef.current = true;
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setIsHammerStriking(false);
-          isHammerStrikingRef.current = false;
-        },
-      });
-
+      const tl = gsap.timeline();
       hammerTimelineRef.current = tl;
 
       if (!prefersReducedMotion) {
-        tl.to(hammerGroupRef.current, {
-          rotation: 40,
-          duration: 0.08,
-          ease: "power2.out",
+        tl.to(hammerRef.current.position, {
+          y: 4.2, // slight anticipation rise
+          duration: 0.06,
+          ease: "power1.out",
         })
-          .to(hammerGroupRef.current, {
-            rotation: -4,
-            duration: 0.11,
+          .to(hammerRef.current.position, {
+            y: 1.34, // slam DOWN onto the anvil face
+            duration: 0.12,
             ease: "power4.in",
           })
-          .to(hammerGroupRef.current, {
-            rotation: 16,
-            duration: 0.07,
-            ease: "power1.out",
+          .to(hammerRef.current.position, {
+            y: 1.85, // quick rebound
+            duration: 0.08,
+            ease: "power2.out",
           })
-          .to(hammerGroupRef.current, {
-            rotation: 22,
-            duration: 0.12,
+          .to(hammerRef.current.position, {
+            y: 3.8, // retract back up to resting ceiling height
+            duration: 0.16,
             ease: "power2.inOut",
           });
       }
     }
 
-    // Workpiece slight compression squash on strike
-    if (workpieceRef.current && !prefersReducedMotion) {
-      gsap.killTweensOf(workpieceRef.current);
-      gsap.fromTo(
-        workpieceRef.current,
-        { scaleY: 0.88, scaleX: 1.08 },
-        { scaleY: 1, scaleX: 1, duration: 0.22, ease: "elastic.out(1.2, 0.4)" }
-      );
-    }
-
-    // Strike 8: The Gear is Complete!
+    // Strike 8: The Gear & Full Name are Complete!
     if (nextCount === 8) {
-      setIsCompleted(true);
+      // 1. Ascend and mount the finished name onto the back wall
+      setTimeout(() => {
+        setIsMountingOnWall(true);
+      }, 350);
 
-      // Temporary bridge for Phase 9.2: hold completed gear for 2.0s, then auto-continue
+      // 2. Detach the O-Gear as the scroll companion with a spark pop
+      setTimeout(() => {
+        setIsGearDetached(true);
+        burstSparks(window.innerWidth / 2, window.innerHeight * 0.35, 14);
+        playClickSound(0.35);
+      }, 950);
+
+      // 3. Unlock scroll and transition smoothly to the workshop scene
       // TODO: PHASE 9.2 - gear flight to TopBar & scroll unlock
       setTimeout(() => {
         finishIntro();
-      }, 2000);
+      }, 2100);
     }
   }, [openingBeat, hasFinished, prefersReducedMotion, finishIntro]);
 
-  // Keyboard controls: Space or Enter triggers strike
+  // Keyboard controls: Space or Enter = strike
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space" || e.key === " " || e.key === "Enter") {
@@ -265,21 +654,16 @@ export default function ForgeIntro() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleStrike]);
 
-  // If already finished, render nothing
   if (hasFinished) {
     return null;
   }
-
-  // Maker's Mark Name opacity & definition progression based on strike count (starts at ~18% visible)
-  const nameOpacities = [0.18, 0.28, 0.38, 0.48, 0.58, 0.68, 0.78, 0.88, 1.0];
-  const currentNameOpacity = nameOpacities[Math.min(strikes, 8)];
 
   return (
     <div
       ref={containerRef}
       tabIndex={0}
       role="region"
-      aria-label="The Forge — Click or press Space to strike"
+      aria-label="The Forge — Tap or press Space to strike the anvil"
       onClick={handleStrike}
       style={{
         position: "relative",
@@ -288,9 +672,6 @@ export default function ForgeIntro() {
         minHeight: "100vh",
         backgroundColor: "#0B0B0D",
         overflow: "hidden",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
         userSelect: "none",
         cursor: strikes >= 8 ? "default" : "pointer",
         outline: "none",
@@ -332,545 +713,87 @@ export default function ForgeIntro() {
       </div>
 
       {/* ========================================================= */}
-      {/* BEAT 2+: THE FORGE SCENE                                   */}
+      {/* 3D FORGE CANVAS (Anvil, Top-Down Hammer, Spark Swarm)     */}
       {/* ========================================================= */}
-
-      {/* Ambient background embers canvas */}
-      <canvas
-        ref={bgCanvasRef}
-        style={{
-          position: "absolute",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 1,
-        }}
+      <ForgeScene3D
+        strikes={strikes}
+        isMountingOnWall={isMountingOnWall}
+        isGearDetached={isGearDetached}
+        gearDetachedRef={gearDetachedRef}
+        hammerRef={hammerRef}
+        activeBurst={activeBurst}
+        targetLetterIdx={strikes - 1}
       />
 
-      {/* Forge Overhead Warm Light Glow */}
+      {/* ========================================================= */}
+      {/* 2D HUD OVERLAY (Strike Progress & Prompts)                */}
+      {/* ========================================================= */}
       <div
         style={{
           position: "absolute",
-          top: 0,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "min(900px, 100vw)",
-          height: "65vh",
-          background:
-            "radial-gradient(ellipse at 50% 10%, rgba(255, 106, 31, 0.22) 0%, rgba(255, 106, 31, 0.06) 45%, transparent 75%)",
-          pointerEvents: "none",
-          zIndex: 1,
-        }}
-      />
-
-      {/* Shaken stage container */}
-      <div
-        ref={stageRef}
-        style={{
-          position: "relative",
-          zIndex: 2,
-          width: "min(860px, 94vw)",
-          height: "min(680px, 86vh)",
+          bottom: "clamp(24px, 5vh, 48px)",
+          left: 0,
+          right: 0,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
+          gap: "8px",
+          zIndex: 5,
+          pointerEvents: "none",
         }}
       >
-        {/* ======================================================= */}
-        {/* MAKER'S MARK: "MOAAZ ALI" Engraved Industrial Wall      */}
-        {/* ======================================================= */}
-        <div
-          style={{
-            position: "absolute",
-            top: "clamp(20px, 6vh, 48px)",
-            textAlign: "center",
-            width: "100%",
-            zIndex: 1,
-            pointerEvents: "none",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "monospace",
-              fontSize: "10px",
-              color: "var(--ember)",
-              letterSpacing: "3px",
-              textTransform: "uppercase",
-              marginBottom: "6px",
-              opacity: Math.max(0.4, currentNameOpacity),
-              transition: "opacity 0.3s ease-out",
-            }}
-          >
-            // MAKER&apos;S MARK • STRIKE {strikes} OF 8
-          </div>
-          <h1
-            ref={nameRef}
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(38px, 8.5vw, 92px)",
-              letterSpacing: "clamp(3px, 1vw, 8px)",
-              textTransform: "uppercase",
-              margin: 0,
-              lineHeight: 1,
-              color: strikes === 8 ? "#FFFFFF" : "#D4D7E2",
-              opacity: currentNameOpacity,
-              textShadow:
-                strikes === 8
-                  ? "0 0 24px rgba(255, 106, 31, 0.75), 0 0 48px rgba(255, 106, 31, 0.3), 0 2px 4px #000"
-                  : strikes > 4
-                  ? `0 0 ${strikes * 2}px rgba(255, 106, 31, 0.4), 0 2px 4px rgba(0,0,0,0.8)`
-                  : "0 2px 6px rgba(0, 0, 0, 0.9)",
-              transition: "opacity 0.3s ease-out, text-shadow 0.3s ease-out, color 0.3s ease-out",
-            }}
-          >
-            MOAAZ ALI
-          </h1>
-        </div>
-
-        {/* ======================================================= */}
-        {/* INTERACTIVE FORGE STAGE: ANVIL + WORKPIECE + HAMMER     */}
-        {/* ======================================================= */}
-        <div
-          style={{
-            position: "relative",
-            width: "min(560px, 92vw)",
-            aspectRatio: "16 / 12",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: "clamp(60px, 10vh, 100px)",
-          }}
-        >
-          <svg
-            viewBox="0 0 500 400"
-            width="100%"
-            height="100%"
-            style={{ overflow: "visible" }}
-          >
-            <defs>
-              {/* Anvil Cast Iron Body Gradient */}
-              <linearGradient id="anvilBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#2A2D37" />
-                <stop offset="45%" stopColor="#1B1D25" />
-                <stop offset="100%" stopColor="#101117" />
-              </linearGradient>
-
-              {/* Anvil Ground Steel Face Highlight */}
-              <linearGradient id="anvilFace" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#3E4250" />
-                <stop offset="35%" stopColor="#6C7284" />
-                <stop offset="65%" stopColor="#535868" />
-                <stop offset="100%" stopColor="#323541" />
-              </linearGradient>
-
-              {/* Hammer Head Steel Gradient */}
-              <linearGradient id="hammerSteel" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#5D6272" />
-                <stop offset="40%" stopColor="#373B47" />
-                <stop offset="100%" stopColor="#1D1F26" />
-              </linearGradient>
-
-              {/* Hammer Wooden Handle Gradient */}
-              <linearGradient id="hammerWood" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#8A5A36" />
-                <stop offset="50%" stopColor="#5E381E" />
-                <stop offset="100%" stopColor="#3E2412" />
-              </linearGradient>
-
-              {/* Ingot / Heated Metal Gradient */}
-              <radialGradient id="forgeHeat" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFF2D6" />
-                <stop offset="40%" stopColor="#FF8A3D" />
-                <stop offset="85%" stopColor="#D9480F" />
-                <stop offset="100%" stopColor="#5A1A05" />
-              </radialGradient>
-
-              {/* Workpiece Glow Filter */}
-              <filter id="emberGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="6" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            {/* Anvil Ground Shadow */}
-            <ellipse
-              cx="250"
-              cy="365"
-              rx="180"
-              ry="24"
-              fill="rgba(0, 0, 0, 0.75)"
-            />
-
-            {/* =================================================== */}
-            {/* ANVIL SILHOUETTE & CRAFTED METAL FORM               */}
-            {/* =================================================== */}
-            <g id="anvil">
-              {/* Anvil Base Footing with Arches */}
-              <path
-                d="M 120 355 L 140 310 Q 250 325 360 310 L 380 355 Q 310 365 250 365 Q 190 365 120 355 Z"
-                fill="url(#anvilBody)"
-                stroke="#1B1D25"
-                strokeWidth="2"
-              />
-              {/* Mounting bolt tabs */}
-              <circle cx="150" cy="342" r="5" fill="#0C0D12" stroke="#3D4250" strokeWidth="1.5" />
-              <circle cx="350" cy="342" r="5" fill="#0C0D12" stroke="#3D4250" strokeWidth="1.5" />
-
-              {/* Anvil Waist Column */}
-              <path
-                d="M 170 310 C 185 270 190 240 185 210 L 315 210 C 310 240 315 270 330 310 Z"
-                fill="url(#anvilBody)"
-              />
-
-              {/* Anvil Body Top Table & Horn Profile */}
-              {/* Left side = Horn (tapering to tip at x=60, y=210) */}
-              {/* Center = Face table (x=160 to x=350, y=200)      */}
-              {/* Right side = Heel & cutting table (x=350 to x=400) */}
-              <path
-                d="M 60 210 
-                   C 100 208 140 205 165 200 
-                   L 350 200 
-                   L 395 208 
-                   L 390 225 
-                   C 365 228 340 230 315 235
-                   L 315 245
-                   C 280 250 220 250 185 245
-                   L 185 235
-                   C 150 232 100 228 60 210 Z"
-                fill="url(#anvilBody)"
-                stroke="#2F333E"
-                strokeWidth="1.5"
-              />
-
-              {/* Anvil Working Face (Flat ground steel plate on top) */}
-              <polygon
-                points="165,198 350,198 346,204 167,204"
-                fill="url(#anvilFace)"
-                stroke="#707688"
-                strokeWidth="0.8"
-              />
-
-              {/* Hardy Hole on Anvil Face */}
-              <rect
-                x="320"
-                y="199"
-                width="8"
-                height="4"
-                fill="#0B0B0D"
-                rx="0.5"
-              />
-            </g>
-
-            {/* =================================================== */}
-            {/* WORKPIECE (Tied to strikes: Ingot -> Gear)          */}
-            {/* Anvil face center is at (250, 195)                  */}
-            {/* =================================================== */}
-            <g
-              id="workpiece"
-              ref={workpieceRef}
-              transform="translate(250, 190)"
-              style={{
-                transformOrigin: "center center",
-                transition: "filter 0.3s ease-out",
-                filter:
-                  strikes === 8
-                    ? "drop-shadow(0 0 20px rgba(255, 106, 31, 0.85)) drop-shadow(0 0 40px rgba(255, 106, 31, 0.4))"
-                    : strikes >= 5
-                    ? "drop-shadow(0 0 14px rgba(255, 106, 31, 0.6))"
-                    : strikes >= 2
-                    ? "drop-shadow(0 0 8px rgba(255, 106, 31, 0.35))"
-                    : "none",
-              }}
-            >
-              {/* STAGE 0: Raw cold steel rectangular ingot */}
-              {strikes === 0 && (
-                <g>
-                  <rect
-                    x="-32"
-                    y="-14"
-                    width="64"
-                    height="24"
-                    rx="2"
-                    fill="#282B34"
-                    stroke="#484E5E"
-                    strokeWidth="1.5"
-                  />
-                  {/* Surface tooling marks */}
-                  <line x1="-18" y1="-10" x2="-18" y2="6" stroke="#1A1C22" strokeWidth="1" />
-                  <line x1="8" y1="-8" x2="8" y2="8" stroke="#1A1C22" strokeWidth="1" />
-                </g>
-              )}
-
-              {/* STAGES 1-2: Ingot flattens, edges heat up */}
-              {(strikes === 1 || strikes === 2) && (
-                <g>
-                  <rect
-                    x={strikes === 1 ? "-36" : "-40"}
-                    y={strikes === 1 ? "-12" : "-10"}
-                    width={strikes === 1 ? "72" : "80"}
-                    height={strikes === 1 ? "22" : "19"}
-                    rx={strikes === 1 ? "4" : "7"}
-                    fill={strikes === 1 ? "#34221C" : "#4A2418"}
-                    stroke="#FF6A1F"
-                    strokeWidth={strikes === 1 ? "2" : "2.5"}
-                  />
-                  {/* Glowing orange core */}
-                  <ellipse
-                    cx="0"
-                    cy="0"
-                    rx={strikes === 1 ? "22" : "28"}
-                    ry={strikes === 1 ? "6" : "6"}
-                    fill="url(#forgeHeat)"
-                    opacity="0.85"
-                  />
-                </g>
-              )}
-
-              {/* STAGES 3-4: Block rounds into a rough glowing disc */}
-              {(strikes === 3 || strikes === 4) && (
-                <g>
-                  <ellipse
-                    cx="0"
-                    cy="0"
-                    rx={strikes === 3 ? "32" : "33"}
-                    ry={strikes === 3 ? "24" : "25"}
-                    fill="#4D2114"
-                    stroke="#FFA043"
-                    strokeWidth="3"
-                  />
-                  {/* Internal forge glow */}
-                  <ellipse
-                    cx="0"
-                    cy="0"
-                    rx={strikes === 3 ? "24" : "25"}
-                    ry={strikes === 3 ? "17" : "18"}
-                    fill="url(#forgeHeat)"
-                  />
-                  {/* Center punch mark starting */}
-                  {strikes === 4 && (
-                    <circle cx="0" cy="0" r="5" fill="#1B0B07" stroke="#FF6A1F" strokeWidth="1.5" />
-                  )}
-                </g>
-              )}
-
-              {/* STAGES 5-6: First gear teeth begin to emerge */}
-              {(strikes === 5 || strikes === 6) && (
-                <g>
-                  <circle cx="0" cy="0" r="28" fill="#5A2312" stroke="#FF8A3D" strokeWidth="3" />
-                  {/* First teeth nubs appearing on perimeter */}
-                  <rect x="-4" y="-34" width="8" height="8" rx="1" fill="#FF8A3D" />
-                  <rect x="-4" y="26" width="8" height="8" rx="1" fill="#FF8A3D" />
-                  {strikes === 6 && (
-                    <>
-                      <rect x="26" y="-4" width="8" height="8" rx="1" fill="#FF8A3D" />
-                      <rect x="-34" y="-4" width="8" height="8" rx="1" fill="#FF8A3D" />
-                    </>
-                  )}
-                  {/* Inner heated ring */}
-                  <circle cx="0" cy="0" r="18" fill="url(#forgeHeat)" opacity="0.9" />
-                  <circle cx="0" cy="0" r="7" fill="#1A0D08" stroke="#FFA043" strokeWidth="1.5" />
-                </g>
-              )}
-
-              {/* STAGE 7: 7 teeth formed, piece fully glowing */}
-              {strikes === 7 && (
-                <g>
-                  {/* Gear ring body */}
-                  <circle cx="0" cy="0" r="26" stroke="#FFA726" strokeWidth="10" fill="none" />
-                  {/* 7 Teeth */}
-                  {[0, 45, 90, 135, 180, 225, 270].map((angle) => (
-                    <rect
-                      key={angle}
-                      x="-4"
-                      y="-36"
-                      width="8"
-                      height="12"
-                      rx="1"
-                      fill="#FF8A3D"
-                      transform={`rotate(${angle} 0 0)`}
-                    />
-                  ))}
-                  {/* Hot glowing core */}
-                  <circle cx="0" cy="0" r="12" fill="url(#forgeHeat)" />
-                  <circle cx="0" cy="0" r="5" fill="#140804" stroke="#FF6A1F" strokeWidth="1.5" />
-                </g>
-              )}
-
-              {/* STAGE 8: THE GEAR IS COMPLETE! Exact TopBar mark (scaled) */}
-              {strikes === 8 && (
-                <g>
-                  {/* Gear Ring Body in crisp industrial steel */}
-                  <circle cx="0" cy="0" r="24" stroke="#EDEDED" strokeWidth="11" fill="none" />
-
-                  {/* 7 Steel Teeth */}
-                  <g fill="#EDEDED">
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(45 0 0)" />
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(90 0 0)" />
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(135 0 0)" />
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(180 0 0)" />
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(225 0 0)" />
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(270 0 0)" />
-                    <rect x="-5.5" y="-35" width="11" height="12" rx="1" transform="rotate(315 0 0)" />
-                  </g>
-
-                  {/* Signature Top Index Tooth in vibrant ember (#FF6A1F) */}
-                  <rect x="-5.5" y="-35" width="11" height="12" rx="1" fill="#FF6A1F" />
-
-                  {/* Center Ember Hub Core (#FF6A1F) with transparent axle bore */}
-                  <path
-                    d="M 0,-11 A 11,11 0 1,0 0,11 A 11,11 0 1,0 0,-11 Z M 0,-4 A 4,4 0 1,1 0,4 A 4,4 0 1,1 0,-4 Z"
-                    fill="#FF6A1F"
-                    fillRule="evenodd"
-                  />
-                </g>
-              )}
-
-              {/* White-Hot Strike Flash Overlay */}
-              {isFlashActive && (
-                <circle
-                  cx="0"
-                  cy="0"
-                  r={strikes === 8 ? 48 : 36}
-                  fill="#FFF8ED"
-                  opacity="0.88"
-                  style={{ pointerEvents: "none" }}
-                />
-              )}
-            </g>
-
-            {/* =================================================== */}
-            {/* HAMMER (Pivot animated group)                       */}
-            {/* Pivots around top right (x=390, y=70)               */}
-            {/* =================================================== */}
-            <g
-              id="hammer"
-              ref={hammerGroupRef}
-              transform="translate(390, 70) rotate(22)"
-              style={{
-                transformOrigin: "0px 0px",
-                pointerEvents: "none",
-              }}
-            >
-              {/* Wooden Handle extending from pivot to head */}
-              <path
-                d="M -12 -12 L -140 90 L -130 98 L -2 -4 Z"
-                fill="url(#hammerWood)"
-                stroke="#2A170A"
-                strokeWidth="1"
-              />
-
-              {/* Steel Hammer Head positioned over workpiece */}
-              <g transform="translate(-146, 96) rotate(-25)">
-                {/* Main Sledge / Cross-Peen Head */}
-                <rect
-                  x="-28"
-                  y="-18"
-                  width="56"
-                  height="36"
-                  rx="3"
-                  fill="url(#hammerSteel)"
-                  stroke="#686E7E"
-                  strokeWidth="1.5"
-                />
-                {/* Flat Striking Face Plate (impact surface) */}
-                <rect
-                  x="-32"
-                  y="-15"
-                  width="6"
-                  height="30"
-                  rx="1"
-                  fill="#868D9E"
-                />
-                {/* Wedged handle eye pin */}
-                <circle cx="0" cy="0" r="4" fill="#1A1C22" />
-                <circle cx="0" cy="0" r="2" fill="#D9822B" />
-              </g>
-            </g>
-          </svg>
-        </div>
-
-        {/* ======================================================= */}
-        {/* INTERACTION INSTRUCTION & STRIKE PROGRESS               */}
-        {/* ======================================================= */}
-        <div
-          style={{
-            marginTop: "clamp(16px, 3vh, 32px)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "8px",
-            zIndex: 3,
-          }}
-        >
-          {strikes < 8 ? (
-            <>
-              <div
-                style={{
-                  fontFamily: "monospace",
-                  fontSize: "clamp(12px, 1.8vw, 14px)",
-                  color: "#FFFFFF",
-                  letterSpacing: "1.5px",
-                  textTransform: "uppercase",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                <span>Click / Tap anywhere or Press Space to Strike</span>
-                <span
-                  style={{
-                    color: "var(--ember)",
-                    fontWeight: 700,
-                  }}
-                >
-                  [{strikes}/8]
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "6px",
-                  alignItems: "center",
-                  marginTop: "4px",
-                }}
-              >
-                {Array.from({ length: 8 }).map((_, idx) => (
-                  <span
-                    key={idx}
-                    style={{
-                      width: "16px",
-                      height: "3px",
-                      borderRadius: "1px",
-                      backgroundColor:
-                        idx < strikes ? "var(--ember)" : "rgba(255, 255, 255, 0.15)",
-                      boxShadow: idx < strikes ? "0 0 6px var(--ember)" : "none",
-                      transition: "background-color 0.2s, box-shadow 0.2s",
-                    }}
-                  />
-                ))}
-              </div>
-            </>
-          ) : (
+        {strikes < 8 ? (
+          <>
             <div
               style={{
                 fontFamily: "monospace",
-                fontSize: "13px",
-                color: "var(--ember)",
-                letterSpacing: "2px",
+                fontSize: "clamp(12px, 1.8vw, 14px)",
+                color: "#FFFFFF",
+                letterSpacing: "1.5px",
                 textTransform: "uppercase",
-                fontWeight: 600,
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
+                gap: "10px",
+                textShadow: "0 2px 8px rgba(0,0,0,0.8)",
               }}
             >
-              <span>✓ Maker&apos;s Mark Forged • Transitioning...</span>
+              <span>Click / Tap anywhere or Press Space to Strike</span>
+              <span style={{ color: "var(--ember)", fontWeight: 700 }}>
+                [{strikes}/8]
+              </span>
             </div>
-          )}
-        </div>
+
+            <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    width: "16px",
+                    height: "3px",
+                    borderRadius: "1px",
+                    backgroundColor:
+                      idx < strikes ? "var(--ember)" : "rgba(255, 255, 255, 0.18)",
+                    boxShadow: idx < strikes ? "0 0 8px var(--ember)" : "none",
+                    transition: "background-color 0.2s, box-shadow 0.2s",
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div
+            style={{
+              fontFamily: "monospace",
+              fontSize: "13px",
+              color: "var(--ember)",
+              letterSpacing: "2px",
+              textTransform: "uppercase",
+              fontWeight: 600,
+            }}
+          >
+            ✓ Name Forged • Gear Detaching as Scroll Companion...
+          </div>
+        )}
       </div>
 
       {/* ========================================================= */}
@@ -891,7 +814,7 @@ export default function ForgeIntro() {
             right: "clamp(16px, 3vw, 28px)",
             zIndex: 20,
             background: "none",
-            border: "1px solid rgba(255, 255, 255, 0.12)",
+            border: "1px solid rgba(255, 255, 255, 0.15)",
             color: "var(--text-dim)",
             fontFamily: "monospace",
             fontSize: "11px",
@@ -900,7 +823,7 @@ export default function ForgeIntro() {
             padding: "6px 14px",
             borderRadius: "2px",
             cursor: "pointer",
-            opacity: 0.55,
+            opacity: 0.6,
             transition: "opacity 0.2s, color 0.2s, border-color 0.2s",
           }}
           onMouseEnter={(e) => {
@@ -909,9 +832,9 @@ export default function ForgeIntro() {
             e.currentTarget.style.borderColor = "var(--ember)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.opacity = "0.55";
+            e.currentTarget.style.opacity = "0.6";
             e.currentTarget.style.color = "var(--text-dim)";
-            e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.12)";
+            e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.15)";
           }}
         >
           Skip Forge →

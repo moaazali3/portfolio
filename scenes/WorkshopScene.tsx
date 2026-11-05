@@ -10,6 +10,9 @@ import {
   playTokenSelectSound,
   playWhooshSound,
 } from "@/lib/audio";
+import { burstSparks } from "@/components/EmberCursor";
+import { forgeState } from "@/lib/forgeState";
+import { createNameGeometries } from "@/lib/letterGeometries";
 
 // ==========================================
 // CAMERA POSES
@@ -691,6 +694,12 @@ function WorkshopArchitecture() {
         <meshStandardMaterial color="#262832" roughness={0.9} metalness={0.06} />
       </mesh>
 
+      {/* Left Room Wall */}
+      <mesh position={[-3.3, 2.0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[10, 7]} />
+        <meshStandardMaterial color="#20222A" roughness={0.9} metalness={0.05} />
+      </mesh>
+
       <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[14, 9]} />
         <meshStandardMaterial color="#1C1E24" roughness={0.82} metalness={0.15} />
@@ -745,6 +754,157 @@ function WorkshopArchitecture() {
         <boxGeometry args={[0.04, 0.18, 0.22]} />
         <meshStandardMaterial color="#282A33" roughness={0.45} metalness={0.7} />
       </mesh>
+    </group>
+  );
+}
+
+/**
+ * 3D Wall-Mounted "MOAAZ ALI" Maker's Mark on the left room wall.
+ * Connected to the Forge opening: The O-gear slots back into the "O" socket
+ * with a snap and spark burst when the user scrolls into the desk scene.
+ */
+function LeftWallMakersMark({
+  scrollProgressRef,
+}: {
+  scrollProgressRef: React.MutableRefObject<number>;
+}) {
+  const geometries = useMemo(() => createNameGeometries(), []);
+  const oGearRef = useRef<THREE.Group | null>(null);
+  const [hasSlotted, setHasSlotted] = useState(() => forgeState.isGearSlotted());
+  const slotProgressRef = useRef(forgeState.isGearSlotted() ? 1 : 0);
+  const hasTriggeredRef = useRef(forgeState.isGearSlotted());
+
+  useEffect(() => {
+    const unsub = forgeState.subscribe(() => {
+      setHasSlotted(forgeState.isGearSlotted());
+      if (forgeState.isGearSlotted()) {
+        hasTriggeredRef.current = true;
+      }
+    });
+    return unsub;
+  }, []);
+
+  useFrame((_, delta) => {
+    // When forge is complete and desk is reached, slot the gear!
+    if (
+      forgeState.isForgeComplete() &&
+      !hasTriggeredRef.current
+    ) {
+      hasTriggeredRef.current = true;
+      forgeState.setGearSlotted(true);
+      if (typeof window !== "undefined") {
+        burstSparks(window.innerWidth * 0.22, window.innerHeight * 0.42, 28);
+      }
+      playTokenSelectSound();
+    }
+
+    if (oGearRef.current) {
+      if (hasSlotted || hasTriggeredRef.current) {
+        slotProgressRef.current = THREE.MathUtils.damp(
+          slotProgressRef.current,
+          1,
+          7,
+          delta
+        );
+      }
+      const p = slotProgressRef.current;
+      // Animate gear into slot: starts slightly offset in Z and rotated, then locks flush
+      oGearRef.current.position.z = THREE.MathUtils.lerp(0.35, 0, p);
+      oGearRef.current.rotation.z = THREE.MathUtils.lerp(Math.PI * 0.45, 0, p);
+    }
+  });
+
+  const letterMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#383B46",
+        roughness: 0.35,
+        metalness: 0.82,
+        emissive: "#FF4500",
+        emissiveIntensity: 0.1,
+      }),
+    []
+  );
+
+  const gearMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#4A4D58",
+        roughness: 0.25,
+        metalness: 0.85,
+        emissive: "#FF6A1F",
+        emissiveIntensity: 0.3,
+      }),
+    []
+  );
+
+  const scale = 0.28;
+
+  return (
+    <group
+      position={[-3.28, 2.15, -0.4]}
+      rotation={[0, Math.PI / 2, 0]}
+      scale={[scale, scale, scale]}
+    >
+      {/* Wall Mounting Plate */}
+      <mesh position={[0.35, 0, -0.04]}>
+        <boxGeometry args={[3.8, 1.1, 0.04]} />
+        <meshStandardMaterial color="#1E2028" roughness={0.7} metalness={0.4} />
+      </mesh>
+
+      {/* Mounting Screws/Rivets */}
+      <mesh position={[-1.45, 0.45, -0.01]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
+        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+      </mesh>
+      <mesh position={[2.15, 0.45, -0.01]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
+        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+      </mesh>
+      <mesh position={[-1.45, -0.45, -0.01]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
+        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+      </mesh>
+      <mesh position={[2.15, -0.45, -0.01]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
+        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+      </mesh>
+
+      {/* M */}
+      <mesh geometry={geometries.mGeom} material={letterMat} position={[-1.25, 0, 0]} />
+
+      {/* O — The Gear (Slots into place) */}
+      <group ref={oGearRef} position={[-0.72, 0, 0]}>
+        <mesh geometry={geometries.gearOGeom} material={gearMat} />
+        {/* Top index tooth accent */}
+        <mesh position={[0, 0.34, 0.07]}>
+          <boxGeometry args={[0.09, 0.1, 0.03]} />
+          <meshStandardMaterial
+            color="#FF6A1F"
+            emissive="#FF6A1F"
+            emissiveIntensity={1.2}
+            roughness={0.2}
+          />
+        </mesh>
+      </group>
+
+      {/* A */}
+      <mesh geometry={geometries.aGeom} material={letterMat} position={[-0.22, 0, 0]} />
+
+      {/* A */}
+      <mesh geometry={geometries.aGeom} material={letterMat} position={[0.22, 0, 0]} />
+
+      {/* Z */}
+      <mesh geometry={geometries.zGeom} material={letterMat} position={[0.66, 0, 0]} />
+
+      {/* A */}
+      <mesh geometry={geometries.aGeom} material={letterMat} position={[1.22, 0, 0]} />
+
+      {/* L */}
+      <mesh geometry={geometries.lGeom} material={letterMat} position={[1.65, 0, 0]} />
+
+      {/* I */}
+      <mesh geometry={geometries.iGeom} material={letterMat} position={[1.96, 0, 0]} />
     </group>
   );
 }
@@ -876,6 +1036,7 @@ function WorkshopSceneGraph({
       <DustMotes quality={quality} />
 
       <WorkshopArchitecture />
+      <LeftWallMakersMark scrollProgressRef={scrollProgressRef} />
 
       {/* 4 Flagship project tokens */}
       {PROJECTS.map((project, idx) => (
