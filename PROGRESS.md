@@ -1,0 +1,46 @@
+# Portfolio Engineering Progress Log
+
+## Status Overview
+
+| Stage | Name | Status | Commit | Notes |
+|---|---|---|---|---|
+| Stage 0 | Project Setup & Audit | DONE | Initial | Branches created (`archive/forge-workshop`, `feature/request-flow`), PLAN.md & audit documented. |
+| Stage 1 | Palette Implementation | PENDING | - | Token unification across CSS and Three.js materials. |
+| Stage 2 | Remove Forge + Static Hero | PENDING | - | Delete forge minigame, add static hero & lazy 3D load. |
+| Stage 3 | Workshop Fixes & Framing | PENDING | - | Closer camera, enlarged tokens, visible DOM labels, LAB shelf. |
+| Stage 4 | Virtual Cursor ("Moaaz") | PENDING | - | 1.2s idle glide, click ripple, user interrupt handling. |
+| Stage 5 | Request Line + Options | PENDING | - | SVG stroke draw, dot with `POST /projects`, 4 category choices. |
+| Stage 6 | Transition + Category Lighting | PENDING | - | Desk descent, lamp ramp, token lift/dim, "Change request". |
+| Stage 7 | Simple Version (/simple) | PENDING | - | Zero-WebGL accessible fallback page. |
+| Stage 8 | Session Memory | PENDING | - | StrictMode-safe sessionStorage, `?motion=force` override. |
+| Stage 9 | Performance & Optimization | PENDING | - | Textures ≤1024px WebP, single canvas, Lighthouse metrics. |
+| Stage 10 | Final QA & Documentation | PENDING | - | Text verification, README, and final audit. |
+
+---
+
+## Assumptions
+1. **Gamer Cards**: Categorized under "Web" as a browser-based dynamic shareable player identity card generator (part of Ludova ecosystem).
+2. **MediConnect & Medication Reminder App**: Categorized under "Mobile" per the brief requirements.
+3. **Lab Items with unspecified category**: CognoDB, Atelier, and Factory OS are assigned to "All" (with CognoDB leaning toward Data/Graph and Atelier toward Web).
+4. **Project Categories in `content/projects.ts`**:
+   - Web: QC.System, Ludova, Game Recommender, Gamer Cards
+   - Mobile: FPL Scout, MediConnect, Medication Reminder
+   - Data: Sales Intelligence (Sales Data Analytics Dashboard - Power BI)
+   - All: Illuminates all items.
+5. **Tagline**: Strictly set to: `"Software Engineer. I build the whole product, from the engine to the surface."`
+6. **Sound System**: Remains OFF by default, conforming to user preferences and web audio best practices.
+
+---
+
+## Known Issues & Blockers
+- None currently. Baseline typecheck and `npm run build` pass cleanly.
+
+---
+
+## Needs My Review (To be completed in Stage 10)
+1. **Private Client Data**:
+   - QC.System is an enterprise private client project. Review all screenshot images in `public/assets/harvest/projects/qc/` to ensure no proprietary client metrics or confidential customer data are exposed.
+2. **Audio File Licensing & Sources**:
+   - Audio files in `public/assets/harvest/audio/` (mouse_click, whoosh, snap, bell, etc.). Review licenses or use procedural Web Audio synthesis for any unverified source.
+3. **Classifications & Project Copy**:
+   - Review category assignments (Web/Mobile/Data) and project details.
