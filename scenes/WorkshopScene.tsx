@@ -20,26 +20,26 @@ export interface CameraPose {
   lookAt: THREE.Vector3;
 }
 
-// 1. Scroll-driven workshop poses (recalibrated so every key pose frames tokens directly)
+// 1. Scroll-driven workshop poses (closer camera to focus directly on enlarged tokens)
 export const CAMERA_POSE_START: CameraPose = {
-  position: new THREE.Vector3(0, 1.42, 4.15),
-  lookAt: new THREE.Vector3(0, 1.2, 0.15),
+  position: new THREE.Vector3(0, 1.35, 2.75),
+  lookAt: new THREE.Vector3(0, 1.12, 0.2),
 };
 
 export const CAMERA_POSE_MID: CameraPose = {
-  position: new THREE.Vector3(-0.3, 1.28, 2.85),
-  lookAt: new THREE.Vector3(-0.2, 1.1, 0.2),
+  position: new THREE.Vector3(-0.2, 1.28, 2.45),
+  lookAt: new THREE.Vector3(-0.15, 1.1, 0.2),
 };
 
 export const CAMERA_POSE_END: CameraPose = {
-  position: new THREE.Vector3(0.35, 1.2, 2.25),
-  lookAt: new THREE.Vector3(0.2, 1.06, 0.2),
+  position: new THREE.Vector3(0.2, 1.22, 2.15),
+  lookAt: new THREE.Vector3(0.15, 1.08, 0.2),
 };
 
 export const WORKSHOP_CAMERA_FOV = 44;
 
-// Token horizontal spacing on the 3.0m workbench desk (compressed to comfortably fit all viewports)
-export const TOKEN_SPACING = 0.5;
+// Token horizontal spacing on the workbench desk
+export const TOKEN_SPACING = 0.54;
 
 export const PALETTE = {
   bg: "#0D0C0B",
@@ -500,35 +500,35 @@ function ProjectToken({
 
   return (
     <group position={[baseX, baseRestingY, 0.2]}>
-      {/* Invisible expanded hitbox for generous, tremble-proof raycasting (~1.55x radius, taller) */}
+      {/* Invisible expanded hitbox for generous raycasting */}
       <mesh
-        position={[0, 0.03, 0]}
+        position={[0, 0.04, 0]}
         onClick={handleClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
       >
-        <cylinderGeometry args={[0.2, 0.2, 0.14, 16]} />
+        <cylinderGeometry args={[0.26, 0.26, 0.18, 16]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      {/* Visual Token Mesh */}
+      {/* Enlarged Visual Token Mesh */}
       <mesh ref={meshRef}>
-        <cylinderGeometry args={[0.13, 0.13, 0.06, 24]} />
+        <cylinderGeometry args={[0.18, 0.18, 0.08, 28]} />
         <meshStandardMaterial
           ref={materialRef}
           color={color}
           roughness={0.25}
           metalness={0.7}
           emissive={color}
-          emissiveIntensity={isSelected ? 0.65 : hovered ? 0.5 : 0.15}
+          emissiveIntensity={isSelected ? 0.75 : hovered ? 0.55 : 0.2}
           transparent
-          opacity={isOtherFaded ? (hovered ? 0.55 : 0.3) : 1.0}
+          opacity={isOtherFaded ? (hovered ? 0.55 : 0.28) : 1.0}
         />
 
         {/* Token 4 special cap element for rotating micro-signature */}
         {index === 3 && (
-          <mesh ref={capRef} position={[0, 0.035, 0]}>
-            <cylinderGeometry args={[0.075, 0.075, 0.015, 16]} />
+          <mesh ref={capRef} position={[0, 0.045, 0]}>
+            <cylinderGeometry args={[0.095, 0.095, 0.02, 16]} />
             <meshStandardMaterial
               color="#FFE199"
               roughness={0.2}
@@ -539,6 +539,67 @@ function ProjectToken({
           </mesh>
         )}
       </mesh>
+
+      {/* Permanent, always-visible name label under each token (DOM overlay, coloured by category, readable on mobile) */}
+      <Html
+        position={[0, -0.075, 0.18]}
+        center
+        distanceFactor={6.2}
+        style={{
+          pointerEvents: "auto",
+          userSelect: "none",
+        }}
+      >
+        <button
+          type="button"
+          onClick={handleClick}
+          aria-label={`Select project ${project.name}`}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "2px",
+            background: "rgba(23, 21, 18, 0.9)",
+            border: `1px solid ${color}80`,
+            borderRadius: "3px",
+            padding: "4px 8px",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+            boxShadow: `0 4px 14px rgba(0, 0, 0, 0.6), 0 0 10px ${color}25`,
+            cursor: "pointer",
+            transition: "all 0.2s ease-out",
+            whiteSpace: "nowrap",
+            opacity: isOtherFaded ? 0.4 : 1,
+            transform: isSelected ? "scale(1.05)" : "scale(1)",
+          }}
+        >
+          <span
+            style={{
+              fontSize: "11px",
+              fontWeight: 700,
+              fontFamily: "var(--font-display), sans-serif",
+              color: "var(--text)",
+              letterSpacing: "0.5px",
+              lineHeight: 1.1,
+            }}
+          >
+            {project.name}
+          </span>
+          <span
+            style={{
+              fontSize: "9px",
+              fontWeight: 700,
+              fontFamily: "monospace",
+              color: color,
+              letterSpacing: "0.5px",
+              textTransform: "uppercase",
+              lineHeight: 1,
+            }}
+          >
+            [{project.category || "WEB"}]
+          </span>
+        </button>
+      </Html>
     </group>
   );
 }
@@ -595,7 +656,7 @@ function LabShelfItem({
       >
         <boxGeometry args={[0.22, 0.06, 0.16]} />
         <meshStandardMaterial
-          color={hovered && isWorkshop ? "#70758A" : "#484C5C"}
+          color={hovered && isWorkshop ? PALETTE.accent : PALETTE.border}
           roughness={0.45}
           metalness={0.55}
           transparent
@@ -603,27 +664,55 @@ function LabShelfItem({
         />
       </mesh>
 
+      {/* Always-visible name label under each shelf item */}
+      <Html
+        position={[0, -0.065, 0.08]}
+        center
+        distanceFactor={6.8}
+        style={{ pointerEvents: "none", userSelect: "none" }}
+      >
+        <div
+          style={{
+            backgroundColor: "rgba(23, 21, 18, 0.88)",
+            border: "1px solid var(--border)",
+            borderRadius: "2px",
+            padding: "2px 6px",
+            whiteSpace: "nowrap",
+            fontSize: "9px",
+            fontFamily: "monospace",
+            color: isFaded ? "var(--text-dim)" : "var(--text)",
+            letterSpacing: "0.5px",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.5)",
+            opacity: isFaded ? 0.35 : 1,
+            transition: "opacity 0.2s ease-out",
+          }}
+        >
+          {item.title}
+        </div>
+      </Html>
+
       {hovered && isWorkshop && (
         <Html
-          position={[0, 0.2, 0]}
+          position={[0, 0.16, 0]}
           center
           distanceFactor={6.5}
           style={{ pointerEvents: "none" }}
         >
           <div
             style={{
-              backgroundColor: "rgba(22, 24, 30, 0.94)",
-              border: "1px solid rgba(255, 255, 255, 0.25)",
+              backgroundColor: "rgba(23, 21, 18, 0.95)",
+              border: "1px solid var(--accent)",
               borderRadius: "3px",
-              padding: "6px 10px",
+              padding: "4px 8px",
               whiteSpace: "nowrap",
-              fontSize: "11px",
-              color: "var(--text)",
+              fontSize: "10px",
+              color: "var(--accent)",
               boxShadow: "0 4px 14px rgba(0, 0, 0, 0.6)",
               userSelect: "none",
+              letterSpacing: "0.5px",
             }}
           >
-            {item.title}
+            {item.title} →
           </div>
         </Html>
       )}
@@ -763,6 +852,46 @@ function WorkshopArchitecture() {
         <boxGeometry args={[2.2, 0.045, 0.38]} />
         <meshStandardMaterial color={PALETTE.surface2} roughness={0.6} metalness={0.18} />
       </mesh>
+
+      {/* Clearly labelled "LAB" signage mounted above shelf center */}
+      <group position={[0, 2.06, -0.36]}>
+        <Html center distanceFactor={6.5} style={{ pointerEvents: "none", userSelect: "none" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "2px 10px",
+              backgroundColor: "rgba(23, 21, 18, 0.92)",
+              border: "1px solid var(--accent)",
+              borderRadius: "2px",
+              boxShadow: "0 2px 10px rgba(0, 0, 0, 0.6)",
+            }}
+          >
+            <span
+              style={{
+                width: "4px",
+                height: "4px",
+                borderRadius: "50%",
+                backgroundColor: "var(--accent)",
+                boxShadow: "0 0 6px var(--accent)",
+              }}
+            />
+            <span
+              style={{
+                fontSize: "10px",
+                fontFamily: "var(--font-display), sans-serif",
+                color: "var(--accent)",
+                letterSpacing: "2.5px",
+                textTransform: "uppercase",
+                lineHeight: 1,
+              }}
+            >
+              LAB
+            </span>
+          </div>
+        </Html>
+      </group>
 
       <mesh position={[-0.85, 1.78, -0.5]}>
         <boxGeometry args={[0.04, 0.18, 0.22]} />
