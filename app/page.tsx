@@ -5,6 +5,20 @@ import dynamic from "next/dynamic";
 import HeroSection from "@/components/HeroSection";
 import { ProjectCategory } from "@/content/projects";
 
+// Check WebGL support for graceful fallback to /simple
+function isWebGLSupported(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 // Lazy-load 3D Workshop scene with idle fallback to keep hero flat and fast
 const WorkshopScene = dynamic(() => import("@/scenes/WorkshopScene"), {
   ssr: false,
@@ -31,6 +45,12 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory | null>(null);
 
   useEffect(() => {
+    // If WebGL is unavailable on this device, send visitor to /simple
+    if (typeof window !== "undefined" && !isWebGLSupported()) {
+      window.location.replace("/simple");
+      return;
+    }
+
     // Start loading 3D workshop when the browser is idle after hero is rendered
     if (typeof window !== "undefined" && "requestIdleCallback" in window) {
       const idleId = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
@@ -46,6 +66,28 @@ export default function Home() {
     }
   }, []);
 
+  const handleSelectCategory = (cat: ProjectCategory) => {
+    setSelectedCategory(cat);
+    setLoad3D(true);
+
+    // Smooth camera/scroll glide down to the workshop desk
+    if (typeof window !== "undefined") {
+      const workshopEl = document.getElementById("workshop");
+      if (workshopEl) {
+        workshopEl.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
+
+  const handleRequestChange = () => {
+    if (typeof window !== "undefined") {
+      const heroEl = document.getElementById("hero");
+      if (heroEl) {
+        heroEl.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
+
   return (
     <main
       style={{
@@ -59,7 +101,8 @@ export default function Home() {
       {/* Hero Section: Flat, fast, instant paint with zero 3D dependencies */}
       <HeroSection
         selectedCategory={selectedCategory}
-        onSelectCategory={(cat) => setSelectedCategory(cat)}
+        onSelectCategory={handleSelectCategory}
+        onRequestChange={handleRequestChange}
       />
 
       {/* Workshop 3D Interactive Scene: Loaded lazily on idle */}
@@ -75,7 +118,10 @@ export default function Home() {
         }}
       >
         {load3D ? (
-          <WorkshopScene />
+          <WorkshopScene
+            selectedCategory={selectedCategory}
+            onRequestChange={handleRequestChange}
+          />
         ) : (
           <div
             style={{

@@ -9,8 +9,8 @@
 | Stage 2 | Remove Forge + Static Hero | DONE | a097eeb | Deleted ForgeIntro, forgeState, ForgeDebugScene; wall plaque converted to static 'MOAAZ ALI'; static flat Hero created with exact tagline and magnetic button; WorkshopScene loaded lazily on browser idle. |
 | Stage 3 | Workshop Fixes & Framing | DONE | cc79e77 | Moved camera closer, enlarged tokens, added permanent DOM overlay labels colored by category readable on mobile, mounted LAB signage on shelf with visible titles under each item. |
 | Stage 4 | Virtual Cursor ("Moaaz") | DONE | 60cc177 | Implemented white arrow cursor with "Moaaz" tag, 1.2s idle glide along curved arc (~3s duration), click ripple, immediate user interrupt cancellation, disabled on touch (touch pulse on button). |
-| Stage 5 | Request Line + Options | DONE | Pending | Built RequestFlow with SVG stroke drawing, travelling light dot, 'POST /projects' monospace caption, and 4 accessible category buttons (Web, Mobile, Data, All); immediate display for prefers-reduced-motion. |
-| Stage 6 | Transition + Category Lighting | PENDING | - | Desk descent, lamp ramp, token lift/dim, "Change request". |
+| Stage 5 | Request Line + Options | DONE | 4a66b6f | Built RequestFlow with SVG stroke drawing, travelling light dot, 'POST /projects' monospace caption, and 4 accessible category buttons (Web, Mobile, Data, All); immediate display for prefers-reduced-motion. |
+| Stage 6 | Transition + Category Lighting | DONE | Pending | Implemented transition to workshop desk, lamp ramping 0 to full with soft click sound, category matching tokens lifting + brightening while non-matching dim to 25%, 'All' lighting everything, 'Change request' button returning to options, and WebGL capability check with /simple redirect fallback. |
 | Stage 7 | Simple Version (/simple) | PENDING | - | Zero-WebGL accessible fallback page. |
 | Stage 8 | Session Memory | PENDING | - | StrictMode-safe sessionStorage, `?motion=force` override. |
 | Stage 9 | Performance & Optimization | PENDING | - | Textures ≤1024px WebP, single canvas, Lighthouse metrics. |

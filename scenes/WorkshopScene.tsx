@@ -4,11 +4,13 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import { PROJECTS, LAB_ITEMS, Project, LabItem } from "@/content/projects";
+import { PROJECTS, LAB_ITEMS, Project, LabItem, ProjectCategory } from "@/content/projects";
 import { useQuality, QualityLevel } from "@/lib/useQuality";
+import gsap from "gsap";
 import {
   playTokenSelectSound,
   playWhooshSound,
+  playClickSound,
 } from "@/lib/audio";
 import { createNameGeometries } from "@/lib/letterGeometries";
 
@@ -356,6 +358,7 @@ function ProjectToken({
   total,
   color,
   activeProjectIndex,
+  selectedCategory,
   quality,
   onSelect,
   onHoverChange,
@@ -365,6 +368,7 @@ function ProjectToken({
   total: number;
   color: string;
   activeProjectIndex: number | null;
+  selectedCategory?: ProjectCategory | null;
   quality: QualityLevel;
   onSelect: (index: number) => void;
   onHoverChange: (index: number, isHovered: boolean) => void;
@@ -380,12 +384,44 @@ function ProjectToken({
   const isOtherFaded = activeProjectIndex !== null && !isSelected;
   const isWorkshop = activeProjectIndex === null;
 
+  const isCategoryMatch =
+    !selectedCategory ||
+    selectedCategory === "All" ||
+    project.category === selectedCategory;
+
+  const targetCategoryLift = isCategoryMatch && selectedCategory ? 0.05 : 0;
+  const targetOpacity = isOtherFaded
+    ? (hovered ? 0.55 : 0.28)
+    : isCategoryMatch
+      ? 1.0
+      : 0.25;
+  const targetEmissive = isSelected
+    ? 0.75
+    : hovered
+      ? 0.55
+      : isCategoryMatch
+        ? 0.35
+        : 0.05;
+
   const baseX = (index - (total - 1) / 2) * TOKEN_SPACING;
   const baseRestingY = 1.045; // Group positioned resting on desk surface (desk top Y=1.015)
 
   useFrame(({ clock }, delta) => {
     if (!meshRef.current) return;
     const time = clock.elapsedTime;
+
+    if (materialRef.current) {
+      materialRef.current.opacity = THREE.MathUtils.lerp(
+        materialRef.current.opacity,
+        targetOpacity,
+        0.15
+      );
+      materialRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        materialRef.current.emissiveIntensity,
+        targetEmissive,
+        0.15
+      );
+    }
 
     if (isSelected) {
       if (quality !== "low") {
@@ -409,13 +445,13 @@ function ProjectToken({
         0.1
       );
 
-      // Baseline gentle float in workshop mode
+      // Baseline gentle float in workshop mode + category lift when matched
       const idleFloat =
         quality !== "low" && isWorkshop
           ? Math.sin(time * 1.5 + index * 0.9) * 0.005
           : 0;
 
-      const targetY = hovered && isWorkshop ? 0.04 : idleFloat;
+      const targetY = (hovered && isWorkshop ? 0.06 : idleFloat) + targetCategoryLift;
       meshRef.current.position.y = THREE.MathUtils.lerp(
         meshRef.current.position.y,
         targetY,
@@ -613,6 +649,7 @@ function LabShelfItem({
   total,
   isFaded,
   isWorkshop,
+  selectedCategory,
   quality,
 }: {
   item: LabItem;
@@ -620,6 +657,7 @@ function LabShelfItem({
   total: number;
   isFaded: boolean;
   isWorkshop: boolean;
+  selectedCategory?: ProjectCategory | null;
   quality: QualityLevel;
 }) {
   const meshRef = useRef<THREE.Mesh | null>(null);
@@ -629,6 +667,13 @@ function LabShelfItem({
   const baseX = (index - (total - 1) / 2) * spacing;
   const baseShelfY = 1.95;
 
+  const isMatch =
+    !selectedCategory ||
+    selectedCategory === "All" ||
+    item.category === selectedCategory;
+
+  const targetOpacity = isFaded ? 0.3 : isMatch ? 1.0 : 0.25;
+
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const idleFloat =
@@ -636,7 +681,7 @@ function LabShelfItem({
         ? Math.sin(clock.elapsedTime * 1.2 + index * 1.1) * 0.005
         : 0;
 
-    const targetY = hovered && isWorkshop ? 0.03 : idleFloat;
+    const targetY = (hovered && isWorkshop ? 0.03 : idleFloat) + (isMatch && selectedCategory ? 0.02 : 0);
     meshRef.current.position.y = THREE.MathUtils.lerp(
       meshRef.current.position.y,
       targetY,
@@ -656,11 +701,11 @@ function LabShelfItem({
       >
         <boxGeometry args={[0.22, 0.06, 0.16]} />
         <meshStandardMaterial
-          color={hovered && isWorkshop ? PALETTE.accent : PALETTE.border}
+          color={isMatch ? (hovered && isWorkshop ? PALETTE.accent : PALETTE.border) : PALETTE.surface}
           roughness={0.45}
           metalness={0.55}
           transparent
-          opacity={isFaded ? 0.3 : 1.0}
+          opacity={targetOpacity}
         />
       </mesh>
 
@@ -724,7 +769,13 @@ function LabShelfItem({
  * 2. ORGANIC LAMP FLICKER & FIXTURE
  * Subtle ±4% organic intensity flicker with dual overlapping sines and micro-jitter.
  */
-function LampFixture({ quality }: { quality: QualityLevel }) {
+function LampFixture({
+  quality,
+  rampProgress = 1.0,
+}: {
+  quality: QualityLevel;
+  rampProgress?: number;
+}) {
   const lightRef = useRef<THREE.PointLight | null>(null);
   const bulbRef = useRef<THREE.Mesh | null>(null);
 
@@ -738,7 +789,7 @@ function LampFixture({ quality }: { quality: QualityLevel }) {
 
     // Rare tiny micro-jitter
     const microJitter = Math.sin(time * 13.7) > 0.97 ? (Math.random() - 0.5) * 0.012 : 0;
-    const flickerFactor = 1.0 + wave1 + wave2 + microJitter; // Stays strictly within ±4%
+    const flickerFactor = (1.0 + wave1 + wave2 + microJitter) * THREE.MathUtils.clamp(rampProgress, 0, 1);
 
     lightRef.current.intensity = 24.0 * flickerFactor;
 
@@ -1087,6 +1138,8 @@ function WorkshopSceneGraph({
   isTransitioning,
   hoverCardRef,
   onHoverToken,
+  selectedCategory,
+  lampRamp,
 }: {
   quality: QualityLevel;
   activeProjectIndex: number | null;
@@ -1098,6 +1151,8 @@ function WorkshopSceneGraph({
   isTransitioning: boolean;
   hoverCardRef: React.RefObject<HTMLDivElement | null>;
   onHoverToken: (index: number, isHovered: boolean) => void;
+  selectedCategory: ProjectCategory | null;
+  lampRamp: number;
 }) {
   const isFocus = activeProjectIndex !== null;
 
@@ -1128,7 +1183,7 @@ function WorkshopSceneGraph({
         color={PALETTE.lamp}
       />
 
-      <LampFixture quality={quality} />
+      <LampFixture quality={quality} rampProgress={lampRamp} />
 
       {/* 1. Dust motes in the lamp cone */}
       <DustMotes quality={quality} />
@@ -1145,6 +1200,7 @@ function WorkshopSceneGraph({
           total={PROJECTS.length}
           color={getProjectAccent(project, idx)}
           activeProjectIndex={activeProjectIndex}
+          selectedCategory={selectedCategory}
           quality={quality}
           onSelect={onSelectProject}
           onHoverChange={onHoverToken}
@@ -1160,6 +1216,7 @@ function WorkshopSceneGraph({
           total={LAB_ITEMS.length}
           isFaded={isFocus}
           isWorkshop={!isFocus}
+          selectedCategory={selectedCategory}
           quality={quality}
         />
       ))}
@@ -1167,14 +1224,44 @@ function WorkshopSceneGraph({
   );
 }
 
+export interface WorkshopSceneProps {
+  selectedCategory?: ProjectCategory | null;
+  onRequestChange?: () => void;
+}
+
 /**
  * Main WorkshopScene component with atmosphere, micro-motion, and procedural audio.
  */
-export default function WorkshopScene() {
+export default function WorkshopScene({
+  selectedCategory = null,
+  onRequestChange,
+}: WorkshopSceneProps = {}) {
   const quality = useQuality();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scrollProgressRef = useRef(0);
   const [uiProgress, setUiProgress] = useState(0);
+
+  const [lampRamp, setLampRamp] = useState(selectedCategory ? 0.05 : 1.0);
+
+  useEffect(() => {
+    if (selectedCategory) {
+      playClickSound(0.35);
+      const obj = { val: 0.05 };
+      const tween = gsap.to(obj, {
+        val: 1.0,
+        duration: 1.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          setLampRamp(obj.val);
+        },
+      });
+      return () => {
+        tween.kill();
+      };
+    } else {
+      setLampRamp(1.0);
+    }
+  }, [selectedCategory]);
 
   const [activeProjectIndex, setActiveProjectIndex] = useState<number | null>(null);
   const [fromProjectIndex, setFromProjectIndex] = useState<number | null>(null);
@@ -1408,8 +1495,47 @@ export default function WorkshopScene() {
             isTransitioning={isTransitioning}
             hoverCardRef={hoverCardRef}
             onHoverToken={handleHoverToken}
+            selectedCategory={selectedCategory}
+            lampRamp={lampRamp}
           />
         </Canvas>
+
+        {/* Floating "Change request" button to return to options */}
+        {selectedCategory && !isFocus && (
+          <button
+            type="button"
+            data-magnetic
+            onClick={onRequestChange}
+            aria-label={`Change request category (currently: ${selectedCategory})`}
+            style={{
+              position: "absolute",
+              top: "clamp(68px, 9vh, 84px)",
+              left: "clamp(16px, 3vw, 32px)",
+              zIndex: 25,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "8px 16px",
+              backgroundColor: "rgba(23, 21, 18, 0.92)",
+              border: "1px solid var(--accent)",
+              borderRadius: "4px",
+              color: "var(--text)",
+              fontSize: "12px",
+              fontFamily: "var(--font-body), sans-serif",
+              fontWeight: 600,
+              letterSpacing: "0.5px",
+              textTransform: "uppercase",
+              cursor: "pointer",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.5)",
+              transition: "all 0.2s ease-out",
+            }}
+          >
+            <span style={{ color: "var(--accent)" }}>←</span>
+            <span>Change request [{selectedCategory}]</span>
+          </button>
+        )}
 
         {/* Screen-space Anchored Token Hover Card */}
         <div
