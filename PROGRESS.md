@@ -14,7 +14,7 @@
 | Stage 7 | Simple Version (/simple) | DONE | 7ed2f5f | Zero-WebGL, zero-Three.js, zero-Lenis, zero-GSAP accessible route with semantic structure, projects grouped by Web/Mobile/Data, problem/hard-decision/stack details, full meta & OG tags, bidirectional link with top-bar. |
 | Stage 8 | Session Memory | DONE | c0a5b0b | StrictMode-safe sessionStorage handling (written only AFTER demo finishes or on abort, never on mount), returning visitors skip demo and directly see options, ?motion=force bypass to replay. |
 | Stage 9 | Performance & Optimization | DONE | e36736e | All textures converted to WebP ≤1024px, purged obsolete forge assets, single canvas verified, Hero initial JS: 265 KB gzip (<300 KB target), Hero + 3D: 512 KB gzip. Lighthouse mobile: /simple (100/100/100/100), / (83/100/100/100). |
-| Stage 10 | Final QA & Documentation | DONE | [pending] | Completed full text verification, comprehensive README.md, verified .gitignore, confirmed zero secrets in repo, documented all audit items. |
+| Stage 10 | Final QA & Documentation | DONE | 786405f | Completed full text verification, comprehensive README.md, verified .gitignore, confirmed zero secrets in repo, documented all audit items. |
 
 ---
 
