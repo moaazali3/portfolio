@@ -36,11 +36,30 @@ export default function HeroSection({
         "ontouchstart" in window ||
         navigator.maxTouchPoints > 0;
       setIsTouch(isCoarse);
+
+      // Session memory for returning visitors (Stage 8)
+      // If cursor demo has already played/skipped, returning visitors see options directly
+      const urlParams = new URLSearchParams(window.location.search);
+      const forceMotion = urlParams.get("motion") === "force";
+
+      if (!forceMotion) {
+        try {
+          const played = sessionStorage.getItem("portfolio_cursor_played") === "true";
+          if (played) {
+            setInternalOpenOptions(true);
+          }
+        } catch {
+          // sessionStorage may be blocked or restricted
+        }
+      }
     }
   }, []);
 
   const handleRequestClick = () => {
     setInternalOpenOptions(true);
+    try {
+      sessionStorage.setItem("portfolio_cursor_played", "true");
+    } catch {}
     if (onRequestClick) {
       onRequestClick();
     }
