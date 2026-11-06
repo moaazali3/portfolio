@@ -10,8 +10,6 @@ import {
   playTokenSelectSound,
   playWhooshSound,
 } from "@/lib/audio";
-import { burstSparks } from "@/components/EmberCursor";
-import { forgeState } from "@/lib/forgeState";
 import { createNameGeometries } from "@/lib/letterGeometries";
 
 // ==========================================
@@ -779,69 +777,20 @@ function WorkshopArchitecture() {
 }
 
 /**
- * 3D Wall-Mounted "MOAAZ ALI" Maker's Mark on the left room wall.
- * Connected to the Forge opening: The O-gear slots back into the "O" socket
- * with a snap and spark burst when the user scrolls into the desk scene.
+ * 3D Wall-Mounted "MOAAZ ALI" Static Maker's Mark on the left room wall.
+ * Permanent, legible static plaque displaying "MOAAZ ALI".
  */
-function LeftWallMakersMark({
-  scrollProgressRef,
-}: {
-  scrollProgressRef: React.MutableRefObject<number>;
-}) {
+function LeftWallMakersMark() {
   const geometries = useMemo(() => createNameGeometries(), []);
-  const oGearRef = useRef<THREE.Group | null>(null);
-  const [hasSlotted, setHasSlotted] = useState(() => forgeState.isGearSlotted());
-  const slotProgressRef = useRef(forgeState.isGearSlotted() ? 1 : 0);
-  const hasTriggeredRef = useRef(forgeState.isGearSlotted());
-
-  useEffect(() => {
-    const unsub = forgeState.subscribe(() => {
-      setHasSlotted(forgeState.isGearSlotted());
-      if (forgeState.isGearSlotted()) {
-        hasTriggeredRef.current = true;
-      }
-    });
-    return unsub;
-  }, []);
-
-  useFrame((_, delta) => {
-    // When forge is complete and desk is reached, slot the gear!
-    if (
-      forgeState.isForgeComplete() &&
-      !hasTriggeredRef.current
-    ) {
-      hasTriggeredRef.current = true;
-      forgeState.setGearSlotted(true);
-      if (typeof window !== "undefined") {
-        burstSparks(window.innerWidth * 0.22, window.innerHeight * 0.42, 28);
-      }
-      playTokenSelectSound();
-    }
-
-    if (oGearRef.current) {
-      if (hasSlotted || hasTriggeredRef.current) {
-        slotProgressRef.current = THREE.MathUtils.damp(
-          slotProgressRef.current,
-          1,
-          7,
-          delta
-        );
-      }
-      const p = slotProgressRef.current;
-      // Animate gear into slot: starts slightly offset in Z and rotated, then locks flush
-      oGearRef.current.position.z = THREE.MathUtils.lerp(0.35, 0, p);
-      oGearRef.current.rotation.z = THREE.MathUtils.lerp(Math.PI * 0.45, 0, p);
-    }
-  });
 
   const letterMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color: PALETTE.text,
-        roughness: 0.35,
-        metalness: 0.82,
+        roughness: 0.28,
+        metalness: 0.85,
         emissive: PALETTE.accent,
-        emissiveIntensity: 0.08,
+        emissiveIntensity: 0.12,
       }),
     []
   );
@@ -853,7 +802,7 @@ function LeftWallMakersMark({
         roughness: 0.25,
         metalness: 0.85,
         emissive: PALETTE.ember,
-        emissiveIntensity: 0.3,
+        emissiveIntensity: 0.35,
       }),
     []
   );
@@ -893,8 +842,8 @@ function LeftWallMakersMark({
       {/* M */}
       <mesh geometry={geometries.mGeom} material={letterMat} position={[-1.15, 0, 0]} />
 
-      {/* O — The Gear (Slots into place) */}
-      <group ref={oGearRef} position={[-0.72, 0, 0]}>
+      {/* O — The Gear */}
+      <group position={[-0.72, 0, 0]}>
         <mesh geometry={geometries.gearOGeom} material={gearMat} />
         {/* Top index tooth accent */}
         <mesh position={[0, 0.34, 0.07]}>
@@ -1056,7 +1005,7 @@ function WorkshopSceneGraph({
       <DustMotes quality={quality} />
 
       <WorkshopArchitecture />
-      <LeftWallMakersMark scrollProgressRef={scrollProgressRef} />
+      <LeftWallMakersMark />
 
       {/* 4 Flagship project tokens */}
       {PROJECTS.map((project, idx) => (

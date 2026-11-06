@@ -5,7 +5,6 @@ import EmberCursor from "@/components/EmberCursor";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollProgress from "@/components/ScrollProgress";
 import TopBar from "@/components/TopBar";
-import ScrollGearCompanion from "@/components/ScrollGearCompanion";
 
 const archivoBlack = Archivo_Black({
   weight: "400",
@@ -84,7 +83,6 @@ export default function RootLayout({
         <SmoothScroll>
           <ScrollProgress />
           <TopBar />
-          <ScrollGearCompanion />
           <EmberCursor />
           {children}
         </SmoothScroll>

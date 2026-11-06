@@ -1,7 +1,23 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import ForgeIntro from "@/components/ForgeIntro";
-import WorkshopScene from "@/scenes/WorkshopScene";
+import HeroSection from "@/components/HeroSection";
+import { ProjectCategory } from "@/content/projects";
+
+// Lazy-load 3D Workshop scene with idle fallback to keep hero flat and fast
+const WorkshopScene = dynamic(() => import("@/scenes/WorkshopScene"), {
+  ssr: false,
+  loading: () => (
+    <div
+      style={{
+        minHeight: "100vh",
+        width: "100%",
+        backgroundColor: "var(--bg)",
+      }}
+    />
+  ),
+});
 
 // Lazy-load below-the-fold content sections to optimize initial bundle and TBT
 const AboutSection = dynamic(() => import("@/components/sections/AboutSection"));
@@ -11,6 +27,25 @@ const ContactSection = dynamic(() => import("@/components/sections/ContactSectio
 const Footer = dynamic(() => import("@/components/sections/Footer"));
 
 export default function Home() {
+  const [load3D, setLoad3D] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory | null>(null);
+
+  useEffect(() => {
+    // Start loading 3D workshop when the browser is idle after hero is rendered
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const idleId = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
+        () => setLoad3D(true),
+        { timeout: 1500 }
+      );
+      return () => {
+        (window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleId);
+      };
+    } else {
+      const timer = setTimeout(() => setLoad3D(true), 600);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   return (
     <main
       style={{
@@ -18,24 +53,16 @@ export default function Home() {
         color: "var(--text)",
         minHeight: "100vh",
         width: "100%",
+        position: "relative",
       }}
     >
-      {/* Scene 0: The Forge Intro */}
-      <section
-        id="intro"
-        aria-label="The Forge — Interactive Introduction"
-        style={{
-          minHeight: "100vh",
-          width: "100%",
-          borderBottom: "1px solid var(--border-dim)",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <ForgeIntro />
-      </section>
+      {/* Hero Section: Flat, fast, instant paint with zero 3D dependencies */}
+      <HeroSection
+        selectedCategory={selectedCategory}
+        onSelectCategory={(cat) => setSelectedCategory(cat)}
+      />
 
-      {/* Scene 1: Workshop 3D Interactive Scene */}
+      {/* Workshop 3D Interactive Scene: Loaded lazily on idle */}
       <section
         id="workshop"
         aria-label="Interactive 3D Workshop"
@@ -44,9 +71,20 @@ export default function Home() {
           width: "100%",
           borderBottom: "1px solid var(--border-dim)",
           position: "relative",
+          backgroundColor: "var(--bg)",
         }}
       >
-        <WorkshopScene />
+        {load3D ? (
+          <WorkshopScene />
+        ) : (
+          <div
+            style={{
+              minHeight: "100vh",
+              width: "100%",
+              backgroundColor: "var(--bg)",
+            }}
+          />
+        )}
       </section>
 
       {/* Section 2: About */}
