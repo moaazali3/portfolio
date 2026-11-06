@@ -8,8 +8,8 @@
 | Stage 1 | Palette Implementation | DONE | 36b108f | Token unification across CSS and Three.js materials; warm floor, warm workshop walls; categories added to projects.ts. |
 | Stage 2 | Remove Forge + Static Hero | DONE | a097eeb | Deleted ForgeIntro, forgeState, ForgeDebugScene; wall plaque converted to static 'MOAAZ ALI'; static flat Hero created with exact tagline and magnetic button; WorkshopScene loaded lazily on browser idle. |
 | Stage 3 | Workshop Fixes & Framing | DONE | cc79e77 | Moved camera closer, enlarged tokens, added permanent DOM overlay labels colored by category readable on mobile, mounted LAB signage on shelf with visible titles under each item. |
-| Stage 4 | Virtual Cursor ("Moaaz") | DONE | Pending | Implemented white arrow cursor with "Moaaz" tag, 1.2s idle glide along curved arc (~3s duration), click ripple, immediate user interrupt cancellation, disabled on touch (touch pulse on button). |
-| Stage 5 | Request Line + Options | PENDING | - | SVG stroke draw, dot with `POST /projects`, 4 category choices. |
+| Stage 4 | Virtual Cursor ("Moaaz") | DONE | 60cc177 | Implemented white arrow cursor with "Moaaz" tag, 1.2s idle glide along curved arc (~3s duration), click ripple, immediate user interrupt cancellation, disabled on touch (touch pulse on button). |
+| Stage 5 | Request Line + Options | DONE | Pending | Built RequestFlow with SVG stroke drawing, travelling light dot, 'POST /projects' monospace caption, and 4 accessible category buttons (Web, Mobile, Data, All); immediate display for prefers-reduced-motion. |
 | Stage 6 | Transition + Category Lighting | PENDING | - | Desk descent, lamp ramp, token lift/dim, "Change request". |
 | Stage 7 | Simple Version (/simple) | PENDING | - | Zero-WebGL accessible fallback page. |
 | Stage 8 | Session Memory | PENDING | - | StrictMode-safe sessionStorage, `?motion=force` override. |

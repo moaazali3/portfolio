@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ProjectCategory } from "@/content/projects";
 import VirtualCursor from "@/components/VirtualCursor";
+import RequestFlow from "@/components/RequestFlow";
 
 interface HeroSectionProps {
   onRequestClick?: () => void;
@@ -24,6 +25,9 @@ export default function HeroSection({
   const localBtnRef = useRef<HTMLButtonElement | null>(null);
   const activeBtnRef = buttonRef || localBtnRef;
   const [isTouch, setIsTouch] = useState(false);
+  const [internalOpenOptions, setInternalOpenOptions] = useState(false);
+
+  const isOptionsOpen = showOptions || internalOpenOptions;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -36,6 +40,7 @@ export default function HeroSection({
   }, []);
 
   const handleRequestClick = () => {
+    setInternalOpenOptions(true);
     if (onRequestClick) {
       onRequestClick();
     }
@@ -60,11 +65,11 @@ export default function HeroSection({
         zIndex: 10,
       }}
     >
-      {/* Virtual Cursor demonstration */}
+      {/* Virtual Cursor demonstration (plays once per session) */}
       <VirtualCursor
         targetButtonRef={activeBtnRef}
         onTriggerRequest={handleRequestClick}
-        disabled={showOptions}
+        disabled={isOptionsOpen}
       />
 
       {/* Structural subtle engineering accent badge */}
@@ -179,6 +184,18 @@ export default function HeroSection({
             →
           </span>
         </button>
+
+        {/* Request Line and 4 Category Options */}
+        <RequestFlow
+          isOpen={isOptionsOpen}
+          selectedCategory={selectedCategory || null}
+          onSelectCategory={(cat) => {
+            if (onSelectCategory) {
+              onSelectCategory(cat);
+            }
+          }}
+          onRequestChange={onRequestChange}
+        />
       </div>
     </section>
   );
