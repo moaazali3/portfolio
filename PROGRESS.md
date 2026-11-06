@@ -4,8 +4,8 @@
 
 | Stage | Name | Status | Commit | Notes |
 |---|---|---|---|---|
-| Stage 0 | Project Setup & Audit | DONE | Initial | Branches created (`archive/forge-workshop`, `feature/request-flow`), PLAN.md & audit documented. |
-| Stage 1 | Palette Implementation | PENDING | - | Token unification across CSS and Three.js materials. |
+| Stage 0 | Project Setup & Audit | DONE | 548d1c3 | Branches created (`archive/forge-workshop`, `feature/request-flow`), PLAN.md & audit documented. |
+| Stage 1 | Palette Implementation | DONE | Pending | Token unification across CSS and Three.js materials; warm floor, warm workshop walls; categories added to projects.ts. |
 | Stage 2 | Remove Forge + Static Hero | PENDING | - | Delete forge minigame, add static hero & lazy 3D load. |
 | Stage 3 | Workshop Fixes & Framing | PENDING | - | Closer camera, enlarged tokens, visible DOM labels, LAB shelf. |
 | Stage 4 | Virtual Cursor ("Moaaz") | PENDING | - | 1.2s idle glide, click ripple, user interrupt handling. |

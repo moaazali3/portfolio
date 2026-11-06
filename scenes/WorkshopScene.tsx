@@ -43,17 +43,36 @@ export const WORKSHOP_CAMERA_FOV = 44;
 // Token horizontal spacing on the 3.0m workbench desk (compressed to comfortably fit all viewports)
 export const TOKEN_SPACING = 0.5;
 
-// Distinct accent colors for each flagship project
+export const PALETTE = {
+  bg: "#0D0C0B",
+  surface: "#171512",
+  surface2: "#211E1A",
+  border: "#2E2A25",
+  text: "#ECE8E1",
+  textDim: "#9C958A",
+  accent: "#F2A33A",
+  ember: "#FF7A2F",
+  web: "#F2A33A",
+  mobile: "#4DB6AC",
+  data: "#6C9BD2",
+  live: "#5FB37C",
+  lamp: "#FFC98A",
+} as const;
+
+// Distinct accent colors for each flagship project mapped to tokens
 export const PROJECT_ACCENTS: Record<string, string> = {
-  "qc-system": "#2ECC71", // Industrial green
-  ludova: "#5C6BC0", // Interactive indigo
-  "fpl-scout": "#FF6A1F", // Ember orange
-  "game-recommender": "#E67E22", // Warm amber
+  "qc-system": PALETTE.web,
+  ludova: PALETTE.web,
+  "fpl-scout": PALETTE.mobile,
+  "game-recommender": PALETTE.web,
 };
 
-const DEFAULT_ACCENTS = ["#2ECC71", "#5C6BC0", "#FF6A1F", "#E67E22"];
+const DEFAULT_ACCENTS = [PALETTE.web, PALETTE.mobile, PALETTE.data, PALETTE.accent];
 
 export function getProjectAccent(project: Project, index: number): string {
+  if (project.category === "Web") return PALETTE.web;
+  if (project.category === "Mobile") return PALETTE.mobile;
+  if (project.category === "Data") return PALETTE.data;
   return PROJECT_ACCENTS[project.id] || DEFAULT_ACCENTS[index % DEFAULT_ACCENTS.length];
 }
 
@@ -648,13 +667,13 @@ function LampFixture({ quality }: { quality: QualityLevel }) {
     <group position={[0, 2.5, 0.2]}>
       <mesh position={[0, 0.5, 0]}>
         <cylinderGeometry args={[0.01, 0.01, 1.0, 8]} />
-        <meshStandardMaterial color="#22242C" roughness={0.8} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.8} />
       </mesh>
 
       <mesh position={[0, 0.06, 0]}>
         <coneGeometry args={[0.26, 0.18, 24, 1, true]} />
         <meshStandardMaterial
-          color="#282A33"
+          color={PALETTE.surface2}
           roughness={0.4}
           metalness={0.7}
           side={THREE.DoubleSide}
@@ -664,8 +683,8 @@ function LampFixture({ quality }: { quality: QualityLevel }) {
       <mesh ref={bulbRef} position={[0, 0.02, 0]}>
         <sphereGeometry args={[0.065, 16, 16]} />
         <meshStandardMaterial
-          color="#FFA55E"
-          emissive="#FFA55E"
+          color={PALETTE.lamp}
+          emissive={PALETTE.lamp}
           emissiveIntensity={8.0}
           roughness={0.2}
         />
@@ -675,7 +694,7 @@ function LampFixture({ quality }: { quality: QualityLevel }) {
         ref={lightRef}
         position={[0, -0.05, 0]}
         intensity={24.0}
-        color="#FF9E4A"
+        color={PALETTE.lamp}
         distance={9.5}
         decay={1.4}
       />
@@ -691,68 +710,69 @@ function WorkshopArchitecture() {
     <group>
       <mesh position={[0, 2.0, -1.8]}>
         <planeGeometry args={[14, 7]} />
-        <meshStandardMaterial color="#262832" roughness={0.9} metalness={0.06} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.9} metalness={0.06} />
       </mesh>
 
       {/* Left Room Wall */}
       <mesh position={[-3.3, 2.0, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[10, 7]} />
-        <meshStandardMaterial color="#20222A" roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial color={PALETTE.bg} roughness={0.9} metalness={0.05} />
       </mesh>
 
+      {/* Warm Floor */}
       <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[14, 9]} />
-        <meshStandardMaterial color="#1C1E24" roughness={0.82} metalness={0.15} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.82} metalness={0.15} />
       </mesh>
 
       <mesh position={[0, 0.98, 0.15]}>
         <boxGeometry args={[3.0, 0.07, 1.2]} />
-        <meshStandardMaterial color="#42454E" roughness={0.32} metalness={0.2} />
+        <meshStandardMaterial color={PALETTE.surface2} roughness={0.32} metalness={0.2} />
       </mesh>
 
       <mesh position={[0, 0.91, 0.72]}>
         <boxGeometry args={[2.96, 0.07, 0.04]} />
-        <meshStandardMaterial color="#30333C" roughness={0.65} metalness={0.35} />
+        <meshStandardMaterial color={PALETTE.border} roughness={0.65} metalness={0.35} />
       </mesh>
 
       <mesh position={[-1.38, 0.47, 0.65]}>
         <boxGeometry args={[0.07, 0.94, 0.07]} />
-        <meshStandardMaterial color="#2C2E38" roughness={0.45} metalness={0.65} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.45} metalness={0.65} />
       </mesh>
       <mesh position={[1.38, 0.47, 0.65]}>
         <boxGeometry args={[0.07, 0.94, 0.07]} />
-        <meshStandardMaterial color="#2C2E38" roughness={0.45} metalness={0.65} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.45} metalness={0.65} />
       </mesh>
       <mesh position={[-1.38, 0.47, -0.35]}>
         <boxGeometry args={[0.07, 0.94, 0.07]} />
-        <meshStandardMaterial color="#2C2E38" roughness={0.45} metalness={0.65} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.45} metalness={0.65} />
       </mesh>
       <mesh position={[1.38, 0.47, -0.35]}>
         <boxGeometry args={[0.07, 0.94, 0.07]} />
-        <meshStandardMaterial color="#2C2E38" roughness={0.45} metalness={0.65} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.45} metalness={0.65} />
       </mesh>
 
       <mesh position={[-1.38, 0.12, 0.15]}>
         <boxGeometry args={[0.05, 0.05, 0.95]} />
-        <meshStandardMaterial color="#22242C" roughness={0.55} metalness={0.6} />
+        <meshStandardMaterial color={PALETTE.surface2} roughness={0.55} metalness={0.6} />
       </mesh>
       <mesh position={[1.38, 0.12, 0.15]}>
         <boxGeometry args={[0.05, 0.05, 0.95]} />
-        <meshStandardMaterial color="#22242C" roughness={0.55} metalness={0.6} />
+        <meshStandardMaterial color={PALETTE.surface2} roughness={0.55} metalness={0.6} />
       </mesh>
 
       <mesh position={[0, 1.88, -0.35]}>
         <boxGeometry args={[2.2, 0.045, 0.38]} />
-        <meshStandardMaterial color="#3A3C46" roughness={0.6} metalness={0.18} />
+        <meshStandardMaterial color={PALETTE.surface2} roughness={0.6} metalness={0.18} />
       </mesh>
 
       <mesh position={[-0.85, 1.78, -0.5]}>
         <boxGeometry args={[0.04, 0.18, 0.22]} />
-        <meshStandardMaterial color="#282A33" roughness={0.45} metalness={0.7} />
+        <meshStandardMaterial color={PALETTE.border} roughness={0.45} metalness={0.7} />
       </mesh>
       <mesh position={[0.85, 1.78, -0.5]}>
         <boxGeometry args={[0.04, 0.18, 0.22]} />
-        <meshStandardMaterial color="#282A33" roughness={0.45} metalness={0.7} />
+        <meshStandardMaterial color={PALETTE.border} roughness={0.45} metalness={0.7} />
       </mesh>
     </group>
   );
@@ -817,11 +837,11 @@ function LeftWallMakersMark({
   const letterMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#383B46",
+        color: PALETTE.text,
         roughness: 0.35,
         metalness: 0.82,
-        emissive: "#FF4500",
-        emissiveIntensity: 0.1,
+        emissive: PALETTE.accent,
+        emissiveIntensity: 0.08,
       }),
     []
   );
@@ -829,10 +849,10 @@ function LeftWallMakersMark({
   const gearMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#4A4D58",
+        color: PALETTE.surface2,
         roughness: 0.25,
         metalness: 0.85,
-        emissive: "#FF6A1F",
+        emissive: PALETTE.ember,
         emissiveIntensity: 0.3,
       }),
     []
@@ -849,25 +869,25 @@ function LeftWallMakersMark({
       {/* Wall Mounting Plate */}
       <mesh position={[0.35, 0, -0.04]}>
         <boxGeometry args={[3.8, 1.1, 0.04]} />
-        <meshStandardMaterial color="#1E2028" roughness={0.7} metalness={0.4} />
+        <meshStandardMaterial color={PALETTE.surface} roughness={0.7} metalness={0.4} />
       </mesh>
 
       {/* Mounting Screws/Rivets */}
       <mesh position={[-1.45, 0.45, -0.01]}>
         <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
-        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color={PALETTE.border} metalness={0.9} roughness={0.2} />
       </mesh>
       <mesh position={[2.15, 0.45, -0.01]}>
         <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
-        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color={PALETTE.border} metalness={0.9} roughness={0.2} />
       </mesh>
       <mesh position={[-1.45, -0.45, -0.01]}>
         <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
-        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color={PALETTE.border} metalness={0.9} roughness={0.2} />
       </mesh>
       <mesh position={[2.15, -0.45, -0.01]}>
         <cylinderGeometry args={[0.04, 0.04, 0.03, 12]} />
-        <meshStandardMaterial color="#555866" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color={PALETTE.border} metalness={0.9} roughness={0.2} />
       </mesh>
 
       {/* M */}
@@ -880,8 +900,8 @@ function LeftWallMakersMark({
         <mesh position={[0, 0.34, 0.07]}>
           <boxGeometry args={[0.09, 0.1, 0.03]} />
           <meshStandardMaterial
-            color="#FF6A1F"
-            emissive="#FF6A1F"
+            color={PALETTE.ember}
+            emissive={PALETTE.ember}
             emissiveIntensity={1.2}
             roughness={0.2}
           />
@@ -1020,14 +1040,14 @@ function WorkshopSceneGraph({
         cardRef={hoverCardRef}
       />
 
-      <fog attach="fog" args={["#1A1C22", 5.2, 12.0]} />
+      <fog attach="fog" args={[PALETTE.bg, 5.2, 12.0]} />
 
-      <ambientLight intensity={isFocus ? 1.1 : 1.8} color="#7E8396" />
+      <ambientLight intensity={isFocus ? 1.0 : 1.5} color={PALETTE.textDim} />
 
       <directionalLight
         position={[-2.8, 3.4, -2.2]}
-        intensity={isFocus ? 1.6 : 2.4}
-        color="#85A4C6"
+        intensity={isFocus ? 1.5 : 2.2}
+        color={PALETTE.lamp}
       />
 
       <LampFixture quality={quality} />
@@ -1279,7 +1299,7 @@ export default function WorkshopScene() {
           width: "100%",
           height: "100vh",
           overflow: "hidden",
-          backgroundColor: "#1A1C22",
+          backgroundColor: PALETTE.bg,
         }}
       >
         <Canvas
@@ -1298,7 +1318,7 @@ export default function WorkshopScene() {
             powerPreference: "high-performance",
           }}
         >
-          <color attach="background" args={["#1A1C22"]} />
+          <color attach="background" args={[PALETTE.bg]} />
           <WorkshopSceneGraph
             quality={quality}
             activeProjectIndex={activeProjectIndex}
@@ -1321,7 +1341,7 @@ export default function WorkshopScene() {
             top: 0,
             left: 0,
             width: "220px",
-            backgroundColor: "rgba(22, 24, 30, 0.95)",
+            backgroundColor: "rgba(23, 21, 18, 0.95)",
             border: `1px solid ${activeHoverData?.accent || "var(--ember)"}`,
             borderRadius: "4px",
             padding: "10px 14px",
@@ -1428,10 +1448,10 @@ export default function WorkshopScene() {
               right: 0,
               width: "min(480px, 92vw)",
               height: "100%",
-              backgroundColor: "rgba(18, 19, 24, 0.88)",
+              backgroundColor: "rgba(23, 21, 18, 0.94)",
               backdropFilter: "blur(14px)",
               WebkitBackdropFilter: "blur(14px)",
-              borderLeft: "1px solid rgba(255, 255, 255, 0.08)",
+              borderLeft: "1px solid var(--border)",
               padding: "clamp(24px, 4vw, 44px)",
               display: "flex",
               flexDirection: "column",

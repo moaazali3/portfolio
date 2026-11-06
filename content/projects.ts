@@ -2,6 +2,8 @@
  * Site content used by both the 3D portfolio and the Simple version.
  */
 
+export type ProjectCategory = "Web" | "Mobile" | "Data" | "All";
+
 export interface ProjectMedia {
   src: string;
   alt: string;
@@ -12,6 +14,7 @@ export interface ProjectMedia {
 export interface Project {
   id: string;
   name: string;
+  category: ProjectCategory;
   tagline: string;
   period: string;
   link: string;
@@ -67,6 +70,7 @@ export const PROJECTS: Project[] = [
   {
     id: "qc-system",
     name: "QC.System",
+    category: "Web",
     tagline: "Industrial quality control and automated defect monitoring platform.",
     period: "2024",
     link: "https://github.com/moaazali3",
@@ -104,6 +108,7 @@ export const PROJECTS: Project[] = [
   {
     id: "ludova",
     name: "Ludova",
+    category: "Web",
     tagline: "Interactive community and gaming analytics platform.",
     period: "2023 - 2024",
     link: "https://github.com/moaazali3",
@@ -157,6 +162,7 @@ export const PROJECTS: Project[] = [
   {
     id: "fpl-scout",
     name: "FPL Scout",
+    category: "Mobile",
     tagline: "Predictive scouting and analytical decision engine for Fantasy Premier League.",
     period: "2023",
     link: "https://github.com/moaazali3",
@@ -210,6 +216,7 @@ export const PROJECTS: Project[] = [
   {
     id: "game-recommender",
     name: "Game Recommender",
+    category: "Web",
     tagline: "Content-based algorithmic recommendation engine for game discovery.",
     period: "2023",
     link: "https://github.com/moaazali3",
@@ -281,7 +288,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     id: "cognodb",
     title: "CognoDB",
-    category: "Graph Engine & Knowledge Architecture",
+    category: "All",
     tagline: "Interactive capability dependency graph and skill-gap tracer.",
     description:
       "Graph traversal system mapping multi-node capability trees, dependency precedence, and market alignment vectors.",
@@ -317,7 +324,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     id: "atelier",
     title: "Atelier",
-    category: "Commerce Architecture",
+    category: "All",
     tagline: "Luxury commerce interface with sub-100ms micro-state transitions.",
     description:
       "High-end product showcase built around fluid motion physics, dynamic product dissection, and zero-layout-shift catalog transitions.",
@@ -343,7 +350,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     id: "factory",
     title: "Factory OS",
-    category: "Industrial Telemetry Spike",
+    category: "All",
     tagline: "Real-time plant telemetry and sensor monitoring dashboard.",
     description:
       "Machinery telemetry client receiving dense OPC-UA sensor streams with threshold alerts and deterministic canvas rendering.",
@@ -369,7 +376,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     id: "sales-analytics-dashboard",
     title: "Sales Intelligence",
-    category: "Business Intelligence",
+    category: "Data",
     tagline: "Interactive executive sales intelligence dashboard.",
     description:
       "End-to-end sales analytics pipeline with KPI tracking, revenue forecasting, and customer cohort analysis. Awarded 'Best Project' from DEPI (Digital Egypt Pioneers Initiative).",
@@ -387,6 +394,48 @@ export const LAB_ITEMS: LabItem[] = [
         caption: "Power BI · DEPI Best Project award",
       },
     ],
+  },
+  {
+    id: "gamer-cards",
+    title: "Gamer Cards",
+    category: "Web",
+    tagline: "Player statistics visualizer and dynamic shareable stat cards.",
+    description:
+      "Generates shareable custom visual stat cards based on live gaming API data, competitive ranks, and combat scores.",
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Canvas API"],
+    image: {
+      src: "/assets/harvest/projects/ludova/gamercard.webp",
+      alt: "Dynamic Gamer Card Generator",
+      caption: "Custom Shareable Player Identity Card",
+    },
+  },
+  {
+    id: "mediconnect",
+    title: "MediConnect",
+    category: "Mobile",
+    tagline: "Healthcare communication platform connecting doctors, patients, and clinics.",
+    description:
+      "Integrated healthcare platform connecting doctors, patients, and clinic labs with electronic health records and scheduling.",
+    techStack: ["React", "Node.js", "Express", "MongoDB", "Socket.io"],
+    image: {
+      src: "/assets/harvest/projects/qc/qc_landing.webp",
+      alt: "MediConnect Healthcare Platform",
+      caption: "Clinical Portal & Telehealth Interface",
+    },
+  },
+  {
+    id: "medication-reminder",
+    title: "Medication Reminder App",
+    category: "Mobile",
+    tagline: "Cross-platform mobile dosage scheduler and adherence tracker.",
+    description:
+      "Mobile utility providing localized push notifications, prescription schedule tracking, and medication inventory management.",
+    techStack: ["Flutter", "Dart", "SQLite", "Local Notifications"],
+    image: {
+      src: "/assets/harvest/projects/fpl/fpl_screen_1.webp",
+      alt: "Medication Reminder Mobile App",
+      caption: "Mobile Dosage Scheduling Interface",
+    },
   },
 ];
 

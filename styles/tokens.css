@@ -1,14 +1,26 @@
 :root {
-  /* Brand & Theme Colors */
-  --bg: #0B0B0D;
-  --ember: #FF6A1F;
-  --text: #E6E6E6;
-  --text-dim: #9A9A9F;
-  --green-qc: #2ECC71;
+  /* Brand, Surface & Background Palette */
+  --bg: #0D0C0B;
+  --surface: #171512;
+  --surface-2: #211E1A;
+  --border: #2E2A25;
+  --border-dim: #2E2A25;
+  --border-dim-hover: rgba(242, 163, 58, 0.45);
 
-  /* Structural / Dim Borders */
-  --border-dim: rgba(230, 230, 230, 0.08);
-  --border-dim-hover: rgba(255, 106, 31, 0.35);
+  /* Typography Colors */
+  --text: #ECE8E1;
+  --text-dim: #9C958A;
+
+  /* Accent & Interactive */
+  --accent: #F2A33A;
+  --ember: #FF7A2F;
+
+  /* Category Specific Colors */
+  --web: #F2A33A;
+  --mobile: #4DB6AC;
+  --data: #6C9BD2;
+  --live: #5FB37C;
+  --lamp: #FFC98A;
 
   /* Spacing Scale */
   --space-xs: 4px;
@@ -27,4 +39,3 @@
   --text-xl: 24px;
   --text-2xl: 32px;
 }
-
