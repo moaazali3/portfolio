@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ProjectCategory } from "@/content/projects";
+import VirtualCursor from "@/components/VirtualCursor";
 
 interface HeroSectionProps {
   onRequestClick?: () => void;
@@ -22,6 +23,23 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const localBtnRef = useRef<HTMLButtonElement | null>(null);
   const activeBtnRef = buttonRef || localBtnRef;
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const isCoarse =
+        window.matchMedia("(pointer: coarse)").matches ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0;
+      setIsTouch(isCoarse);
+    }
+  }, []);
+
+  const handleRequestClick = () => {
+    if (onRequestClick) {
+      onRequestClick();
+    }
+  };
 
   return (
     <section
@@ -42,6 +60,13 @@ export default function HeroSection({
         zIndex: 10,
       }}
     >
+      {/* Virtual Cursor demonstration */}
+      <VirtualCursor
+        targetButtonRef={activeBtnRef}
+        onTriggerRequest={handleRequestClick}
+        disabled={showOptions}
+      />
+
       {/* Structural subtle engineering accent badge */}
       <div
         style={{
@@ -120,7 +145,8 @@ export default function HeroSection({
           type="button"
           id="send-request-btn"
           data-magnetic
-          onClick={onRequestClick}
+          className={isTouch ? "touch-pulse" : undefined}
+          onClick={handleRequestClick}
           aria-label="Send project request"
           style={{
             display: "inline-flex",
