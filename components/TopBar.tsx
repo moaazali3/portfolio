@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -97,10 +98,10 @@ export default function TopBar() {
         }}
       >
         {/* Placeholder button with data-magnetic */}
-        <button
-          type="button"
+        <Link
+          href="/simple"
           data-magnetic
-          aria-label="Switch to simple text version"
+          aria-label="Switch to accessible simple version"
           style={{
             background: "transparent",
             color: "var(--text-dim)",
@@ -111,12 +112,15 @@ export default function TopBar() {
             textTransform: "uppercase",
             borderRadius: "2px",
             cursor: "pointer",
+            textDecoration: "none",
             transition: "border-color 0.2s, color 0.2s",
             whiteSpace: "nowrap",
+            display: "inline-flex",
+            alignItems: "center",
           }}
         >
           Simple version
-        </button>
+        </Link>
 
         {/* Global Sound toggle */}
         <button
