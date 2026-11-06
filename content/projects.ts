@@ -119,7 +119,7 @@ export const PROJECTS: Project[] = [
       "Normalized relational graph mapping across game IDs, player sessions, and automated background score aggregation.",
     surface:
       "Responsive dark-theme dashboard with micro-interactions, responsive grid layouts, and tactile card hover states.",
-    logoSrc: "/assets/harvest/brand/ludova_logo.png",
+    logoSrc: "/assets/harvest/brand/ludova_logo.webp",
     primaryImage: {
       src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
       alt: "Ludova Social Gaming Hub & Community Analytics Platform",
@@ -192,22 +192,22 @@ export const PROJECTS: Project[] = [
         caption: "FDR Swing Engine & Fixture Difficulty Tickers",
       },
       {
-        src: "/assets/harvest/projects/fpl/fpl_radar_analytics.png",
+        src: "/assets/harvest/projects/fpl/fpl_radar_analytics.webp",
         alt: "Player Metric Evaluation Radar",
         caption: "Underlying Statistical Radar & Form Evaluation",
       },
       {
-        src: "/assets/harvest/projects/fpl/fpl_squad_planner.png",
+        src: "/assets/harvest/projects/fpl/fpl_squad_planner.webp",
         alt: "Squad Planner & Roster Optimization",
         caption: "Automated Bench Rotation & Transfer Planner",
       },
       {
-        src: "/assets/harvest/projects/fpl/fpl_vulnerability_heatmap.png",
+        src: "/assets/harvest/projects/fpl/fpl_vulnerability_heatmap.webp",
         alt: "Defensive Vulnerability Pitch Heatmap",
         caption: "Pitch Flank Vulnerability & Space Heatmap",
       },
       {
-        src: "/assets/harvest/projects/fpl/fpl_tactics_en.jpg",
+        src: "/assets/harvest/projects/fpl/fpl_tactics_en.webp",
         alt: "Tactical Formation & Expected Threat Overlay",
         caption: "Expected Threat (xT) & Tactical Lineups",
       },
@@ -257,7 +257,7 @@ export const PROJECTS: Project[] = [
  * Configurable single source of truth for the About section portrait.
  * Replace this path with any new portrait or headshot to update across the site.
  */
-export const ABOUT_PORTRAIT_PATH = "/assets/harvest/portrait/moaaz_portrait_hd.jpg";
+export const ABOUT_PORTRAIT_PATH = "/assets/harvest/portrait/moaaz_portrait_hd.webp";
 
 /**
  * About section statistics, bio narrative, and identity statements
@@ -330,18 +330,18 @@ export const LAB_ITEMS: LabItem[] = [
       "High-end product showcase built around fluid motion physics, dynamic product dissection, and zero-layout-shift catalog transitions.",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Stripe"],
     image: {
-      src: "/assets/harvest/projects/atelier/atelier_main.png",
+      src: "/assets/harvest/projects/atelier/atelier_main.webp",
       alt: "Atelier Luxury Commerce Experience",
       caption: "Precision Luxury Product Architecture",
     },
     gallery: [
       {
-        src: "/assets/harvest/projects/atelier/atelier_main.png",
+        src: "/assets/harvest/projects/atelier/atelier_main.webp",
         alt: "Main Experience",
         caption: "Catalog Surface",
       },
       {
-        src: "/assets/harvest/projects/atelier/atelier_detail.png",
+        src: "/assets/harvest/projects/atelier/atelier_detail.webp",
         alt: "Detail Anatomy",
         caption: "Product Anatomy Inspector",
       },
@@ -356,18 +356,18 @@ export const LAB_ITEMS: LabItem[] = [
       "Machinery telemetry client receiving dense OPC-UA sensor streams with threshold alerts and deterministic canvas rendering.",
     techStack: ["React", "TypeScript", "WebSocket", "Canvas API", "Tailwind CSS"],
     image: {
-      src: "/assets/harvest/projects/factory/factory_system_ui.png",
+      src: "/assets/harvest/projects/factory/factory_system_ui.webp",
       alt: "Factory OS Real-Time Machinery UI",
       caption: "Plant Line Telemetry & Machine Gauges",
     },
     gallery: [
       {
-        src: "/assets/harvest/projects/factory/factory_system_ui.png",
+        src: "/assets/harvest/projects/factory/factory_system_ui.webp",
         alt: "Machine UI",
         caption: "Line Gauges & Status",
       },
       {
-        src: "/assets/harvest/projects/factory/factory_system_ops.png",
+        src: "/assets/harvest/projects/factory/factory_system_ops.webp",
         alt: "Operations Dashboard",
         caption: "Operations Telemetry",
       },
@@ -383,13 +383,13 @@ export const LAB_ITEMS: LabItem[] = [
     techStack: ["Power BI", "DAX", "SQL", "Excel"],
     award: "Best Project Award - DEPI",
     image: {
-      src: "/assets/harvest/projects/sales/sales_dashboard.png",
+      src: "/assets/harvest/projects/sales/sales_dashboard.webp",
       alt: "Sales Data Analytics Dashboard — Power BI",
       caption: "Power BI · DEPI Best Project award",
     },
     gallery: [
       {
-        src: "/assets/harvest/projects/sales/sales_dashboard.png",
+        src: "/assets/harvest/projects/sales/sales_dashboard.webp",
         alt: "Sales Data Analytics Dashboard — Power BI",
         caption: "Power BI · DEPI Best Project award",
       },

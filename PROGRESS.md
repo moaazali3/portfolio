@@ -12,8 +12,8 @@
 | Stage 5 | Request Line + Options | DONE | 4a66b6f | Built RequestFlow with SVG stroke drawing, travelling light dot, 'POST /projects' monospace caption, and 4 accessible category buttons (Web, Mobile, Data, All); immediate display for prefers-reduced-motion. |
 | Stage 6 | Transition + Category Lighting | DONE | 397a1aa | Implemented transition to workshop desk, lamp ramping 0 to full with soft click sound, category matching tokens lifting + brightening while non-matching dim to 25%, 'All' lighting everything, 'Change request' button returning to options, and WebGL capability check with /simple redirect fallback. |
 | Stage 7 | Simple Version (/simple) | DONE | 7ed2f5f | Zero-WebGL, zero-Three.js, zero-Lenis, zero-GSAP accessible route with semantic structure, projects grouped by Web/Mobile/Data, problem/hard-decision/stack details, full meta & OG tags, bidirectional link with top-bar. |
-| Stage 8 | Session Memory | DONE | [pending] | StrictMode-safe sessionStorage handling (written only AFTER demo finishes or on abort, never on mount), returning visitors skip demo and directly see options, ?motion=force bypass to replay. |
-| Stage 9 | Performance & Optimization | PENDING | - | Textures ≤1024px WebP, single canvas, Lighthouse metrics. |
+| Stage 8 | Session Memory | DONE | c0a5b0b | StrictMode-safe sessionStorage handling (written only AFTER demo finishes or on abort, never on mount), returning visitors skip demo and directly see options, ?motion=force bypass to replay. |
+| Stage 9 | Performance & Optimization | DONE | [pending] | All textures converted to WebP ≤1024px, purged obsolete forge assets, single canvas verified, Hero initial JS: 265 KB gzip (<300 KB target), Hero + 3D: 512 KB gzip. Lighthouse mobile: /simple (100/100/100/100), / (83/100/100/100). |
 | Stage 10 | Final QA & Documentation | PENDING | - | Text verification, README, and final audit. |
 
 ---
