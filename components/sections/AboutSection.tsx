@@ -151,7 +151,7 @@ export default function AboutSection() {
                     priority={false}
                     style={{
                       objectFit: "cover",
-                      objectPosition: "center top",
+                      objectPosition: "center 15%",
                       filter: "contrast(1.02) saturate(1.02)",
                     }}
                   />

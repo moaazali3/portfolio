@@ -831,13 +831,14 @@ export default function BinaryHero({
             }}
           >
             <Image
-              src="/assets/harvest/portrait/moaaz_portrait_hd.webp"
+              src="/moaaz_portrait.jpg"
               alt="Moaaz Ali — Software Engineer"
               fill
               sizes="170px"
               priority
               style={{
                 objectFit: "cover",
+                objectPosition: "center 12%",
                 borderRadius: "50%",
               }}
             />

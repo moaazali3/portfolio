@@ -257,7 +257,7 @@ export const PROJECTS: Project[] = [
  * Configurable single source of truth for the About section portrait.
  * Replace this path with any new portrait or headshot to update across the site.
  */
-export const ABOUT_PORTRAIT_PATH = "/assets/harvest/portrait/moaaz_portrait_hd.webp";
+export const ABOUT_PORTRAIT_PATH = "/moaaz_portrait.jpg";
 
 /**
  * About section statistics, bio narrative, and identity statements
