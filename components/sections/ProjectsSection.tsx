@@ -6,6 +6,8 @@ import Reveal from "@/components/Reveal";
 import { PROJECTS, LAB_ITEMS, Project, LabItem, ProjectMedia } from "@/content/projects";
 import QcSystemInteractive from "@/components/projects/QcSystemInteractive";
 import LudovaInteractive from "@/components/projects/LudovaInteractive";
+import Tilt3DCard from "@/components/ui/Tilt3DCard";
+import TactileButton from "@/components/ui/TactileButton";
 import {
   playClickSound,
   playHoverTickSound,
@@ -194,8 +196,8 @@ export default function ProjectsSection() {
                     }}
                   />
 
-                  {/* Left Column: Framed Primary Visual with Technical Treatment */}
-                  <div
+                  {/* Left Column: Framed Primary Visual with Interactive 3D Perspective Tilt & Specular Glare */}
+                  <Tilt3DCard
                     onClick={() => openFocusMode(project, accent)}
                     role="button"
                     tabIndex={0}
@@ -206,7 +208,6 @@ export default function ProjectsSection() {
                       }
                     }}
                     style={{
-                      position: "relative",
                       width: "100%",
                       aspectRatio: "16 / 9.5",
                       borderRadius: "6px",
@@ -214,6 +215,7 @@ export default function ProjectsSection() {
                       border: "1px solid #E2E8F0",
                       backgroundColor: "#F8FAFC",
                       cursor: "pointer",
+                      boxShadow: "0 4px 14px rgba(15, 23, 42, 0.05)",
                     }}
                   >
                     {/* Technical Corner Brackets */}
@@ -375,7 +377,7 @@ export default function ProjectsSection() {
                         CLICK TO EXPAND
                       </span>
                     </div>
-                  </div>
+                  </Tilt3DCard>
 
                   {/* Right Column: Project Architecture & Details */}
                   <div
@@ -587,30 +589,17 @@ export default function ProjectsSection() {
                         ))}
                       </div>
 
-                      <button
-                        type="button"
+                      <TactileButton
+                        variant="outline"
+                        size="sm"
                         onClick={() => openFocusMode(project, accent)}
                         style={{
-                          background: "#FFFFFF",
-                          border: `1px solid ${accent}`,
+                          borderColor: `${accent}88`,
                           color: accent,
-                          fontSize: "11px",
-                          fontFamily: "monospace",
-                          letterSpacing: "1px",
-                          textTransform: "uppercase",
-                          padding: "6px 14px",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          fontWeight: 700,
-                          transition: "all 0.2s",
                         }}
                       >
-                        <span>Focus Mode</span>
-                        <span>[ {project.gallery.length} ]</span>
-                      </button>
+                        Focus Mode [ {project.gallery.length} ]
+                      </TactileButton>
                     </div>
                   </div>
                 </article>

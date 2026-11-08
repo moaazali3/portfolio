@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import Architectural3DCube from "@/components/ui/Architectural3DCube";
 
 export type StageId = 0 | 1 | 2 | 3;
 
@@ -812,36 +813,76 @@ export default function BinaryHero({
             marginTop: "clamp(20px, 4vh, 40px)",
           }}
         >
-          {/* Moaaz's Portrait Photo — Architectural Circular Light Frame */}
+          {/* Moaaz's Portrait Photo + 3D Isometric Hologram Engine */}
           <div
             style={{
-              position: "relative",
-              width: "clamp(120px, 16vw, 170px)",
-              height: "clamp(120px, 16vw, 170px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "clamp(16px, 3vw, 28px)",
               marginBottom: "clamp(20px, 3vh, 32px)",
-              borderRadius: "50%",
-              padding: "4px",
-              backgroundColor: "#FFFFFF",
-              border: "2px solid #E2E8F0",
-              boxShadow: "0 20px 40px -15px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05)",
-              opacity: portraitRevealed ? 1 : 0,
-              transform: portraitRevealed ? "scale(1)" : "scale(0.85)",
-              transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
-              overflow: "hidden",
             }}
           >
-            <Image
-              src="/moaaz_portrait.jpg"
-              alt="Moaaz Ali — Software Engineer"
-              fill
-              sizes="170px"
-              priority
+            <div
               style={{
-                objectFit: "cover",
-                objectPosition: "center 12%",
+                position: "relative",
+                width: "clamp(120px, 16vw, 170px)",
+                height: "clamp(120px, 16vw, 170px)",
                 borderRadius: "50%",
+                padding: "4px",
+                backgroundColor: "#FFFFFF",
+                border: "2px solid #E2E8F0",
+                boxShadow: "0 20px 40px -15px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05)",
+                opacity: portraitRevealed ? 1 : 0,
+                transform: portraitRevealed ? "scale(1)" : "scale(0.85)",
+                transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+                overflow: "hidden",
               }}
-            />
+            >
+              <Image
+                src="/moaaz_portrait.jpg"
+                alt="Moaaz Ali — Software Engineer"
+                fill
+                sizes="170px"
+                priority
+                style={{
+                  objectFit: "cover",
+                  objectPosition: "center 12%",
+                  borderRadius: "50%",
+                }}
+              />
+            </div>
+
+            {/* Architectural 3D Holographic Cube */}
+            {portraitRevealed && (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "10px 14px",
+                  backgroundColor: "rgba(255, 255, 255, 0.95)",
+                  border: "1px solid #E2E8F0",
+                  borderRadius: "8px",
+                  boxShadow: "0 4px 14px rgba(15, 23, 42, 0.04)",
+                  animation: "fadeIn 0.6s ease-out",
+                }}
+              >
+                <Architectural3DCube size="sm" />
+                <span
+                  style={{
+                    fontSize: "10px",
+                    fontFamily: "monospace",
+                    color: "#059669",
+                    fontWeight: 700,
+                    letterSpacing: "1px",
+                  }}
+                >
+                  LIVE ENGINE
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Assembled Name (Decoded from binary streams) */}

@@ -1,0 +1,151 @@
+.cubeContainer {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+  user-select: none;
+}
+
+.cubeWrapper {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: qcCubeRotate 4.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Size Variants */
+.sizeSm {
+  width: 32px;
+  height: 32px;
+}
+.sizeSm .face {
+  width: 32px;
+  height: 32px;
+}
+.sizeSm .face1 { transform: translateZ(-16px) rotateY(180deg); }
+.sizeSm .face2 { transform: rotateY(-270deg) translateX(50%); transform-origin: top right; }
+.sizeSm .face3 { transform: rotateY(270deg) translateX(-50%); transform-origin: center left; }
+.sizeSm .face4 { transform: rotateX(90deg) translateY(-50%); transform-origin: top center; }
+.sizeSm .face5 { transform: rotateX(-90deg) translateY(50%); transform-origin: bottom center; }
+.sizeSm .face6 { transform: translateZ(16px); }
+
+.sizeMd {
+  width: 54px;
+  height: 54px;
+}
+.sizeMd .face {
+  width: 54px;
+  height: 54px;
+}
+.sizeMd .face1 { transform: translateZ(-27px) rotateY(180deg); }
+.sizeMd .face2 { transform: rotateY(-270deg) translateX(50%); transform-origin: top right; }
+.sizeMd .face3 { transform: rotateY(270deg) translateX(-50%); transform-origin: center left; }
+.sizeMd .face4 { transform: rotateX(90deg) translateY(-50%); transform-origin: top center; }
+.sizeMd .face5 { transform: rotateX(-90deg) translateY(50%); transform-origin: bottom center; }
+.sizeMd .face6 { transform: translateZ(27px); }
+
+.sizeLg {
+  width: 76px;
+  height: 76px;
+}
+.sizeLg .face {
+  width: 76px;
+  height: 76px;
+}
+.sizeLg .face1 { transform: translateZ(-38px) rotateY(180deg); }
+.sizeLg .face2 { transform: rotateY(-270deg) translateX(50%); transform-origin: top right; }
+.sizeLg .face3 { transform: rotateY(270deg) translateX(-50%); transform-origin: center left; }
+.sizeLg .face4 { transform: rotateX(90deg) translateY(-50%); transform-origin: top center; }
+.sizeLg .face5 { transform: rotateX(-90deg) translateY(50%); transform-origin: bottom center; }
+.sizeLg .face6 { transform: translateZ(38px); }
+
+/* Glass Faces (Architectural Light Mode Emerald Theme) */
+.face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: rgba(5, 150, 105, 0.08);
+  backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(5, 150, 105, 0.75);
+  box-shadow: inset 0 0 12px rgba(5, 150, 105, 0.15), 0 2px 8px rgba(15, 23, 42, 0.06);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.face::after {
+  content: '';
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.8);
+  box-shadow: 0 0 8px #10b981;
+}
+
+/* Core glowing sphere inside the cube */
+.cubeCore {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #34d399 20%, #059669 60%, transparent 80%);
+  filter: blur(2px);
+  pointer-events: none;
+  animation: qcCorePulse 1.8s ease-in-out infinite alternate;
+}
+
+.sizeSm .cubeCore { width: 14px; height: 14px; }
+.sizeMd .cubeCore { width: 22px; height: 22px; }
+.sizeLg .cubeCore { width: 34px; height: 34px; }
+
+/* Rotating Ambient Orbit Rings */
+.orbitRing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(5, 150, 105, 0.45);
+  transform: translate(-50%, -50%) rotateX(70deg);
+  pointer-events: none;
+  animation: qcRingSpin 7s linear infinite;
+}
+
+.sizeSm .orbitRing { width: 48px; height: 48px; }
+.sizeMd .orbitRing { width: 82px; height: 82px; }
+.sizeLg .orbitRing { width: 118px; height: 118px; }
+
+@keyframes qcCubeRotate {
+  0% {
+    transform: rotateX(-22deg) rotateY(0deg) rotateZ(0deg);
+  }
+  50% {
+    transform: rotateX(25deg) rotateY(180deg) rotateZ(8deg);
+  }
+  100% {
+    transform: rotateX(-22deg) rotateY(360deg) rotateZ(0deg);
+  }
+}
+
+@keyframes qcCorePulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+    box-shadow: 0 0 14px rgba(5, 150, 105, 0.7);
+  }
+}
+
+@keyframes qcRingSpin {
+  0% {
+    transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg);
+  }
+}

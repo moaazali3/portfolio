@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
+import Architectural3DCube from "@/components/ui/Architectural3DCube";
 import { ABOUT_CONTENT } from "@/content/projects";
 import { playHoverTickSound } from "@/lib/audio";
 
@@ -203,43 +204,46 @@ export default function AboutSection() {
                 </div>
               </div>
 
-              {/* Status Badge Pill */}
+              {/* Status Badge Pill with Architectural 3D Cube */}
               <div
                 style={{
                   marginTop: "14px",
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "8px",
+                  justifyContent: "space-between",
+                  gap: "10px",
                   padding: "8px 14px",
                   backgroundColor: "#F0FDF4",
                   border: "1px solid #BBF7D0",
-                  borderRadius: "6px",
+                  borderRadius: "8px",
                   width: "100%",
-                  justifyContent: "center",
                 }}
               >
-                <span
-                  style={{
-                    width: "8px",
-                    height: "8px",
-                    borderRadius: "50%",
-                    backgroundColor: "#16A34A",
-                    boxShadow: "0 0 6px #16A34A",
-                    display: "inline-block",
-                  }}
-                />
-                <span
-                  style={{
-                    fontFamily: "monospace",
-                    fontSize: "11px",
-                    letterSpacing: "1px",
-                    color: "#166534",
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                  }}
-                >
-                  {ABOUT_CONTENT.statusBadge}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span
+                    style={{
+                      width: "8px",
+                      height: "8px",
+                      borderRadius: "50%",
+                      backgroundColor: "#16A34A",
+                      boxShadow: "0 0 6px #16A34A",
+                      display: "inline-block",
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontFamily: "monospace",
+                      fontSize: "11px",
+                      letterSpacing: "0.5px",
+                      color: "#166534",
+                      fontWeight: 700,
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    {ABOUT_CONTENT.statusBadge}
+                  </span>
+                </div>
+                <Architectural3DCube size="sm" />
               </div>
             </div>
           </Reveal>
