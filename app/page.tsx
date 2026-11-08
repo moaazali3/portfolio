@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react";
 import dynamic from "next/dynamic";
-import EvolutionHero from "@/components/EvolutionHero";
+import BinaryHero from "@/components/BinaryHero";
 
 // Below-the-fold content sections
 const AboutSection = dynamic(() => import("@/components/sections/AboutSection"));
@@ -33,8 +33,8 @@ export default function Home() {
         position: "relative",
       }}
     >
-      {/* Progressive Developer Evolution Hero */}
-      <EvolutionHero onExploreProjects={handleExploreProjects} />
+      {/* Binary Stream Assembly Hero (Light Mode) */}
+      <BinaryHero onExploreProjects={handleExploreProjects} />
 
       {/* Section 2: About */}
       <AboutSection />

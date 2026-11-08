@@ -1,26 +1,26 @@
 :root {
-  /* Brand, Surface & Background Palette */
-  --bg: #0D0C0B;
-  --surface: #171512;
-  --surface-2: #211E1A;
-  --border: #2E2A25;
-  --border-dim: #2E2A25;
-  --border-dim-hover: rgba(242, 163, 58, 0.45);
+  /* Pristine Architectural Light Mode Palette */
+  --bg: #FFFFFF;
+  --surface: #F8FAFC;
+  --surface-2: #F1F5F9;
+  --border: #E2E8F0;
+  --border-dim: #E2E8F0;
+  --border-dim-hover: rgba(5, 150, 105, 0.5);
 
-  /* Typography Colors */
-  --text: #ECE8E1;
-  --text-dim: #9C958A;
+  /* High-Contrast Typography Colors */
+  --text: #0F172A;
+  --text-dim: #475569;
 
-  /* Accent & Interactive */
-  --accent: #F2A33A;
-  --ember: #FF7A2F;
+  /* Accent & Interactive (Emerald Tech & Amber) */
+  --accent: #059669;
+  --ember: #D97706;
 
   /* Category Specific Colors */
-  --web: #F2A33A;
-  --mobile: #4DB6AC;
-  --data: #6C9BD2;
-  --live: #5FB37C;
-  --lamp: #FFC98A;
+  --web: #2563EB;
+  --mobile: #0D9488;
+  --data: #4F46E5;
+  --live: #16A34A;
+  --lamp: #F59E0B;
 
   /* Spacing Scale */
   --space-xs: 4px;
