@@ -3,791 +3,490 @@
 import React, { useEffect, useState, useRef } from "react";
 import gsap from "gsap";
 
-export type EraId = 0 | 1 | 2 | 3;
-
-interface EraConfig {
-  id: EraId;
-  title: string;
-  tag: string;
-  file: string;
-  code: string;
-  thought: string;
-}
-
-const ERAS: EraConfig[] = [
-  {
-    id: 0,
-    title: "Bare-Metal HTML",
-    tag: "1995 • The Skeleton",
-    file: "index.html",
-    code: `<!DOCTYPE html>
-<html>
-  <head>
-    <title>Moaaz Ali - Portfolio</title>
-  </head>
-  <body>
-    <h1>Moaaz Ali</h1>
-    <p>Software Engineer</p>
-    <a href="#projects">View Projects &rarr;</a>
-  </body>
-</html>`,
-    thought:
-      "<!-- Rendered using User-Agent defaults. Functional, but looks like an internal memo from 1995. Let's add styling. -->",
-  },
-  {
-    id: 1,
-    title: "Semantic CSS",
-    tag: "The Surface Layer",
-    file: "tokens.css",
-    code: `:root {
-  --bg: #090C0A;
-  --text: #F3F4F6;
-  --accent: #10B981;
-  font-family: -apple-system, 'Inter', sans-serif;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  letter-spacing: -0.02em;
-}`,
-    thought:
-      "/* Visual hierarchy and obsidian tokens injected. Clean, but completely static. Where is reactivity and state? */",
-  },
-  {
-    id: 2,
-    title: "Reactive Components",
-    tag: "React & TypeScript",
-    file: "Hero.tsx",
-    code: `interface Engineer {
-  name: "Moaaz Ali";
-  role: "Full-Stack & Systems";
-}
-
-export function HeroSurface({ engineer }: { engineer: Engineer }) {
-  const [active, setActive] = useState(false);
-  return (
-    <Surface state={active ? "ready" : "idle"} onAction={() => setActive(true)}>
-      <Heading>{engineer.name}</Heading>
-    </Surface>
-  );
-}`,
-    thought:
-      "// Frontend components have state and spring physics. But a real systems engineer never stops at the surface...",
-  },
-  {
-    id: 3,
-    title: "The Production Engine",
-    tag: ".NET Core & Architecture",
-    file: "Program.cs",
-    code: `// Booting Production Systems
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddCleanArchitecture()
-                .AddRealtimeHubs()
-                .AddHighThroughputPipelines();
-
-var app = builder.Build();
-app.MapEngineToSurface();
-app.Run(); // Compiled in 28ms. Serving Production.`,
-    thought:
-      "✓ 4-Layer Clean Architecture • High-Throughput Engines • From the Engine to the Surface.",
-  },
-];
-
-interface EvolutionHeroProps {
-  onExploreProjects?: () => void;
-  onInspectCode?: () => void;
-}
-
 export default function EvolutionHero({
   onExploreProjects,
-  onInspectCode,
-}: EvolutionHeroProps) {
-  const [currentEra, setCurrentEra] = useState<EraId>(0);
-  const [isManual, setIsManual] = useState(false);
-  const [typedCode, setTypedCode] = useState("");
+}: {
+  onExploreProjects?: () => void;
+}) {
+  // Phase: 0 = HTML (1995), 1 = CSS (Obsidian Styling), 2 = React (State & Components), 3 = Engine (Final Production)
+  const [phase, setPhase] = useState<number>(0);
+  const [promptText, setPromptText] = useState("");
+  const [consoleMsg, setConsoleMsg] = useState("");
+  const [buttonClicked, setButtonClicked] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const previewRef = useRef<HTMLDivElement | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const promptBoxRef = useRef<HTMLDivElement | null>(null);
+  const finalContentRef = useRef<HTMLDivElement | null>(null);
 
-  // Check sessionStorage so returning visitors land directly on Era 3 (Final Engine)
+  // Play the choreographed cinematic animation
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const seen = sessionStorage.getItem("portfolio_evolution_seen");
-      if (seen === "true") {
-        setCurrentEra(3);
-        setIsManual(true);
-      }
-    } catch {}
-  }, []);
+    let isCancelled = false;
+    const timeouts: NodeJS.Timeout[] = [];
 
-  // Keyboard shortcut: Esc or Space to step or skip
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        skipToFinal();
-      } else if (e.key === " " && currentEra < 3 && !isManual) {
-        e.preventDefault();
-        stepToNext();
-      }
+    const schedule = (fn: () => void, ms: number) => {
+      const t = setTimeout(() => {
+        if (!isCancelled) fn();
+      }, ms);
+      timeouts.push(t);
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentEra, isManual]);
 
-  // Code typewriter animation per era
-  useEffect(() => {
-    const fullCode = ERAS[currentEra].code;
-    let charIndex = 0;
-    setTypedCode("");
+    // --- STEP 1: HTML Era (0.0s - 1.4s) ---
+    setPhase(0);
+    setPromptText('<h1 id="name">Moaaz Ali</h1>\n<button id="cta">View Projects</button>');
+    setConsoleMsg("User-Agent Default Stylesheet active.");
 
-    // Fast typewriter for code
-    const interval = setInterval(() => {
-      charIndex += 4;
-      if (charIndex >= fullCode.length) {
-        setTypedCode(fullCode);
-        clearInterval(interval);
-      } else {
-        setTypedCode(fullCode.slice(0, charIndex));
+    // Button click simulation
+    schedule(() => {
+      setButtonClicked(true);
+      if (buttonRef.current) {
+        gsap.to(buttonRef.current, { scale: 0.92, duration: 0.1, yoyo: true, repeat: 1 });
       }
-    }, 16);
+    }, 1100);
 
-    return () => clearInterval(interval);
-  }, [currentEra]);
+    // --- STEP 2: CSS Transition (1.4s - 2.6s) ---
+    schedule(() => {
+      setPhase(1);
+      setPromptText('import "@/styles/obsidian-tokens.css";\n\nbody { background: #080B09; font-family: Inter; }');
+      setConsoleMsg("/* Times New Roman detected. Injecting obsidian architecture... */");
 
-  // Auto-progress through the eras unless visitor took manual control
-  useEffect(() => {
-    if (isManual) return;
+      if (headingRef.current) {
+        gsap.fromTo(
+          headingRef.current,
+          { scale: 0.9, opacity: 0.7 },
+          { scale: 1, opacity: 1, duration: 0.6, ease: "power2.out" }
+        );
+      }
+    }, 1600);
 
-    if (currentEra < 3) {
-      timerRef.current = setTimeout(() => {
-        setCurrentEra((prev) => ((prev + 1) as EraId));
-      }, 2600);
-    } else {
-      // Completed full evolution
-      try {
-        sessionStorage.setItem("portfolio_evolution_seen", "true");
-      } catch {}
-    }
+    // --- STEP 3: React & TypeScript (2.6s - 3.8s) ---
+    schedule(() => {
+      setPhase(2);
+      setPromptText('const [state, setState] = useState("reactive");\n<Component onAction={explore} />');
+      setConsoleMsg("// Mounting reactive state & spring physics...");
+
+      if (buttonRef.current) {
+        gsap.fromTo(
+          buttonRef.current,
+          { scale: 0.95 },
+          { scale: 1, duration: 0.4, ease: "back.out(1.7)" }
+        );
+      }
+    }, 2800);
+
+    // --- STEP 4: The Production Engine (3.8s+) ---
+    schedule(() => {
+      setPhase(3);
+      setIsCompleted(true);
+      setPromptText("$ dotnet run --configuration Release\n✓ Clean Architecture Core Loaded. Serving Production.");
+      setConsoleMsg("✓ Compiled in 24ms • Ready");
+
+      // Animate the prompt box out or into the top corner
+      if (promptBoxRef.current) {
+        gsap.to(promptBoxRef.current, {
+          y: -20,
+          opacity: 0,
+          scale: 0.95,
+          duration: 0.5,
+          ease: "power2.in",
+        });
+      }
+
+      // Animate the final full landing page in
+      if (finalContentRef.current) {
+        gsap.fromTo(
+          finalContentRef.current,
+          { opacity: 0, y: 30, scale: 0.97 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" }
+        );
+      }
+    }, 4000);
 
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      isCancelled = true;
+      timeouts.forEach(clearTimeout);
     };
-  }, [currentEra, isManual]);
-
-  // Animate 3D perspective shift upon entering Era 3 (Final Production Engine)
-  useEffect(() => {
-    if (currentEra === 3 && containerRef.current) {
-      gsap.fromTo(
-        containerRef.current,
-        {
-          opacity: 0.85,
-          scale: 0.98,
-          rotateX: 4,
-        },
-        {
-          opacity: 1,
-          scale: 1,
-          rotateX: 0,
-          duration: 0.8,
-          ease: "power3.out",
-        }
-      );
-    }
-  }, [currentEra]);
-
-  const setEraManual = (id: EraId) => {
-    setIsManual(true);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setCurrentEra(id);
-    if (id === 3) {
-      try {
-        sessionStorage.setItem("portfolio_evolution_seen", "true");
-      } catch {}
-    }
-  };
+  }, []);
 
   const skipToFinal = () => {
-    setEraManual(3);
-  };
-
-  const replayEvolution = () => {
-    setIsManual(false);
-    setCurrentEra(0);
-  };
-
-  const stepToNext = () => {
-    if (currentEra < 3) {
-      setEraManual((currentEra + 1) as EraId);
+    setPhase(3);
+    setIsCompleted(true);
+    if (promptBoxRef.current) promptBoxRef.current.style.display = "none";
+    if (finalContentRef.current) {
+      finalContentRef.current.style.opacity = "1";
+      finalContentRef.current.style.transform = "none";
     }
+  };
+
+  const restartAnimation = () => {
+    setIsCompleted(false);
+    setPhase(0);
+    setButtonClicked(false);
+    if (promptBoxRef.current) {
+      promptBoxRef.current.style.display = "block";
+      promptBoxRef.current.style.opacity = "1";
+      promptBoxRef.current.style.transform = "none";
+    }
+    // Re-trigger by reloading or resetting state
+    window.location.reload();
   };
 
   return (
     <section
       id="hero"
       ref={containerRef}
-      aria-label="Moaaz Ali — Software Engineer Evolution"
+      aria-label="Moaaz Ali — Software Engineer"
       style={{
         position: "relative",
         minHeight: "100vh",
         width: "100%",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: currentEra === 0 ? "#F8F9FA" : "#080B09",
-        color: currentEra === 0 ? "#111827" : "#F3F4F6",
-        transition: "background-color 0.6s ease, color 0.6s ease",
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: phase === 0 ? "#F9FAFB" : "#080B09",
+        color: phase === 0 ? "#111827" : "#F3F4F6",
+        transition: "background-color 0.8s cubic-bezier(0.16, 1, 0.3, 1), color 0.8s ease",
+        padding: "clamp(32px, 6vh, 80px) clamp(16px, 4vw, 48px)",
         overflow: "hidden",
-        fontFamily: currentEra === 0 ? "Times New Roman, serif" : "var(--font-body), sans-serif",
+        fontFamily: phase === 0 ? "'Times New Roman', serif" : "var(--font-body), sans-serif",
       }}
     >
-      {/* Top Evolution Control Bar */}
-      <header
-        style={{
-          width: "100%",
-          padding: "16px clamp(16px, 4vw, 40px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "16px",
-          borderBottom: currentEra === 0 ? "1px solid #E5E7EB" : "1px solid rgba(255, 255, 255, 0.08)",
-          backgroundColor: currentEra === 0 ? "rgba(255, 255, 255, 0.8)" : "rgba(8, 11, 9, 0.85)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          zIndex: 40,
-        }}
-      >
-        {/* Left Indicator */}
+      {/* Background Subtle Gradient Glow in Dark Phases */}
+      {phase > 0 && (
         <div
+          aria-hidden="true"
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            fontSize: "12px",
-            fontFamily: "monospace",
-            color: currentEra === 0 ? "#4B5563" : "#9CA3AF",
+            position: "absolute",
+            top: "20%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "clamp(300px, 60vw, 800px)",
+            height: "clamp(300px, 60vw, 800px)",
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(8, 11, 9, 0) 70%)",
+            pointerEvents: "none",
+            zIndex: 1,
           }}
-        >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              backgroundColor: currentEra === 3 ? "#10B981" : currentEra === 0 ? "#9CA3AF" : "#F59E0B",
-              boxShadow: currentEra === 3 ? "0 0 10px #10B981" : "none",
-            }}
-          />
-          <span style={{ fontWeight: 600 }}>moaaz.dev</span>
-          <span style={{ opacity: 0.4 }}>//</span>
-          <span>{ERAS[currentEra].tag}</span>
-        </div>
+        />
+      )}
 
-        {/* Center Era Stepper */}
-        <nav
-          aria-label="Evolution Era Stepper"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            backgroundColor: currentEra === 0 ? "#E5E7EB" : "rgba(255, 255, 255, 0.04)",
-            padding: "4px 6px",
-            borderRadius: "6px",
-            border: currentEra === 0 ? "1px solid #D1D5DB" : "1px solid rgba(255, 255, 255, 0.06)",
-          }}
-        >
-          {ERAS.map((era) => {
-            const isActive = era.id === currentEra;
-            const isCompleted = era.id < currentEra;
-            return (
-              <button
-                key={era.id}
-                type="button"
-                onClick={() => setEraManual(era.id)}
-                aria-pressed={isActive}
-                style={{
-                  padding: "5px 12px",
-                  borderRadius: "4px",
-                  border: "none",
-                  backgroundColor: isActive
-                    ? currentEra === 0
-                      ? "#111827"
-                      : "#10B981"
-                    : "transparent",
-                  color: isActive
-                    ? "#FFFFFF"
-                    : isCompleted
-                    ? currentEra === 0
-                      ? "#111827"
-                      : "#D1D5DB"
-                    : currentEra === 0
-                    ? "#6B7280"
-                    : "#6B7280",
-                  fontSize: "12px",
-                  fontFamily: "var(--font-body), monospace",
-                  fontWeight: isActive ? 600 : 400,
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-              >
-                <span>{era.id + 1}.</span>
-                <span>{era.title.split(" ")[0]}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right Action: Replay or Skip */}
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          {currentEra === 3 ? (
-            <button
-              type="button"
-              onClick={replayEvolution}
-              style={{
-                fontSize: "12px",
-                fontFamily: "monospace",
-                color: "#9CA3AF",
-                background: "none",
-                border: "1px solid rgba(255, 255, 255, 0.12)",
-                padding: "4px 10px",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
-              Replay Flow ↺
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={skipToFinal}
-              style={{
-                fontSize: "12px",
-                fontFamily: "monospace",
-                color: currentEra === 0 ? "#111827" : "#10B981",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                fontWeight: 600,
-              }}
-            >
-              Skip to Final &rarr;
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Main Content Area */}
+      {/* Top Floating Control Bar */}
       <div
         style={{
-          flex: 1,
-          width: "100%",
+          position: "absolute",
+          top: "20px",
+          right: "24px",
           display: "flex",
-          flexDirection: currentEra === 3 ? "column" : "row",
-          position: "relative",
+          alignItems: "center",
+          gap: "12px",
+          zIndex: 50,
         }}
       >
-        {/* Eras 0, 1, 2: Interactive Split Workbench (Code on Left, Live Output on Right) */}
-        {currentEra < 3 ? (
-          <div
+        {!isCompleted ? (
+          <button
+            type="button"
+            onClick={skipToFinal}
             style={{
-              width: "100%",
-              height: "calc(100vh - 65px)",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
-              gap: "1px",
-              backgroundColor: currentEra === 0 ? "#E5E7EB" : "rgba(255, 255, 255, 0.08)",
+              padding: "6px 14px",
+              backgroundColor: phase === 0 ? "#E5E7EB" : "rgba(255, 255, 255, 0.06)",
+              color: phase === 0 ? "#111827" : "#10B981",
+              border: phase === 0 ? "1px solid #D1D5DB" : "1px solid rgba(16, 185, 129, 0.3)",
+              borderRadius: "4px",
+              fontSize: "12px",
+              fontFamily: "monospace",
+              fontWeight: 600,
+              cursor: "pointer",
+              transition: "all 0.2s ease",
             }}
           >
-            {/* Left Column: Code Editor & Compiler Terminal */}
-            <div
-              style={{
-                backgroundColor: currentEra === 0 ? "#FFFFFF" : "#0D110E",
-                display: "flex",
-                flexDirection: "column",
-                overflow: "hidden",
-                borderRight: currentEra === 0 ? "1px solid #E5E7EB" : "1px solid rgba(255, 255, 255, 0.06)",
-              }}
-            >
-              {/* Window Tab Bar */}
-              <div
-                style={{
-                  padding: "10px 16px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  borderBottom: currentEra === 0 ? "1px solid #E5E7EB" : "1px solid rgba(255, 255, 255, 0.05)",
-                  backgroundColor: currentEra === 0 ? "#F9FAFB" : "#090C0A",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span style={{ width: "10px", height: "10px", borderRadius: "50%", backgroundColor: "#EF4444" }} />
-                  <span style={{ width: "10px", height: "10px", borderRadius: "50%", backgroundColor: "#F59E0B" }} />
-                  <span style={{ width: "10px", height: "10px", borderRadius: "50%", backgroundColor: "#10B981" }} />
-                </div>
-                <span style={{ fontSize: "12px", fontFamily: "monospace", opacity: 0.7 }}>
-                  {ERAS[currentEra].file}
-                </span>
-                <span style={{ fontSize: "11px", fontFamily: "monospace", opacity: 0.4 }}>UTF-8</span>
-              </div>
-
-              {/* Code Surface */}
-              <div
-                style={{
-                  flex: 1,
-                  padding: "24px",
-                  overflowY: "auto",
-                  fontFamily: "Consolas, Monaco, 'Courier New', monospace",
-                  fontSize: "clamp(13px, 1.4vw, 15px)",
-                  lineHeight: 1.6,
-                  color: currentEra === 0 ? "#1F2937" : "#E2E8F0",
-                  whiteSpace: "pre-wrap",
-                }}
-              >
-                {typedCode}
-                <span
-                  style={{
-                    display: "inline-block",
-                    width: "8px",
-                    height: "16px",
-                    backgroundColor: currentEra === 0 ? "#111827" : "#10B981",
-                    marginLeft: "4px",
-                    verticalAlign: "middle",
-                    animation: "blink 1s step-start infinite",
-                  }}
-                />
-              </div>
-
-              {/* Developer Witty Thought / Console Log */}
-              <div
-                style={{
-                  padding: "16px 20px",
-                  backgroundColor: currentEra === 0 ? "#F3F4F6" : "#070908",
-                  borderTop: currentEra === 0 ? "1px solid #E5E7EB" : "1px solid rgba(255, 255, 255, 0.06)",
-                  fontFamily: "monospace",
-                  fontSize: "12px",
-                  color: currentEra === 0 ? "#4B5563" : "#10B981",
-                  lineHeight: 1.5,
-                }}
-              >
-                {ERAS[currentEra].thought}
-              </div>
-            </div>
-
-            {/* Right Column: Live Rendered Output */}
-            <div
-              ref={previewRef}
-              style={{
-                backgroundColor: currentEra === 0 ? "#FFFFFF" : currentEra === 1 ? "#0A0D0B" : "#080B09",
-                color: currentEra === 0 ? "#000000" : "#F3F4F6",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-                padding: "clamp(24px, 5vw, 60px)",
-                textAlign: "center",
-                transition: "background-color 0.5s ease, color 0.5s ease",
-              }}
-            >
-              {currentEra === 0 && (
-                /* Era 0: Raw Browser Default HTML Output */
-                <div style={{ maxWidth: "440px", textAlign: "left" }}>
-                  <h1 style={{ fontSize: "36px", margin: "0 0 12px 0", fontWeight: "bold" }}>
-                    Moaaz Ali
-                  </h1>
-                  <p style={{ fontSize: "18px", margin: "0 0 20px 0" }}>
-                    Software Engineer
-                  </p>
-                  <a
-                    href="#projects"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      stepToNext();
-                    }}
-                    style={{
-                      color: "#0000EE",
-                      textDecoration: "underline",
-                      fontSize: "16px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    View Projects &rarr;
-                  </a>
-                </div>
-              )}
-
-              {currentEra === 1 && (
-                /* Era 1: CSS Injected Output */
-                <div style={{ maxWidth: "480px", textAlign: "center" }}>
-                  <h1
-                    style={{
-                      fontSize: "clamp(36px, 5vw, 56px)",
-                      letterSpacing: "-0.03em",
-                      fontWeight: 700,
-                      margin: "0 0 16px 0",
-                      color: "#FFFFFF",
-                    }}
-                  >
-                    Moaaz Ali
-                  </h1>
-                  <p
-                    style={{
-                      fontSize: "18px",
-                      color: "#9CA3AF",
-                      lineHeight: 1.5,
-                      margin: "0 0 28px 0",
-                    }}
-                  >
-                    Software Engineer. Systems, APIs, and Web Surfaces.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={stepToNext}
-                    style={{
-                      padding: "12px 24px",
-                      backgroundColor: "transparent",
-                      color: "#10B981",
-                      border: "1px solid #10B981",
-                      borderRadius: "6px",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    View Projects &rarr;
-                  </button>
-                </div>
-              )}
-
-              {currentEra === 2 && (
-                /* Era 2: React Component & State Output */
-                <div style={{ maxWidth: "520px", textAlign: "center" }}>
-                  <h1
-                    style={{
-                      fontSize: "clamp(40px, 6vw, 68px)",
-                      fontWeight: 800,
-                      letterSpacing: "-0.04em",
-                      margin: "0 0 16px 0",
-                      color: "#F3F4F6",
-                    }}
-                  >
-                    Moaaz Ali
-                  </h1>
-                  <p
-                    style={{
-                      fontSize: "18px",
-                      color: "#9CA3AF",
-                      margin: "0 0 28px 0",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    Full-Stack Systems Engineer with reactive state architectures.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={stepToNext}
-                    style={{
-                      padding: "14px 28px",
-                      backgroundColor: "#10B981",
-                      color: "#080B09",
-                      border: "none",
-                      borderRadius: "8px",
-                      fontSize: "14px",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      boxShadow: "0 4px 20px rgba(16, 185, 129, 0.25)",
-                      transition: "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-                  >
-                    Mount Engine &rarr;
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
+            Skip Intro &rarr;
+          </button>
         ) : (
-          /* Era 3: Definitive Production Landing Page (Zero AI Slop) */
-          <div
+          <button
+            type="button"
+            onClick={restartAnimation}
             style={{
-              width: "100%",
-              minHeight: "calc(100vh - 65px)",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              textAlign: "center",
-              padding: "clamp(48px, 10vh, 120px) clamp(20px, 6vw, 80px)",
-              position: "relative",
+              padding: "6px 14px",
+              backgroundColor: "rgba(255, 255, 255, 0.04)",
+              color: "#9CA3AF",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
+              borderRadius: "4px",
+              fontSize: "12px",
+              fontFamily: "monospace",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
             }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#9CA3AF")}
           >
-            {/* Direct, Authoritative Name — NO generic pill badge above it */}
-            <h1
-              style={{
-                fontFamily: "var(--font-display), sans-serif",
-                fontSize: "clamp(56px, 10vw, 128px)",
-                fontWeight: 900,
-                letterSpacing: "-0.04em",
-                lineHeight: 0.95,
-                textTransform: "uppercase",
-                color: "#F3F4F6",
-                margin: "0 0 24px 0",
-                maxWidth: "14ch",
-              }}
-            >
-              Moaaz Ali
-            </h1>
-
-            {/* Exact Tagline */}
-            <p
-              style={{
-                fontFamily: "var(--font-body), sans-serif",
-                fontSize: "clamp(18px, 2.4vw, 24px)",
-                lineHeight: 1.5,
-                color: "#9CA3AF",
-                maxWidth: "58ch",
-                margin: "0 auto 40px auto",
-                fontWeight: 400,
-              }}
-            >
-              Software Engineer. I build the whole product, from the engine to the surface.
-            </p>
-
-            {/* Architecture Highlights: Real engineering truth, no buzzword fluff */}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "center",
-                gap: "12px",
-                maxWidth: "760px",
-                margin: "0 auto 48px auto",
-              }}
-            >
-              {[
-                ".NET Core Clean Architecture (CQRS)",
-                "ASP.NET Core & SQL Server",
-                "High-Throughput APIs & SignalR",
-                "Next.js & TypeScript Systems",
-              ].map((tech) => (
-                <div
-                  key={tech}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "rgba(255, 255, 255, 0.03)",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                    borderRadius: "4px",
-                    fontSize: "13px",
-                    fontFamily: "monospace",
-                    color: "#D1D5DB",
-                  }}
-                >
-                  {tech}
-                </div>
-              ))}
-            </div>
-
-            {/* Primary Action Controls */}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "16px",
-              }}
-            >
-              <button
-                type="button"
-                onClick={onExploreProjects}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "14px 32px",
-                  backgroundColor: "#10B981",
-                  color: "#080B09",
-                  border: "none",
-                  borderRadius: "4px",
-                  fontSize: "14px",
-                  fontWeight: 700,
-                  letterSpacing: "0.5px",
-                  cursor: "pointer",
-                  boxShadow: "0 4px 24px rgba(16, 185, 129, 0.3)",
-                  transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#34D399";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#10B981";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
-                <span>Explore Architecture &amp; Projects</span>
-                <span>&darr;</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setEraManual(0)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "14px 24px",
-                  backgroundColor: "rgba(255, 255, 255, 0.04)",
-                  color: "#D1D5DB",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
-                  borderRadius: "4px",
-                  fontSize: "14px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.25)";
-                  e.currentTarget.style.color = "#FFFFFF";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.12)";
-                  e.currentTarget.style.color = "#D1D5DB";
-                }}
-              >
-                <span>&lt;/&gt; Inspect Evolution Code</span>
-              </button>
-            </div>
-
-            {/* Subtle bottom note */}
-            <div
-              style={{
-                position: "absolute",
-                bottom: "24px",
-                fontSize: "12px",
-                fontFamily: "monospace",
-                color: "#6B7280",
-              }}
-            >
-              Scroll down to inspect production systems &bull; Press [Esc] anytime to reset
-            </div>
-          </div>
+            Replay Evolution ↺
+          </button>
         )}
       </div>
 
-      <style jsx>{`
-        @keyframes blink {
-          0%,
-          100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0;
-          }
-        }
-      `}</style>
+      {/* Floating Interactive Code & Console Prompt (Active during Phases 0, 1, 2) */}
+      {!isCompleted && (
+        <div
+          ref={promptBoxRef}
+          style={{
+            position: "absolute",
+            top: " clamp(60px, 12vh, 100px)",
+            width: "clamp(320px, 90vw, 680px)",
+            backgroundColor: phase === 0 ? "#FFFFFF" : "#0D110E",
+            border: phase === 0 ? "1px solid #D1D5DB" : "1px solid rgba(255, 255, 255, 0.1)",
+            borderRadius: "8px",
+            boxShadow: phase === 0 ? "0 4px 16px rgba(0,0,0,0.06)" : "0 16px 40px rgba(0,0,0,0.5)",
+            overflow: "hidden",
+            zIndex: 30,
+            transition: "all 0.4s ease",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              padding: "8px 14px",
+              backgroundColor: phase === 0 ? "#F3F4F6" : "#070908",
+              borderBottom: phase === 0 ? "1px solid #E5E7EB" : "1px solid rgba(255, 255, 255, 0.05)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ display: "flex", gap: "6px" }}>
+              <span style={{ width: "9px", height: "9px", borderRadius: "50%", backgroundColor: "#EF4444" }} />
+              <span style={{ width: "9px", height: "9px", borderRadius: "50%", backgroundColor: "#F59E0B" }} />
+              <span style={{ width: "9px", height: "9px", borderRadius: "50%", backgroundColor: "#10B981" }} />
+            </div>
+            <span
+              style={{
+                fontSize: "11px",
+                fontFamily: "monospace",
+                color: phase === 0 ? "#4B5563" : "#9CA3AF",
+              }}
+            >
+              {phase === 0 ? "1. index.html" : phase === 1 ? "2. styles.css" : "3. React.tsx"}
+            </span>
+          </div>
+
+          {/* Code Window */}
+          <div
+            style={{
+              padding: "16px",
+              fontFamily: "Consolas, Monaco, monospace",
+              fontSize: "13px",
+              lineHeight: 1.5,
+              whiteSpace: "pre-wrap",
+              color: phase === 0 ? "#1F2937" : "#34D399",
+            }}
+          >
+            {promptText}
+          </div>
+
+          {/* Console Log footer */}
+          <div
+            style={{
+              padding: "8px 14px",
+              backgroundColor: phase === 0 ? "#F9FAFB" : "#050706",
+              borderTop: phase === 0 ? "1px solid #E5E7EB" : "1px solid rgba(255, 255, 255, 0.04)",
+              fontSize: "11px",
+              fontFamily: "monospace",
+              color: phase === 0 ? "#6B7280" : "#A7F3D0",
+            }}
+          >
+            {consoleMsg}
+          </div>
+        </div>
+      )}
+
+      {/* --- PHASES 0, 1, 2: The Evolving Live Surface in Viewport Center --- */}
+      {!isCompleted ? (
+        <div
+          style={{
+            marginTop: "clamp(140px, 22vh, 180px)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            zIndex: 10,
+          }}
+        >
+          {/* Morphing Heading */}
+          <h1
+            ref={headingRef}
+            style={{
+              fontSize: phase === 0 ? "42px" : "clamp(48px, 8vw, 96px)",
+              fontWeight: phase === 0 ? "normal" : 900,
+              fontFamily: phase === 0 ? "'Times New Roman', serif" : "var(--font-display), sans-serif",
+              letterSpacing: phase === 0 ? "normal" : "-0.04em",
+              textTransform: phase === 0 ? "none" : "uppercase",
+              margin: "0 0 16px 0",
+              color: phase === 0 ? "#000000" : "#FFFFFF",
+              transition: "all 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+            }}
+          >
+            Moaaz Ali
+          </h1>
+
+          {/* Morphing Subtitle */}
+          <p
+            style={{
+              fontSize: phase === 0 ? "18px" : "clamp(16px, 2.2vw, 22px)",
+              fontFamily: phase === 0 ? "'Times New Roman', serif" : "var(--font-body), sans-serif",
+              color: phase === 0 ? "#374151" : "#9CA3AF",
+              margin: "0 0 28px 0",
+              transition: "all 0.6s ease",
+            }}
+          >
+            {phase === 0
+              ? "Software Engineer"
+              : "Software Engineer. I build the whole product, from the engine to the surface."}
+          </p>
+
+          {/* Morphing Action Button */}
+          <button
+            ref={buttonRef}
+            type="button"
+            style={{
+              padding: phase === 0 ? "4px 12px" : "12px 28px",
+              backgroundColor: phase === 0 ? "#E5E7EB" : phase === 1 ? "transparent" : "#10B981",
+              color: phase === 0 ? "#000000" : phase === 1 ? "#10B981" : "#080B09",
+              border: phase === 0 ? "2px outset #D1D5DB" : "1px solid #10B981",
+              borderRadius: phase === 0 ? "0px" : "6px",
+              fontSize: phase === 0 ? "14px" : "15px",
+              fontFamily: phase === 0 ? "'Times New Roman', serif" : "var(--font-body), sans-serif",
+              fontWeight: phase === 0 ? "normal" : 700,
+              cursor: "pointer",
+              boxShadow: buttonClicked ? "inset 0 2px 4px rgba(0,0,0,0.2)" : phase > 1 ? "0 4px 20px rgba(16, 185, 129, 0.25)" : "none",
+              transition: "all 0.4s ease",
+            }}
+          >
+            <span>View Projects</span>
+            {phase > 0 && <span style={{ marginLeft: "8px" }}>&rarr;</span>}
+          </button>
+        </div>
+      ) : (
+        /* --- PHASE 3: The Definitive Production Landing Page (Zero AI Slop) --- */
+        <div
+          ref={finalContentRef}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            maxWidth: "960px",
+            zIndex: 10,
+          }}
+        >
+          {/* Main Name — Clean, Authoritative, NO cheesy pill badge */}
+          <h1
+            style={{
+              fontFamily: "var(--font-display), sans-serif",
+              fontSize: "clamp(56px, 10vw, 124px)",
+              fontWeight: 900,
+              letterSpacing: "-0.04em",
+              lineHeight: 0.95,
+              textTransform: "uppercase",
+              color: "#F3F4F6",
+              margin: "0 0 24px 0",
+            }}
+          >
+            Moaaz Ali
+          </h1>
+
+          {/* Exact Tagline */}
+          <p
+            style={{
+              fontFamily: "var(--font-body), sans-serif",
+              fontSize: "clamp(18px, 2.4vw, 24px)",
+              lineHeight: 1.5,
+              color: "#9CA3AF",
+              maxWidth: "58ch",
+              margin: "0 auto 40px auto",
+            }}
+          >
+            Software Engineer. I build the whole product, from the engine to the surface.
+          </p>
+
+          {/* Architecture Badges: Real engineering stacks */}
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: "10px",
+              marginBottom: "44px",
+            }}
+          >
+            {[
+              ".NET Core Clean Architecture (CQRS)",
+              "ASP.NET Core & SQL Server",
+              "High-Throughput APIs & SignalR",
+              "Next.js & TypeScript Systems",
+            ].map((skill) => (
+              <span
+                key={skill}
+                style={{
+                  padding: "8px 16px",
+                  backgroundColor: "rgba(255, 255, 255, 0.03)",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  borderRadius: "4px",
+                  fontSize: "13px",
+                  fontFamily: "monospace",
+                  color: "#D1D5DB",
+                }}
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+
+          {/* Main Action Buttons */}
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "16px",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <button
+              type="button"
+              onClick={onExploreProjects}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "14px 32px",
+                backgroundColor: "#10B981",
+                color: "#080B09",
+                border: "none",
+                borderRadius: "4px",
+                fontSize: "14px",
+                fontWeight: 700,
+                letterSpacing: "0.5px",
+                cursor: "pointer",
+                boxShadow: "0 4px 24px rgba(16, 185, 129, 0.3)",
+                transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#34D399";
+                e.currentTarget.style.transform = "translateY(-2px)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#10B981";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+            >
+              <span>Explore Architecture &amp; Projects</span>
+              <span>&darr;</span>
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
