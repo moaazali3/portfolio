@@ -109,16 +109,16 @@ export const PROJECTS: Project[] = [
     id: "ludova",
     name: "Ludova",
     category: "Web",
-    tagline: "Interactive community and gaming analytics platform.",
+    tagline: "Next-gen competitive esports suite, real-time LFG & Riot Games API platform.",
     period: "2023 - 2024",
     link: "https://github.com/moaazali3",
     description:
-      "A dynamic social gaming hub that aggregates play histories, performance stats, and community challenges into a centralized interactive dashboard.",
-    techStack: ["React", "TypeScript", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+      "A comprehensive web platform engineered for competitive gamers and esports teams. Integrates direct Riot Games APIs (LoL & Valorant), real-time SignalR matchmaking lobbies, a 14-datacenter Ping Radar, and an interactive Gamer Card generator.",
+    techStack: ["Next.js 15", "TypeScript", "SignalR", "Riot Games API", "Tailwind CSS", "Zustand", "HTML5 Canvas"],
     engine:
-      "Normalized relational graph mapping across game IDs, player sessions, and automated background score aggregation.",
+      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and sub-millisecond Ping Radar diagnostics across 14 global data centers.",
     surface:
-      "Responsive dark-theme dashboard with micro-interactions, responsive grid layouts, and tactile card hover states.",
+      "Bilingual esports command center (AR/EN with full RTL/LTR support), interactive Gamer Card customizer (2.5x high-res PNG export), live Crosshair editor, and single-elimination tournament bracket engine.",
     logoSrc: "/assets/harvest/brand/ludova_logo.webp",
     primaryImage: {
       src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",

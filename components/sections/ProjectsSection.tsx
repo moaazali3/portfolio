@@ -5,6 +5,7 @@ import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import { PROJECTS, LAB_ITEMS, Project, LabItem, ProjectMedia } from "@/content/projects";
 import QcSystemInteractive from "@/components/projects/QcSystemInteractive";
+import LudovaInteractive from "@/components/projects/LudovaInteractive";
 import {
   playClickSound,
   playHoverTickSound,
@@ -617,6 +618,11 @@ export default function ProjectsSection() {
                 {/* For QC.System, mount the authentic Interactive Architecture Widget directly beneath */}
                 {project.id === "qc-system" && (
                   <QcSystemInteractive />
+                )}
+
+                {/* For Ludova, mount the authentic Esports Interactive Suite (Ping Radar, Gamer Card, LFG) */}
+                {project.id === "ludova" && (
+                  <LudovaInteractive />
                 )}
               </Reveal>
             );
