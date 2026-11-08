@@ -73,6 +73,7 @@ export default function TopBar() {
           }}
         />
         <span
+          className="brand-text"
           style={{
             fontFamily: "var(--font-display)",
             fontSize: "clamp(12px, 1.8vw, var(--text-sm))",
@@ -149,6 +150,14 @@ export default function TopBar() {
           <span>{soundActive ? "🔊 Sound [On]" : "🔇 Sound [Off]"}</span>
         </button>
       </div>
+
+      <style jsx>{`
+        @media (max-width: 520px) {
+          .brand-text {
+            display: none;
+          }
+        }
+      `}</style>
     </header>
   );
 }
