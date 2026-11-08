@@ -109,15 +109,16 @@ export default function ToolsSection() {
             <Reveal key={cat.title} delay={idx * 80}>
               <div
                 style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.015)",
-                  border: "1px solid var(--border-dim)",
-                  borderRadius: "3px",
+                  backgroundColor: "#F8FAFC",
+                  border: "1px solid #E2E8F0",
+                  borderRadius: "8px",
                   padding: "24px",
                   display: "flex",
                   flexDirection: "column",
                   gap: "16px",
                   height: "100%",
-                  transition: "border-color 0.2s, background-color 0.2s",
+                  boxShadow: "0 2px 8px rgba(15, 23, 42, 0.02)",
+                  transition: "border-color 0.2s, box-shadow 0.2s",
                 }}
               >
                 <div>
@@ -125,8 +126,8 @@ export default function ToolsSection() {
                     style={{
                       fontFamily: "var(--font-display)",
                       fontSize: "18px",
-                      fontWeight: 600,
-                      color: "var(--text)",
+                      fontWeight: 700,
+                      color: "#0F172A",
                       marginBottom: "4px",
                     }}
                   >
@@ -134,8 +135,8 @@ export default function ToolsSection() {
                   </h3>
                   <p
                     style={{
-                      fontSize: "var(--text-xs)",
-                      color: "var(--text-dim)",
+                      fontSize: "12px",
+                      color: "#64748B",
                       fontFamily: "monospace",
                     }}
                   >
@@ -157,12 +158,13 @@ export default function ToolsSection() {
                       style={{
                         fontSize: "12px",
                         fontFamily: "monospace",
-                        color: "var(--text)",
-                        backgroundColor: "rgba(255, 255, 255, 0.03)",
-                        border: "1px solid rgba(255, 255, 255, 0.08)",
+                        color: "#1E293B",
+                        backgroundColor: "#FFFFFF",
+                        border: "1px solid #E2E8F0",
                         padding: "5px 12px",
-                        borderRadius: "2px",
-                        letterSpacing: "0.3px",
+                        borderRadius: "4px",
+                        letterSpacing: "0.2px",
+                        fontWeight: 500,
                       }}
                     >
                       {item}

@@ -41,15 +41,21 @@ export default function Reveal({
         }
       },
       {
-        threshold: 0.05,
-        rootMargin: "0px",
+        threshold: 0.01,
+        rootMargin: "150px 0px 150px 0px",
       }
     );
 
     observer.observe(node);
 
+    // Guaranteed fallback reveal after brief delay so elements are never stuck hidden
+    const fallbackTimer = setTimeout(() => {
+      setIsRevealed(true);
+    }, 600);
+
     return () => {
       observer.disconnect();
+      clearTimeout(fallbackTimer);
     };
   }, []);
 

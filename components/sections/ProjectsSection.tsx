@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import { PROJECTS, LAB_ITEMS, Project, LabItem, ProjectMedia } from "@/content/projects";
+import QcSystemInteractive from "@/components/projects/QcSystemInteractive";
 import {
   playClickSound,
   playHoverTickSound,
@@ -12,10 +13,10 @@ import {
 } from "@/lib/audio";
 
 const PROJECT_ACCENTS: Record<string, string> = {
-  "qc-system": "#2ECC71",
-  ludova: "#5C6BC0",
-  "fpl-scout": "#FF6A1F",
-  "game-recommender": "#E67E22",
+  "qc-system": "#059669",
+  ludova: "#4F46E5",
+  "fpl-scout": "#D97706",
+  "game-recommender": "#2563EB",
 };
 
 interface ActiveFocusProject {
@@ -164,9 +165,9 @@ export default function ProjectsSection() {
                   }}
                   onMouseLeave={() => setHoveredCard(null)}
                   style={{
-                    backgroundColor: "rgba(18, 19, 24, 0.65)",
-                    border: isHovered ? `1px solid ${accent}55` : "1px solid var(--border-dim)",
-                    borderRadius: "4px",
+                    backgroundColor: "#FFFFFF",
+                    border: isHovered ? `1px solid ${accent}` : "1px solid #E2E8F0",
+                    borderRadius: "8px",
                     padding: "clamp(24px, 3.5vw, 40px)",
                     display: "grid",
                     gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))",
@@ -176,8 +177,8 @@ export default function ProjectsSection() {
                     transition: "border-color 0.25s, box-shadow 0.25s, transform 0.25s",
                     transform: isHovered ? "translateY(-3px)" : "translateY(0)",
                     boxShadow: isHovered
-                      ? `0 16px 48px rgba(0, 0, 0, 0.7), 0 0 24px ${accent}15`
-                      : "none",
+                      ? `0 16px 36px rgba(15, 23, 42, 0.08), 0 0 1px ${accent}`
+                      : "0 2px 10px rgba(15, 23, 42, 0.03)",
                   }}
                 >
                   {/* Subtle Accent Glow Indicator Strip */}
@@ -207,10 +208,10 @@ export default function ProjectsSection() {
                       position: "relative",
                       width: "100%",
                       aspectRatio: "16 / 9.5",
-                      borderRadius: "3px",
+                      borderRadius: "6px",
                       overflow: "hidden",
-                      border: "1px solid rgba(255, 255, 255, 0.08)",
-                      backgroundColor: "#101116",
+                      border: "1px solid #E2E8F0",
+                      backgroundColor: "#F8FAFC",
                       cursor: "pointer",
                     }}
                   >
@@ -251,13 +252,14 @@ export default function ProjectsSection() {
                           right: "10px",
                           zIndex: 4,
                           padding: "4px 8px",
-                          backgroundColor: "rgba(18, 19, 24, 0.85)",
+                          backgroundColor: "rgba(255, 255, 255, 0.92)",
                           backdropFilter: "blur(6px)",
-                          border: `1px solid ${accent}4D`,
-                          borderRadius: "2px",
+                          border: `1px solid ${accent}66`,
+                          borderRadius: "4px",
                           display: "flex",
                           alignItems: "center",
                           gap: "6px",
+                          boxShadow: "0 2px 6px rgba(15, 23, 42, 0.08)",
                         }}
                       >
                         <Image
@@ -272,7 +274,8 @@ export default function ProjectsSection() {
                             fontFamily: "monospace",
                             fontSize: "10px",
                             letterSpacing: "1px",
-                            color: "#FFFFFF",
+                            color: "#0F172A",
+                            fontWeight: 700,
                             textTransform: "uppercase",
                           }}
                         >
@@ -294,7 +297,7 @@ export default function ProjectsSection() {
                         objectPosition: "top center",
                         transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s",
                         transform: isHovered ? "scale(1.03)" : "scale(1)",
-                        filter: "contrast(1.03) saturate(1.02)",
+                        filter: "contrast(1.01) saturate(1.01)",
                       }}
                     />
 
@@ -303,7 +306,7 @@ export default function ProjectsSection() {
                       style={{
                         position: "absolute",
                         inset: 0,
-                        backgroundColor: "rgba(10, 11, 14, 0.65)",
+                        backgroundColor: "rgba(15, 23, 42, 0.6)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -311,21 +314,22 @@ export default function ProjectsSection() {
                         opacity: isHovered ? 1 : 0,
                         transition: "opacity 0.2s ease-out",
                         zIndex: 2,
-                        backdropFilter: "blur(2px)",
+                        backdropFilter: "blur(3px)",
                       }}
                     >
                       <span
                         style={{
                           padding: "8px 16px",
-                          backgroundColor: `${accent}2A`,
+                          backgroundColor: "#FFFFFF",
                           border: `1px solid ${accent}`,
-                          color: "#FFFFFF",
+                          color: "#0F172A",
                           fontFamily: "monospace",
                           fontSize: "11px",
                           letterSpacing: "1px",
                           textTransform: "uppercase",
-                          borderRadius: "2px",
-                          fontWeight: 600,
+                          borderRadius: "4px",
+                          fontWeight: 700,
+                          boxShadow: "0 4px 12px rgba(15, 23, 42, 0.15)",
                         }}
                       >
                         Inspect Architecture &amp; Media ({project.gallery.length} Views) ↗
@@ -340,9 +344,9 @@ export default function ProjectsSection() {
                         left: 0,
                         right: 0,
                         padding: "6px 12px",
-                        backgroundColor: "rgba(10, 11, 14, 0.85)",
+                        backgroundColor: "rgba(255, 255, 255, 0.94)",
                         backdropFilter: "blur(6px)",
-                        borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+                        borderTop: "1px solid #E2E8F0",
                         zIndex: 3,
                         display: "flex",
                         justifyContent: "space-between",
@@ -353,7 +357,7 @@ export default function ProjectsSection() {
                         style={{
                           fontFamily: "monospace",
                           fontSize: "10px",
-                          color: "var(--text-dim)",
+                          color: "#64748B",
                           letterSpacing: "0.5px",
                         }}
                       >
@@ -364,7 +368,7 @@ export default function ProjectsSection() {
                           fontFamily: "monospace",
                           fontSize: "10px",
                           color: accent,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         CLICK TO EXPAND
@@ -426,12 +430,13 @@ export default function ProjectsSection() {
                             fontFamily: "monospace",
                             letterSpacing: "1px",
                             textTransform: "uppercase",
-                            color: "#FFFFFF",
-                            backgroundColor: `${accent}1A`,
-                            border: `1px solid ${accent}66`,
-                            borderRadius: "2px",
+                            color: "#0F172A",
+                            backgroundColor: "#F8FAFC",
+                            border: "1px solid #CBD5E1",
+                            borderRadius: "4px",
                             textDecoration: "none",
-                            transition: "background-color 0.2s",
+                            fontWeight: 600,
+                            transition: "all 0.2s",
                           }}
                         >
                           <span>Repository</span>
@@ -444,8 +449,8 @@ export default function ProjectsSection() {
                         style={{
                           fontFamily: "var(--font-display)",
                           fontSize: "clamp(22px, 2.5vw, 30px)",
-                          fontWeight: 600,
-                          color: "var(--text)",
+                          fontWeight: 700,
+                          color: "#0F172A",
                           marginBottom: "6px",
                         }}
                       >
@@ -456,7 +461,8 @@ export default function ProjectsSection() {
                           fontSize: "13px",
                           color: accent,
                           fontFamily: "monospace",
-                          letterSpacing: "0.5px",
+                          fontWeight: 600,
+                          letterSpacing: "0.3px",
                           marginBottom: "12px",
                         }}
                       >
@@ -468,7 +474,7 @@ export default function ProjectsSection() {
                         style={{
                           fontSize: "14px",
                           lineHeight: 1.65,
-                          color: "var(--text)",
+                          color: "#334155",
                           marginBottom: "16px",
                         }}
                       >
@@ -482,9 +488,9 @@ export default function ProjectsSection() {
                           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
                           gap: "12px",
                           padding: "14px",
-                          backgroundColor: "rgba(0, 0, 0, 0.35)",
-                          border: "1px solid rgba(255, 255, 255, 0.04)",
-                          borderRadius: "2px",
+                          backgroundColor: "#F8FAFC",
+                          border: "1px solid #E2E8F0",
+                          borderRadius: "6px",
                           marginBottom: "16px",
                         }}
                       >
@@ -495,7 +501,8 @@ export default function ProjectsSection() {
                               fontFamily: "monospace",
                               letterSpacing: "1px",
                               textTransform: "uppercase",
-                              color: "var(--text-dim)",
+                              color: "#64748B",
+                              fontWeight: 700,
                               marginBottom: "4px",
                             }}
                           >
@@ -505,7 +512,7 @@ export default function ProjectsSection() {
                             style={{
                               fontSize: "12px",
                               lineHeight: 1.5,
-                              color: "var(--text)",
+                              color: "#1E293B",
                               margin: 0,
                             }}
                           >
@@ -520,7 +527,8 @@ export default function ProjectsSection() {
                               fontFamily: "monospace",
                               letterSpacing: "1px",
                               textTransform: "uppercase",
-                              color: "var(--text-dim)",
+                              color: "#64748B",
+                              fontWeight: 700,
                               marginBottom: "4px",
                             }}
                           >
@@ -530,7 +538,7 @@ export default function ProjectsSection() {
                             style={{
                               fontSize: "12px",
                               lineHeight: 1.5,
-                              color: "var(--text)",
+                              color: "#1E293B",
                               margin: 0,
                             }}
                           >
@@ -548,7 +556,7 @@ export default function ProjectsSection() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         gap: "12px",
-                        borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+                        borderTop: "1px solid #E2E8F0",
                         paddingTop: "14px",
                       }}
                     >
@@ -565,11 +573,12 @@ export default function ProjectsSection() {
                             style={{
                               fontSize: "11px",
                               fontFamily: "monospace",
-                              color: "var(--text)",
-                              backgroundColor: "rgba(255, 255, 255, 0.04)",
-                              border: "1px solid rgba(255, 255, 255, 0.08)",
-                              padding: "3px 8px",
-                              borderRadius: "2px",
+                              color: "#334155",
+                              backgroundColor: "#F1F5F9",
+                              border: "1px solid #E2E8F0",
+                              padding: "4px 8px",
+                              borderRadius: "4px",
+                              fontWeight: 500,
                             }}
                           >
                             {tech}
@@ -581,20 +590,21 @@ export default function ProjectsSection() {
                         type="button"
                         onClick={() => openFocusMode(project, accent)}
                         style={{
-                          background: "none",
-                          border: `1px solid ${accent}4D`,
-                          color: "#FFFFFF",
+                          background: "#FFFFFF",
+                          border: `1px solid ${accent}`,
+                          color: accent,
                           fontSize: "11px",
                           fontFamily: "monospace",
                           letterSpacing: "1px",
                           textTransform: "uppercase",
-                          padding: "6px 12px",
-                          borderRadius: "2px",
+                          padding: "6px 14px",
+                          borderRadius: "4px",
                           cursor: "pointer",
                           display: "inline-flex",
                           alignItems: "center",
                           gap: "6px",
-                          transition: "background-color 0.2s",
+                          fontWeight: 700,
+                          transition: "all 0.2s",
                         }}
                       >
                         <span>Focus Mode</span>
@@ -603,6 +613,11 @@ export default function ProjectsSection() {
                     </div>
                   </div>
                 </article>
+
+                {/* For QC.System, mount the authentic Interactive Architecture Widget directly beneath */}
+                {project.id === "qc-system" && (
+                  <QcSystemInteractive />
+                )}
               </Reveal>
             );
           })}
@@ -668,11 +683,11 @@ export default function ProjectsSection() {
                     onMouseLeave={() => setHoveredCard(null)}
                     onClick={() => openFocusMode(lab, "var(--ember)", true)}
                     style={{
-                      backgroundColor: "rgba(18, 19, 24, 0.6)",
+                      backgroundColor: "#FFFFFF",
                       border: isHovered
-                        ? "1px solid rgba(255, 106, 31, 0.45)"
-                        : "1px solid var(--border-dim)",
-                      borderRadius: "3px",
+                        ? "1px solid #059669"
+                        : "1px solid #E2E8F0",
+                      borderRadius: "6px",
                       overflow: "hidden",
                       display: "flex",
                       flexDirection: "column",
@@ -680,8 +695,8 @@ export default function ProjectsSection() {
                       transition: "border-color 0.25s, transform 0.25s, box-shadow 0.25s",
                       transform: isHovered ? "translateY(-3px)" : "translateY(0)",
                       boxShadow: isHovered
-                        ? "0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 106, 31, 0.08)"
-                        : "none",
+                        ? "0 12px 28px rgba(15, 23, 42, 0.08)"
+                        : "0 2px 6px rgba(15, 23, 42, 0.02)",
                     }}
                   >
                     {/* Lab Visual Container */}
@@ -690,8 +705,8 @@ export default function ProjectsSection() {
                         position: "relative",
                         width: "100%",
                         aspectRatio: "16 / 10",
-                        backgroundColor: "#101116",
-                        borderBottom: "1px solid rgba(255, 255, 255, 0.06)",
+                        backgroundColor: "#F8FAFC",
+                        borderBottom: "1px solid #E2E8F0",
                       }}
                     >
                       <Image
@@ -713,13 +728,14 @@ export default function ProjectsSection() {
                           top: "8px",
                           left: "8px",
                           padding: "3px 8px",
-                          backgroundColor: "rgba(18, 19, 24, 0.88)",
+                          backgroundColor: "rgba(255, 255, 255, 0.94)",
                           backdropFilter: "blur(4px)",
-                          border: "1px solid rgba(255, 106, 31, 0.3)",
-                          borderRadius: "2px",
+                          border: "1px solid #CBD5E1",
+                          borderRadius: "4px",
                           fontFamily: "monospace",
                           fontSize: "10px",
-                          color: "var(--ember)",
+                          color: "#0F172A",
+                          fontWeight: 700,
                           letterSpacing: "0.8px",
                           textTransform: "uppercase",
                         }}
@@ -744,8 +760,8 @@ export default function ProjectsSection() {
                           style={{
                             fontFamily: "var(--font-display)",
                             fontSize: "18px",
-                            fontWeight: 600,
-                            color: "#FFFFFF",
+                            fontWeight: 700,
+                            color: "#0F172A",
                             marginBottom: "4px",
                           }}
                         >
@@ -754,8 +770,9 @@ export default function ProjectsSection() {
                         <p
                           style={{
                             fontSize: "12px",
-                            color: "var(--text-dim)",
+                            color: "#059669",
                             fontFamily: "monospace",
+                            fontWeight: 600,
                             marginBottom: "8px",
                           }}
                         >
@@ -765,7 +782,7 @@ export default function ProjectsSection() {
                           style={{
                             fontSize: "13px",
                             lineHeight: 1.55,
-                            color: "var(--text)",
+                            color: "#334155",
                             margin: 0,
                           }}
                         >
@@ -780,7 +797,7 @@ export default function ProjectsSection() {
                           flexWrap: "wrap",
                           gap: "6px",
                           paddingTop: "8px",
-                          borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+                          borderTop: "1px solid #E2E8F0",
                         }}
                       >
                         {lab.techStack.map((tech) => (
@@ -789,10 +806,11 @@ export default function ProjectsSection() {
                             style={{
                               fontSize: "10px",
                               fontFamily: "monospace",
-                              color: "var(--text-dim)",
-                              backgroundColor: "rgba(255, 255, 255, 0.03)",
+                              color: "#475569",
+                              backgroundColor: "#F1F5F9",
+                              border: "1px solid #E2E8F0",
                               padding: "2px 6px",
-                              borderRadius: "2px",
+                              borderRadius: "3px",
                             }}
                           >
                             {tech}

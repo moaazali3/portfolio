@@ -1,15 +1,12 @@
 "use client";
 
 import React, { useRef } from "react";
-import dynamic from "next/dynamic";
 import BinaryHero from "@/components/BinaryHero";
-
-// Below-the-fold content sections
-const AboutSection = dynamic(() => import("@/components/sections/AboutSection"));
-const ProjectsSection = dynamic(() => import("@/components/sections/ProjectsSection"));
-const ToolsSection = dynamic(() => import("@/components/sections/ToolsSection"));
-const ContactSection = dynamic(() => import("@/components/sections/ContactSection"));
-const Footer = dynamic(() => import("@/components/sections/Footer"));
+import AboutSection from "@/components/sections/AboutSection";
+import ProjectsSection from "@/components/sections/ProjectsSection";
+import ToolsSection from "@/components/sections/ToolsSection";
+import ContactSection from "@/components/sections/ContactSection";
+import Footer from "@/components/sections/Footer";
 
 export default function Home() {
   const projectsRef = useRef<HTMLDivElement | null>(null);

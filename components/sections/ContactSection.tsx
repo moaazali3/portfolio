@@ -90,15 +90,16 @@ export default function ContactSection() {
           <Reveal delay={100}>
             <div
               style={{
-                backgroundColor: "rgba(255, 255, 255, 0.02)",
-                border: "1px solid var(--border-dim)",
-                borderRadius: "4px",
+                backgroundColor: "#F8FAFC",
+                border: "1px solid #E2E8F0",
+                borderRadius: "8px",
                 padding: "clamp(28px, 5vw, 40px)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
                 gap: "24px",
                 height: "100%",
+                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.02)",
               }}
             >
               <div>
@@ -106,7 +107,7 @@ export default function ContactSection() {
                   style={{
                     fontSize: "var(--text-xs)",
                     fontFamily: "monospace",
-                    color: "var(--text-dim)",
+                    color: "#64748B",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
                     display: "block",
@@ -120,7 +121,8 @@ export default function ContactSection() {
                   style={{
                     fontFamily: "var(--font-display)",
                     fontSize: "clamp(20px, 2.5vw, 28px)",
-                    color: "var(--text)",
+                    color: "#0F172A",
+                    fontWeight: 700,
                     textDecoration: "none",
                     wordBreak: "break-all",
                     display: "inline-block",
@@ -140,15 +142,16 @@ export default function ContactSection() {
                     alignItems: "center",
                     gap: "8px",
                     padding: "12px 20px",
-                    backgroundColor: "var(--ember)",
+                    backgroundColor: "#059669",
                     color: "#FFFFFF",
                     fontSize: "var(--text-xs)",
                     fontFamily: "monospace",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
-                    fontWeight: 600,
+                    fontWeight: 700,
                     textDecoration: "none",
-                    borderRadius: "2px",
+                    borderRadius: "4px",
+                    boxShadow: "0 2px 6px rgba(5, 150, 105, 0.2)",
                     transition: "opacity 0.2s",
                   }}
                 >
@@ -165,14 +168,15 @@ export default function ContactSection() {
                     alignItems: "center",
                     gap: "8px",
                     padding: "12px 20px",
-                    backgroundColor: "transparent",
-                    color: copied ? "var(--green-qc)" : "var(--text-dim)",
-                    border: `1px solid ${copied ? "var(--green-qc)" : "var(--border-dim)"}`,
+                    backgroundColor: "#FFFFFF",
+                    color: copied ? "#059669" : "#0F172A",
+                    border: `1px solid ${copied ? "#059669" : "#CBD5E1"}`,
                     fontSize: "var(--text-xs)",
                     fontFamily: "monospace",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
-                    borderRadius: "2px",
+                    fontWeight: 600,
+                    borderRadius: "4px",
                     cursor: "pointer",
                     transition: "border-color 0.2s, color 0.2s",
                   }}
@@ -187,15 +191,16 @@ export default function ContactSection() {
           <Reveal delay={200}>
             <div
               style={{
-                backgroundColor: "rgba(255, 255, 255, 0.02)",
-                border: "1px solid var(--border-dim)",
-                borderRadius: "4px",
+                backgroundColor: "#F8FAFC",
+                border: "1px solid #E2E8F0",
+                borderRadius: "8px",
                 padding: "clamp(28px, 5vw, 40px)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
                 gap: "24px",
                 height: "100%",
+                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.02)",
               }}
             >
               <div>
@@ -223,18 +228,19 @@ export default function ContactSection() {
                       justifyContent: "space-between",
                       alignItems: "center",
                       padding: "12px 16px",
-                      backgroundColor: "rgba(255, 255, 255, 0.02)",
-                      border: "1px solid rgba(255, 255, 255, 0.06)",
-                      borderRadius: "2px",
-                      color: "var(--text)",
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid #E2E8F0",
+                      borderRadius: "4px",
+                      color: "#0F172A",
                       textDecoration: "none",
                       fontSize: "var(--text-sm)",
                       fontFamily: "monospace",
-                      transition: "border-color 0.2s, background-color 0.2s",
+                      fontWeight: 600,
+                      transition: "all 0.2s",
                     }}
                   >
                     <span>GitHub: /moaazali3</span>
-                    <span style={{ color: "var(--text-dim)" }}>↗</span>
+                    <span style={{ color: "#64748B" }}>↗</span>
                   </a>
 
                   <a
@@ -246,18 +252,19 @@ export default function ContactSection() {
                       justifyContent: "space-between",
                       alignItems: "center",
                       padding: "12px 16px",
-                      backgroundColor: "rgba(255, 255, 255, 0.02)",
-                      border: "1px solid rgba(255, 255, 255, 0.06)",
-                      borderRadius: "2px",
-                      color: "var(--text)",
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid #E2E8F0",
+                      borderRadius: "4px",
+                      color: "#0F172A",
                       textDecoration: "none",
                       fontSize: "var(--text-sm)",
                       fontFamily: "monospace",
-                      transition: "border-color 0.2s, background-color 0.2s",
+                      fontWeight: 600,
+                      transition: "all 0.2s",
                     }}
                   >
                     <span>LinkedIn: /in/moaazali</span>
-                    <span style={{ color: "var(--text-dim)" }}>↗</span>
+                    <span style={{ color: "#64748B" }}>↗</span>
                   </a>
                 </div>
               </div>

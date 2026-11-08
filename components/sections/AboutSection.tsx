@@ -73,11 +73,11 @@ export default function AboutSection() {
               <div
                 style={{
                   position: "relative",
-                  borderRadius: "3px",
+                  borderRadius: "8px",
                   overflow: "hidden",
-                  border: "1px solid rgba(255, 106, 31, 0.25)",
-                  backgroundColor: "#121318",
-                  boxShadow: "0 16px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 106, 31, 0.08)",
+                  border: "1px solid #E2E8F0",
+                  backgroundColor: "#F8FAFC",
+                  boxShadow: "0 12px 32px rgba(15, 23, 42, 0.06)",
                 }}
               >
                 {/* Technical Corner Brackets */}
@@ -88,8 +88,8 @@ export default function AboutSection() {
                     left: "8px",
                     width: "12px",
                     height: "12px",
-                    borderTop: "2px solid var(--ember)",
-                    borderLeft: "2px solid var(--ember)",
+                    borderTop: "2px solid var(--accent)",
+                    borderLeft: "2px solid var(--accent)",
                     zIndex: 2,
                     pointerEvents: "none",
                   }}
@@ -101,8 +101,8 @@ export default function AboutSection() {
                     right: "8px",
                     width: "12px",
                     height: "12px",
-                    borderTop: "2px solid var(--ember)",
-                    borderRight: "2px solid var(--ember)",
+                    borderTop: "2px solid var(--accent)",
+                    borderRight: "2px solid var(--accent)",
                     zIndex: 2,
                     pointerEvents: "none",
                   }}
@@ -114,8 +114,8 @@ export default function AboutSection() {
                     left: "8px",
                     width: "12px",
                     height: "12px",
-                    borderBottom: "2px solid var(--ember)",
-                    borderLeft: "2px solid var(--ember)",
+                    borderBottom: "2px solid var(--accent)",
+                    borderLeft: "2px solid var(--accent)",
                     zIndex: 2,
                     pointerEvents: "none",
                   }}
@@ -127,8 +127,8 @@ export default function AboutSection() {
                     right: "8px",
                     width: "12px",
                     height: "12px",
-                    borderBottom: "2px solid var(--ember)",
-                    borderRight: "2px solid var(--ember)",
+                    borderBottom: "2px solid var(--accent)",
+                    borderRight: "2px solid var(--accent)",
                     zIndex: 2,
                     pointerEvents: "none",
                   }}
@@ -140,7 +140,7 @@ export default function AboutSection() {
                     position: "relative",
                     width: "100%",
                     aspectRatio: "3 / 4",
-                    backgroundColor: "#16181F",
+                    backgroundColor: "#F1F5F9",
                   }}
                 >
                   <Image
@@ -152,17 +152,17 @@ export default function AboutSection() {
                     style={{
                       objectFit: "cover",
                       objectPosition: "center top",
-                      filter: "contrast(1.04) saturate(0.96)",
+                      filter: "contrast(1.02) saturate(1.02)",
                     }}
                   />
 
-                  {/* Gradient Vignette for Seamless Edge Fade */}
+                  {/* Clean Contrast Gradient Overlay at Bottom */}
                   <div
                     style={{
                       position: "absolute",
                       inset: 0,
                       background:
-                        "linear-gradient(to top, rgba(11, 11, 13, 0.95) 0%, rgba(11, 11, 13, 0.3) 30%, transparent 60%)",
+                        "linear-gradient(to top, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.15) 35%, transparent 60%)",
                       pointerEvents: "none",
                     }}
                   />
@@ -182,7 +182,7 @@ export default function AboutSection() {
                         fontFamily: "monospace",
                         fontSize: "11px",
                         letterSpacing: "1.5px",
-                        color: "var(--text-dim)",
+                        color: "#94A3B8",
                         textTransform: "uppercase",
                       }}
                     >
@@ -211,20 +211,20 @@ export default function AboutSection() {
                   alignItems: "center",
                   gap: "8px",
                   padding: "8px 14px",
-                  backgroundColor: "rgba(255, 106, 31, 0.05)",
-                  border: "1px solid rgba(255, 106, 31, 0.2)",
-                  borderRadius: "2px",
+                  backgroundColor: "#F0FDF4",
+                  border: "1px solid #BBF7D0",
+                  borderRadius: "6px",
                   width: "100%",
                   justifyContent: "center",
                 }}
               >
                 <span
                   style={{
-                    width: "7px",
-                    height: "7px",
+                    width: "8px",
+                    height: "8px",
                     borderRadius: "50%",
-                    backgroundColor: "var(--green-qc)",
-                    boxShadow: "0 0 10px var(--green-qc)",
+                    backgroundColor: "#16A34A",
+                    boxShadow: "0 0 6px #16A34A",
                     display: "inline-block",
                   }}
                 />
@@ -233,7 +233,8 @@ export default function AboutSection() {
                     fontFamily: "monospace",
                     fontSize: "11px",
                     letterSpacing: "1px",
-                    color: "var(--text)",
+                    color: "#166534",
+                    fontWeight: 600,
                     textTransform: "uppercase",
                   }}
                 >
@@ -342,12 +343,12 @@ export default function AboutSection() {
                       style={{
                         fontSize: "12px",
                         fontFamily: "monospace",
-                        color: "var(--text)",
-                        backgroundColor: "rgba(255, 255, 255, 0.03)",
-                        border: "1px solid var(--border-dim)",
+                        color: "#1E293B",
+                        backgroundColor: "#F8FAFC",
+                        border: "1px solid #E2E8F0",
                         padding: "6px 12px",
-                        borderRadius: "2px",
-                        letterSpacing: "0.5px",
+                        borderRadius: "4px",
+                        letterSpacing: "0.3px",
                         transition: "border-color 0.2s, background-color 0.2s",
                       }}
                     >
@@ -374,12 +375,13 @@ export default function AboutSection() {
                     onMouseEnter={() => playHoverTickSound()}
                     style={{
                       padding: "16px 18px",
-                      backgroundColor: "rgba(255, 255, 255, 0.02)",
-                      border: "1px solid var(--border-dim)",
-                      borderRadius: "2px",
+                      backgroundColor: "#F8FAFC",
+                      border: "1px solid #E2E8F0",
+                      borderRadius: "6px",
                       display: "flex",
                       flexDirection: "column",
                       gap: "6px",
+                      boxShadow: "0 2px 6px rgba(15, 23, 42, 0.02)",
                       transition: "border-color 0.2s, background-color 0.2s",
                     }}
                   >
@@ -388,7 +390,7 @@ export default function AboutSection() {
                         fontFamily: "var(--font-display)",
                         fontSize: "clamp(22px, 2.5vw, 30px)",
                         fontWeight: 700,
-                        color: "var(--ember)",
+                        color: "var(--accent)",
                         lineHeight: 1,
                       }}
                     >
@@ -396,8 +398,8 @@ export default function AboutSection() {
                     </span>
                     <span
                       style={{
-                        fontSize: "10px",
-                        color: "var(--text-dim)",
+                        fontSize: "11px",
+                        color: "#64748B",
                         letterSpacing: "0.8px",
                         textTransform: "uppercase",
                         fontFamily: "monospace",

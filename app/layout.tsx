@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo_Black, Inter } from "next/font/google";
 import "./globals.css";
-import EmberCursor from "@/components/EmberCursor";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollProgress from "@/components/ScrollProgress";
 import TopBar from "@/components/TopBar";
@@ -83,7 +82,6 @@ export default function RootLayout({
         <SmoothScroll>
           <ScrollProgress />
           <TopBar />
-          <EmberCursor />
           {children}
         </SmoothScroll>
       </body>
