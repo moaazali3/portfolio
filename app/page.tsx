@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import EvolutionHero from "@/components/EvolutionHero";
 import HeroSection from "@/components/HeroSection";
 import { ProjectCategory } from "@/content/projects";
 
@@ -98,11 +99,16 @@ export default function Home() {
         position: "relative",
       }}
     >
-      {/* Hero Section: Flat, fast, instant paint with zero 3D dependencies */}
-      <HeroSection
-        selectedCategory={selectedCategory}
-        onSelectCategory={handleSelectCategory}
-        onRequestChange={handleRequestChange}
+      {/* Progressive 4-Era Engineer Evolution Hero */}
+      <EvolutionHero
+        onExploreProjects={() => {
+          if (typeof window !== "undefined") {
+            const projectsEl = document.getElementById("projects");
+            if (projectsEl) {
+              projectsEl.scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        }}
       />
 
       {/* Workshop 3D Interactive Scene: Loaded lazily on idle */}
