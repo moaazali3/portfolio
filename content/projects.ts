@@ -20,6 +20,7 @@ export interface Project {
   link: string;
   description: string;
   techStack: string[];
+  accentColor?: string; // Sampled from the project's primary image
   engine: string;  // Problem solved + hard backend/architectural decisions
   surface: string; // UI/UX design and interaction decisions
   logoSrc?: string;
@@ -77,6 +78,7 @@ export const PROJECTS: Project[] = [
     description:
       "A centralized quality governance platform engineered for 4 sister marketing agencies in Saudi Arabia (Sabaa, Ofuq, Rakeeza, Masar) overseeing 30+ strategic enterprise clients. Automates audit scoring, critical escalation workflows to the CEO, and communication tracking.",
     techStack: ["ASP.NET Core 10", "Clean Architecture", "EF Core", "SQL Server", "React 19", "TypeScript", "SignalR", "Tailwind CSS"],
+    accentColor: "#2D3961",
     engine:
       "4-Layer Clean Architecture with a deterministic 100-point Mathematical Scoring Engine (IQcScoringEngine), automated role-based escalation matrix (CEO, QC Manager, Auditor), PBKDF2-HMAC-SHA512 auth, and real-time SignalR telemetry.",
     surface:
@@ -115,6 +117,7 @@ export const PROJECTS: Project[] = [
     description:
       "A comprehensive web platform engineered for competitive gamers and esports teams. Integrates direct Riot Games APIs (LoL & Valorant), real-time SignalR matchmaking lobbies, a 14-datacenter Ping Radar, and an interactive Gamer Card generator.",
     techStack: ["Next.js 15", "TypeScript", "SignalR", "Riot Games API", "Tailwind CSS", "Zustand", "HTML5 Canvas"],
+    accentColor: "#F36849",
     engine:
       "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and sub-millisecond Ping Radar diagnostics across 14 global data centers.",
     surface:
@@ -169,6 +172,7 @@ export const PROJECTS: Project[] = [
     description:
       "Scouting intelligence engine syncing 600+ Premier League players with fixture difficulty rankings, expected points (xP), price changes, and historical form models.",
     techStack: ["Next.js", "TypeScript", "Python", "FastAPI", "Pandas", "PostgreSQL"],
+    accentColor: "#19D7C1",
     engine:
       "Automated cron-based synchronization of 600+ players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
     surface:
@@ -223,6 +227,7 @@ export const PROJECTS: Project[] = [
     description:
       "Machine learning discovery engine that suggests personalized game titles based on gameplay mechanics, tag weighting, genre clusters, and user sentiment analysis.",
     techStack: ["Python", "Flask", "Scikit-Learn", "React", "TypeScript"],
+    accentColor: "#DF4C66",
     engine:
       "Cosine similarity matrices and vectorized tag embeddings pre-indexed for sub-50ms recommendation responses.",
     surface:

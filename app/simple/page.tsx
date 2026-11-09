@@ -1,7 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   PROJECTS,
   LAB_ITEMS,
@@ -66,13 +65,27 @@ export default function SimplePage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <Image
-            src="/logo-mark.svg"
-            alt="Moaaz Ali emblem"
-            width={28}
-            height={28}
-            priority
-          />
+          <span
+            aria-hidden="true"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "30px",
+              height: "30px",
+              borderRadius: "7px",
+              backgroundColor: "#F0FDF4",
+              border: "1px solid #A7F3D0",
+              fontFamily: "var(--font-display)",
+              fontSize: "11px",
+              fontWeight: 900,
+              letterSpacing: "-0.5px",
+              lineHeight: 1,
+              color: "var(--text)",
+            }}
+          >
+            M<span style={{ color: "var(--accent)" }}>A</span>
+          </span>
           <span
             style={{
               fontFamily: "var(--font-display)",
@@ -118,7 +131,7 @@ export default function SimplePage() {
           }}
         >
           <span>←</span>
-          <span>Switch to 3D Workshop</span>
+          <span>Back to portfolio</span>
         </Link>
       </header>
 
@@ -685,7 +698,7 @@ function ProjectCard({
         border: "1px solid var(--border)",
         borderRadius: "6px",
         padding: "clamp(20px, 3vw, 32px)",
-        boxShadow: "0 4px 16px rgba(0, 0, 0, 0.4)",
+        boxShadow: "0 4px 16px rgba(15, 23, 42, 0.06)",
         display: "flex",
         flexDirection: "column",
         gap: "16px",
@@ -744,7 +757,7 @@ function ProjectCard({
                   fontSize: "10px",
                   fontFamily: "monospace",
                   color: "var(--accent)",
-                  backgroundColor: "rgba(242, 163, 58, 0.12)",
+                  backgroundColor: "rgba(5, 150, 105, 0.12)",
                   border: "1px solid var(--accent)",
                   padding: "2px 8px",
                   borderRadius: "2px",
@@ -896,7 +909,7 @@ function ProjectCard({
                 fontSize: "11px",
                 fontFamily: "monospace",
                 color: "var(--text)",
-                backgroundColor: "rgba(255, 255, 255, 0.04)",
+                backgroundColor: "var(--surface)",
                 border: "1px solid var(--border)",
                 padding: "3px 8px",
                 borderRadius: "3px",

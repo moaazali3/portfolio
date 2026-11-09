@@ -3,7 +3,6 @@
 import React from "react";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
-import Architectural3DCube from "@/components/ui/Architectural3DCube";
 import { ABOUT_CONTENT } from "@/content/projects";
 import { playHoverTickSound } from "@/lib/audio";
 
@@ -40,7 +39,7 @@ export default function AboutSection() {
               gap: "12px",
               fontFamily: "monospace",
               fontSize: "var(--text-xs)",
-              color: "var(--ember)",
+              color: "var(--accent)",
               letterSpacing: "2.5px",
               textTransform: "uppercase",
             }}
@@ -210,7 +209,6 @@ export default function AboutSection() {
                   marginTop: "14px",
                   display: "inline-flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
                   gap: "10px",
                   padding: "8px 14px",
                   backgroundColor: "#F0FDF4",
@@ -243,7 +241,6 @@ export default function AboutSection() {
                     {ABOUT_CONTENT.statusBadge}
                   </span>
                 </div>
-                <Architectural3DCube size="sm" />
               </div>
             </div>
           </Reveal>
@@ -288,7 +285,7 @@ export default function AboutSection() {
                       display: "block",
                       fontSize: "clamp(16px, 2.2vw, 21px)",
                       fontWeight: 400,
-                      color: "var(--ember)",
+                      color: "var(--accent)",
                       marginTop: "8px",
                       letterSpacing: "0.2px",
                       fontFamily: "var(--font-body)",

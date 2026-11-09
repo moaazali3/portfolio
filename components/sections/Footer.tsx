@@ -36,7 +36,7 @@ export default function Footer() {
         <div>
           <span>&copy; {new Date().getFullYear()} Moaaz Ali. All rights reserved.</span>
           <span style={{ margin: "0 8px", opacity: 0.4 }}>|</span>
-          <span style={{ opacity: 0.8 }}>Engineered with Next.js &amp; Three.js</span>
+          <span style={{ opacity: 0.8 }}>Engineered with Next.js &amp; TypeScript</span>
         </div>
 
         <button

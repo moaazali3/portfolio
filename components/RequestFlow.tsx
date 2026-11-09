@@ -180,7 +180,7 @@ export default function RequestFlow({
           <path
             ref={pathRef}
             d="M 150 0 L 150 76"
-            stroke="var(--ember)"
+            stroke="var(--accent)"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
@@ -192,7 +192,7 @@ export default function RequestFlow({
             cy="0"
             r="3.5"
             fill="var(--lamp)"
-            filter="drop-shadow(0 0 6px var(--ember))"
+            filter="drop-shadow(0 0 6px var(--accent))"
           />
         </svg>
 

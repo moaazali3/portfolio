@@ -11,16 +11,15 @@
   --text: #0F172A;
   --text-dim: #475569;
 
-  /* Accent & Interactive (Emerald Tech & Amber) */
+  /* Accent & Interactive (Emerald Tech) */
   --accent: #059669;
-  --ember: #D97706;
 
   /* Category Specific Colors */
   --web: #2563EB;
   --mobile: #0D9488;
   --data: #4F46E5;
   --live: #16A34A;
-  --lamp: #F59E0B;
+  --lamp: #A7F3D0;
 
   /* Spacing Scale */
   --space-xs: 4px;

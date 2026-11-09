@@ -43,7 +43,7 @@ export default function ScrollProgress() {
         left: 0,
         width: "100%",
         height: "2px",
-        backgroundColor: "var(--ember)",
+        backgroundColor: "var(--accent)",
         zIndex: 10000,
         pointerEvents: "none",
       }}

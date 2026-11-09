@@ -81,7 +81,7 @@ export default function EmberCursor() {
     // Sparks storage (capped at 150)
     const sparks: Spark[] = [];
     const MAX_SPARKS = 150;
-    const sparkColors = ["#FF7A2F", "#FFA043", "#FFE082", "#FF5200"];
+    const sparkColors = ["#059669", "#34D399", "#A7F3D0", "#047857"];
 
     // Helper to spawn a burst of sparks
     const spawnBurst = (x: number, y: number, count = 6) => {
@@ -119,9 +119,9 @@ export default function EmberCursor() {
         yPercent: -50,
         width: 10,
         height: 10,
-        backgroundColor: "#FF7A2F",
+        backgroundColor: "#059669",
         borderRadius: "50%",
-        boxShadow: "0 0 10px #FF7A2F, 0 0 20px rgba(255, 122, 47, 0.6)",
+        boxShadow: "0 0 10px #059669, 0 0 20px rgba(5, 150, 105, 0.6)",
       });
     }
 
@@ -234,9 +234,9 @@ export default function EmberCursor() {
             gsap.to(dotRef.current, {
               width: 80,
               height: 80,
-              backgroundColor: "rgba(255, 122, 47, 0.06)",
-              border: "1.5px solid #FF7A2F",
-              boxShadow: "0 0 20px rgba(255, 122, 47, 0.4), inset 0 0 12px rgba(255, 122, 47, 0.15)",
+              backgroundColor: "rgba(5, 150, 105, 0.06)",
+              border: "1.5px solid #059669",
+              boxShadow: "0 0 20px rgba(5, 150, 105, 0.4), inset 0 0 12px rgba(5, 150, 105, 0.15)",
               duration: 0.3,
               ease: "power2.out",
             });
@@ -248,9 +248,9 @@ export default function EmberCursor() {
             gsap.to(dotRef.current, {
               width: 6,
               height: 6,
-              backgroundColor: "#FF7A2F",
+              backgroundColor: "#059669",
               border: "0px solid transparent",
-              boxShadow: "0 0 8px #FF7A2F, 0 0 14px rgba(255, 122, 47, 0.5)",
+              boxShadow: "0 0 8px #059669, 0 0 14px rgba(5, 150, 105, 0.5)",
               duration: 0.2,
               ease: "power2.out",
             });
@@ -262,9 +262,9 @@ export default function EmberCursor() {
             gsap.to(dotRef.current, {
               width: 10,
               height: 10,
-              backgroundColor: "#FF7A2F",
+              backgroundColor: "#059669",
               border: "0px solid transparent",
-              boxShadow: "0 0 10px #FF7A2F, 0 0 20px rgba(255, 122, 47, 0.6)",
+              boxShadow: "0 0 10px #059669, 0 0 20px rgba(5, 150, 105, 0.6)",
               duration: 0.3,
               ease: "power2.out",
             });
@@ -348,7 +348,7 @@ export default function EmberCursor() {
           ctx.save();
           ctx.globalAlpha = Math.max(0, s.alpha);
           ctx.fillStyle = s.color;
-          ctx.shadowColor = "#FF7A2F";
+          ctx.shadowColor = "#059669";
           ctx.shadowBlur = 6;
           ctx.beginPath();
           ctx.arc(s.x, s.y, Math.max(0.2, s.size * s.alpha), 0, Math.PI * 2);
@@ -425,7 +425,7 @@ export default function EmberCursor() {
           ref={labelRef}
           style={{
             opacity: 0,
-            color: "#FF7A2F",
+            color: "#059669",
             fontSize: "12px",
             fontWeight: 700,
             letterSpacing: "1.5px",

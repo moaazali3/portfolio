@@ -50,13 +50,13 @@ export const PALETTE = {
   border: "#2E2A25",
   text: "#ECE8E1",
   textDim: "#9C958A",
-  accent: "#F2A33A",
-  ember: "#FF7A2F",
-  web: "#F2A33A",
+  accent: "#059669",
+  ember: "#059669",
+  web: "#2563EB",
   mobile: "#4DB6AC",
   data: "#6C9BD2",
   live: "#5FB37C",
-  lamp: "#FFC98A",
+  lamp: "#A7F3D0",
 } as const;
 
 // Distinct accent colors for each flagship project mapped to tokens
@@ -1438,7 +1438,7 @@ export default function WorkshopScene({
   const activeColor =
     activeProject && activeProjectIndex !== null
       ? getProjectAccent(activeProject, activeProjectIndex)
-      : "var(--ember)";
+      : "var(--accent)";
 
   const chevronOpacity = Math.max(0, 0.4 * (1 - uiProgress * 4.5));
 
@@ -1546,7 +1546,7 @@ export default function WorkshopScene({
             left: 0,
             width: "220px",
             backgroundColor: "rgba(23, 21, 18, 0.95)",
-            border: `1px solid ${activeHoverData?.accent || "var(--ember)"}`,
+            border: `1px solid ${activeHoverData?.accent || "var(--accent)"}`,
             borderRadius: "4px",
             padding: "10px 14px",
             textAlign: "left",

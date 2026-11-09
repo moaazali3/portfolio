@@ -4,7 +4,6 @@ import React, { useRef } from "react";
 import Hero from "@/components/Hero";
 import AboutSection from "@/components/sections/AboutSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
-import ToolsSection from "@/components/sections/ToolsSection";
 import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/sections/Footer";
 
@@ -36,15 +35,12 @@ export default function Home() {
       {/* Section 2: About */}
       <AboutSection />
 
-      {/* Section 3: Featured Projects (Detailed Case Studies) */}
-      <div ref={projectsRef} id="projects">
+      {/* Section 3: Selected projects */}
+      <div ref={projectsRef}>
         <ProjectsSection />
       </div>
 
-      {/* Section 4: Capabilities, Tools & Architecture Stack */}
-      <ToolsSection />
-
-      {/* Section 5: Contact & Networks */}
+      {/* Section 4: Contact & networks */}
       <ContactSection />
 
       {/* Footer */}

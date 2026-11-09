@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -11,10 +11,14 @@ import {
 
 export default function TopBar() {
   const [soundActive, setSoundActive] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     setSoundActive(isSoundEnabled());
   }, []);
+
+  // The simple route has its own header; avoid a duplicated fixed bar.
+  if (pathname === "/simple") return null;
 
   const toggleSound = () => {
     const next = !soundActive;
@@ -59,19 +63,29 @@ export default function TopBar() {
           minWidth: 0,
         }}
       >
-        <Image
-          src="/logo-mark.svg"
-          alt="Moaaz Ali Gear Logo"
-          width={32}
-          height={32}
-          priority
+        <span
+          aria-hidden="true"
           style={{
-            display: "block",
-            width: "clamp(26px, 3.5vw, 32px)",
-            height: "clamp(26px, 3.5vw, 32px)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "clamp(28px, 3.5vw, 34px)",
+            height: "clamp(28px, 3.5vw, 34px)",
             flexShrink: 0,
+            borderRadius: "8px",
+            backgroundColor: "#F0FDF4",
+            border: "1px solid #A7F3D0",
+            fontFamily: "var(--font-display)",
+            fontSize: "clamp(11px, 1.5vw, 13px)",
+            fontWeight: 900,
+            letterSpacing: "-0.5px",
+            lineHeight: 1,
+            color: "var(--text)",
+            boxShadow: "0 2px 6px rgba(15, 23, 42, 0.04)",
           }}
-        />
+        >
+          M<span style={{ color: "var(--accent)" }}>A</span>
+        </span>
         <span
           className="brand-text"
           style={{
@@ -131,9 +145,9 @@ export default function TopBar() {
           aria-label={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
           title={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
           style={{
-            background: soundActive ? "rgba(255, 106, 31, 0.12)" : "transparent",
-            color: soundActive ? "var(--ember)" : "var(--text-dim)",
-            border: `1px solid ${soundActive ? "var(--ember)" : "var(--border-dim)"}`,
+            background: soundActive ? "rgba(5, 150, 105, 0.12)" : "transparent",
+            color: soundActive ? "var(--accent)" : "var(--text-dim)",
+            border: `1px solid ${soundActive ? "var(--accent)" : "var(--border-dim)"}`,
             padding: "var(--space-xs) clamp(8px, 1.5vw, var(--space-md))",
             fontSize: "var(--text-xs)",
             letterSpacing: "1px",

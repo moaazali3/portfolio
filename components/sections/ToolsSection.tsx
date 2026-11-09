@@ -73,7 +73,7 @@ export default function ToolsSection() {
                 gap: "12px",
                 fontFamily: "monospace",
                 fontSize: "var(--text-xs)",
-                color: "var(--ember)",
+                color: "var(--accent)",
                 letterSpacing: "2px",
                 textTransform: "uppercase",
               }}

@@ -52,12 +52,12 @@ export default function ContactSection() {
                 gap: "12px",
                 fontFamily: "monospace",
                 fontSize: "var(--text-xs)",
-                color: "var(--ember)",
+                color: "var(--accent)",
                 letterSpacing: "2px",
                 textTransform: "uppercase",
               }}
             >
-              <span>// 04</span>
+              <span>// 03</span>
               <span style={{ color: "var(--text-dim)" }}>:</span>
               <span>GET IN TOUCH</span>
             </div>
