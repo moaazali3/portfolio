@@ -259,6 +259,39 @@ export default function AboutSection() {
                 </div>
               </div>
             </div>
+
+            {/* Education */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+                paddingTop: "14px",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "11px",
+                  letterSpacing: "1.5px",
+                  textTransform: "uppercase",
+                  color: "var(--text-dim)",
+                }}
+              >
+                Education
+              </span>
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "13px",
+                  lineHeight: 1.6,
+                  color: "var(--text)",
+                }}
+              >
+                {ABOUT_CONTENT.education}
+              </span>
+            </div>
           </div>
         </div>
       </div>

@@ -116,6 +116,22 @@ export default function ContactSection() {
                 >
                   {CONTACT_INFO.email}
                 </a>
+                <a
+                  href={`tel:${CONTACT_INFO.phone.replace(/\s+/g, "")}`}
+                  className="text-link"
+                  aria-label={`Call ${CONTACT_INFO.phone}`}
+                  style={{
+                    display: "block",
+                    width: "fit-content",
+                    marginTop: "10px",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "var(--text-sm)",
+                    color: "var(--text-dim)",
+                    letterSpacing: "0.02em",
+                  }}
+                >
+                  {CONTACT_INFO.phone}
+                </a>
               </div>
 
               <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
@@ -236,7 +252,7 @@ export default function ContactSection() {
                       transition: "border-color 0.2s, background-color 0.2s",
                     }}
                   >
-                    <span className="text-link">LinkedIn: /in/moaazali</span>
+                    <span className="text-link">LinkedIn: /in/moaz-ali-ali</span>
                     <span
                       className="arrow"
                       aria-hidden="true"

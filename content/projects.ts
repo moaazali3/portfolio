@@ -44,6 +44,7 @@ export interface AboutContent {
   bioParagraph1: string;
   bioParagraph2: string;
   skillsLine: string;
+  education: string;
   stats: AboutStat[];
 }
 
@@ -62,6 +63,7 @@ export interface LabItem {
 
 export interface ContactInfo {
   email: string;
+  phone: string;
   github: string;
   linkedin: string;
   location: string;
@@ -76,8 +78,8 @@ export const PROJECTS: Project[] = [
     name: "FPL Scout",
     category: "Mobile",
     tagline: "Predictive scouting and analytical decision engine for Fantasy Premier League.",
-    period: "2023",
-    link: "https://github.com/moaazali3",
+    period: "2026",
+    link: "https://fpl-scouts.runasp.net",
     description:
       "An Android app and website for Fantasy Premier League managers. It suggests captains, plans transfers and tracks mini-leagues, using live data from FPL. I built the whole thing: the .NET backend, the database, login, and the Flutter app in Arabic and English.",
     stats: "125 endpoints · 31 screens · 112 automated tests",
@@ -133,8 +135,8 @@ export const PROJECTS: Project[] = [
     name: "Ludova",
     category: "Web",
     tagline: "Next-gen competitive esports suite, real-time LFG & Riot Games API platform.",
-    period: "2023 - 2024",
-    link: "https://github.com/moaazali3",
+    period: "Jun 2026 - Present",
+    link: "https://ludova.runasp.net",
     description:
       "A one-stop site for competitive gamers: live \"looking for group\" rooms, Riot and Steam stats, community tier lists, and shareable player cards. I built the backend, database, login and realtime layer, plus the Next.js interface in Arabic and English.",
     stats: "63 endpoints · 31 pages · 5 external integrations",
@@ -190,8 +192,8 @@ export const PROJECTS: Project[] = [
     name: "Game Recommender",
     category: "Web",
     tagline: "Content-based algorithmic recommendation engine for game discovery.",
-    period: "2023",
-    link: "https://github.com/moaazali3",
+    period: "2026",
+    link: "https://game-recommender.runasp.net",
     description:
       "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the API, the React interface and the Python recommendation services.",
     stats: "20 endpoints · 4 tables · 3 live data sources",
@@ -231,7 +233,7 @@ export const PROJECTS: Project[] = [
     name: "QC.System",
     category: "Web",
     tagline: "Enterprise multi-tenant quality control & automated executive escalation platform.",
-    period: "2024 - Present",
+    period: "Sep 2026 - Present",
     link: "https://github.com/moaazali3",
     description:
       "A quality-control system for a group of marketing companies. A weekly 12-point audit turns into a score, open issues and reports. I built the backend, database, role-based access, and a React interface that updates in real time.",
@@ -289,7 +291,9 @@ export const ABOUT_CONTENT: AboutContent = {
   bioParagraph2:
     "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. In machine learning, I developed Game Recommender to analyze Steam player reviews and deliver bilingual Arabic and English (AR/EN) summaries powered by Groq AI alongside content-based recommendation models.",
   skillsLine:
-    ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • Three.js • SignalR • PostgreSQL • Python",
+    ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • SignalR • Python • Power BI • Docker",
+  education:
+    "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
     { value: "6", label: "projects" },
     { value: "3", label: "live products" },
@@ -430,10 +434,10 @@ export const LAB_ITEMS: LabItem[] = [
     id: "mediconnect",
     title: "MediConnect",
     category: "Mobile",
-    tagline: "Healthcare communication platform connecting doctors, patients, and clinics.",
+    tagline: "Hospital management system for scheduling, patient records, and clinical workflows.",
     description:
-      "Integrated healthcare platform connecting doctors, patients, and clinic labs with electronic health records and scheduling.",
-    techStack: ["React", "Node.js", "Express", "MongoDB", "Socket.io"],
+      "Hospital management system handling doctor scheduling, patient registration, and medical records. Built on an ASP.NET Core backend using Clean Architecture, with a Flutter client for patients and doctors.",
+    techStack: [".NET", "ASP.NET Core", "Flutter", "C#", "Dart"],
     image: {
       src: "/assets/harvest/projects/qc/qc_landing.webp",
       alt: "MediConnect Healthcare Platform",
@@ -460,12 +464,10 @@ export const LAB_ITEMS: LabItem[] = [
  * Contact and profile links
  */
 export const CONTACT_INFO: ContactInfo = {
-  // TODO: Replace with your actual email address
-  email: "moaaz.ali.dev@gmail.com",
-  // TODO: Replace with your actual GitHub profile link
+  email: "moaazali3@gmail.com",
+  phone: "+20 106 705 3948",
   github: "https://github.com/moaazali3",
-  // TODO: Replace with your actual LinkedIn profile link
-  linkedin: "https://linkedin.com/in/moaazali",
-  location: "Cairo, Egypt",
+  linkedin: "https://linkedin.com/in/moaz-ali-ali",
+  location: "10th of Ramadan City, Ash Sharqia, Egypt",
 };
 

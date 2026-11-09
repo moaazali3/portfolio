@@ -404,6 +404,37 @@ export default function SimplePage() {
             <div style={{ fontSize: "13px", fontFamily: "var(--font-mono)", color: "var(--text)" }}>
               {ABOUT_CONTENT.skillsLine}
             </div>
+
+            <div
+              style={{
+                marginTop: "12px",
+                paddingTop: "12px",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontFamily: "var(--font-mono)",
+                  color: "var(--accent)",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  display: "block",
+                  marginBottom: "6px",
+                }}
+              >
+                Education
+              </span>
+              <div
+                style={{
+                  fontSize: "13px",
+                  fontFamily: "var(--font-mono)",
+                  color: "var(--text-dim)",
+                }}
+              >
+                {ABOUT_CONTENT.education}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -653,6 +684,28 @@ export default function SimplePage() {
             >
               <span>LinkedIn ↗</span>
             </a>
+
+            <a
+              href={`tel:${CONTACT_INFO.phone.replace(/\s+/g, "")}`}
+              aria-label={`Call ${CONTACT_INFO.phone}`}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "12px 20px",
+                backgroundColor: "var(--surface)",
+                border: "1px solid var(--border)",
+                color: "var(--text)",
+                borderRadius: "4px",
+                fontSize: "13px",
+                fontFamily: "var(--font-mono)",
+                fontWeight: 600,
+                textDecoration: "none",
+                letterSpacing: "0.5px",
+              }}
+            >
+              <span>Phone: {CONTACT_INFO.phone}</span>
+            </a>
           </div>
 
           <div
@@ -690,6 +743,7 @@ function ProjectCard({
   const isFlagship = "engine" in item;
   const title = "name" in item ? item.name : item.title;
   const link = "link" in item && item.link ? item.link : "https://github.com/moaazali3";
+  const linkLabel = link.includes("github.com") ? "View Source" : "View Live";
 
   return (
     <article
@@ -799,7 +853,7 @@ function ProjectCard({
             paddingBottom: "2px",
           }}
         >
-          <span>View Source ↗</span>
+          <span>{linkLabel} ↗</span>
         </a>
       </div>
 

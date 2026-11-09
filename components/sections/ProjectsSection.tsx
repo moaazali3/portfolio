@@ -125,6 +125,25 @@ export default function ProjectsSection() {
                         </li>
                       ))}
                     </ul>
+
+                    <div className={styles.footer}>
+                      <span className={styles.period}>{project.period}</span>
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${styles.projectLink} link-group`}
+                      >
+                        <span className="text-link">
+                          {project.link.includes("github.com")
+                            ? "View source"
+                            : "View live"}
+                        </span>
+                        <span className="arrow" aria-hidden="true">
+                          ↗
+                        </span>
+                      </a>
+                    </div>
                   </div>
                 </article>
               </div>
