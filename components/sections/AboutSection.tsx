@@ -72,63 +72,8 @@ export default function AboutSection() {
                   overflow: "hidden",
                   border: "1px solid #E2E8F0",
                   backgroundColor: "#F8FAFC",
-                  boxShadow: "0 12px 32px rgba(15, 23, 42, 0.06)",
                 }}
               >
-                {/* Technical Corner Brackets */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "8px",
-                    left: "8px",
-                    width: "12px",
-                    height: "12px",
-                    borderTop: "2px solid var(--accent)",
-                    borderLeft: "2px solid var(--accent)",
-                    zIndex: 2,
-                    pointerEvents: "none",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "8px",
-                    right: "8px",
-                    width: "12px",
-                    height: "12px",
-                    borderTop: "2px solid var(--accent)",
-                    borderRight: "2px solid var(--accent)",
-                    zIndex: 2,
-                    pointerEvents: "none",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: "8px",
-                    left: "8px",
-                    width: "12px",
-                    height: "12px",
-                    borderBottom: "2px solid var(--accent)",
-                    borderLeft: "2px solid var(--accent)",
-                    zIndex: 2,
-                    pointerEvents: "none",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: "8px",
-                    right: "8px",
-                    width: "12px",
-                    height: "12px",
-                    borderBottom: "2px solid var(--accent)",
-                    borderRight: "2px solid var(--accent)",
-                    zIndex: 2,
-                    pointerEvents: "none",
-                  }}
-                />
-
                 {/* Portrait Image Container */}
                 <div
                   style={{

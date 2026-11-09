@@ -281,10 +281,13 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
               <a
                 href="#projects"
-                className={styles.persistentCta}
+                className={`${styles.persistentCta} link-group`}
                 onClick={handleProjectsClick}
               >
-                View projects <span aria-hidden="true">↓</span>
+                <span className="text-link">View projects</span>{" "}
+                <span className="arrow arrow-down" aria-hidden="true">
+                  ↓
+                </span>
               </a>
             </div>
 

@@ -1,20 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Reveal from "@/components/Reveal";
+import CopyButton from "@/components/ui/CopyButton";
 import { CONTACT_INFO } from "@/content/projects";
 
 export default function ContactSection() {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(CONTACT_INFO.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   return (
     <section
       id="contact"
@@ -113,15 +104,14 @@ export default function ContactSection() {
                 </span>
                 <a
                   href={`mailto:${CONTACT_INFO.email}`}
+                  className="text-link"
                   style={{
                     fontFamily: "var(--font-display)",
                     fontSize: "clamp(20px, 2.5vw, 28px)",
                     color: "#0F172A",
                     fontWeight: 700,
-                    textDecoration: "none",
                     wordBreak: "break-all",
                     display: "inline-block",
-                    transition: "color 0.2s",
                   }}
                 >
                   {CONTACT_INFO.email}
@@ -132,6 +122,7 @@ export default function ContactSection() {
                 <a
                   href={`mailto:${CONTACT_INFO.email}`}
                   data-magnetic
+                  className="link-group"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -150,34 +141,13 @@ export default function ContactSection() {
                     transition: "opacity 0.2s",
                   }}
                 >
-                  <span>Compose Mail</span>
-                  <span>↗</span>
+                  <span className="text-link">Compose Mail</span>
+                  <span className="arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </a>
 
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  data-magnetic
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    padding: "12px 20px",
-                    backgroundColor: "#FFFFFF",
-                    color: copied ? "#059669" : "#0F172A",
-                    border: `1px solid ${copied ? "#059669" : "#CBD5E1"}`,
-                    fontSize: "var(--text-xs)",
-                    fontFamily: "var(--font-mono)",
-                    letterSpacing: "1px",
-                    textTransform: "uppercase",
-                    fontWeight: 600,
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    transition: "border-color 0.2s, color 0.2s",
-                  }}
-                >
-                  <span>{copied ? "✓ Copied to clipboard" : "Copy Address"}</span>
-                </button>
+                <CopyButton value={CONTACT_INFO.email} />
               </div>
             </div>
           </div>
@@ -218,6 +188,7 @@ export default function ContactSection() {
                     href={CONTACT_INFO.github}
                     target="_blank"
                     rel="noreferrer"
+                    className="link-group"
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
@@ -231,17 +202,24 @@ export default function ContactSection() {
                       fontSize: "var(--text-sm)",
                       fontFamily: "var(--font-mono)",
                       fontWeight: 600,
-                      transition: "all 0.2s",
+                      transition: "border-color 0.2s, background-color 0.2s",
                     }}
                   >
-                    <span>GitHub: /moaazali3</span>
-                    <span style={{ color: "#64748B" }}>↗</span>
+                    <span className="text-link">GitHub: /moaazali3</span>
+                    <span
+                      className="arrow"
+                      aria-hidden="true"
+                      style={{ color: "#64748B" }}
+                    >
+                      ↗
+                    </span>
                   </a>
 
                   <a
                     href={CONTACT_INFO.linkedin}
                     target="_blank"
                     rel="noreferrer"
+                    className="link-group"
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
@@ -255,11 +233,17 @@ export default function ContactSection() {
                       fontSize: "var(--text-sm)",
                       fontFamily: "var(--font-mono)",
                       fontWeight: 600,
-                      transition: "all 0.2s",
+                      transition: "border-color 0.2s, background-color 0.2s",
                     }}
                   >
-                    <span>LinkedIn: /in/moaazali</span>
-                    <span style={{ color: "#64748B" }}>↗</span>
+                    <span className="text-link">LinkedIn: /in/moaazali</span>
+                    <span
+                      className="arrow"
+                      aria-hidden="true"
+                      style={{ color: "#64748B" }}
+                    >
+                      ↗
+                    </span>
                   </a>
                 </div>
               </div>

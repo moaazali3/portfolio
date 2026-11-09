@@ -20,6 +20,7 @@ export interface Project {
   link: string;
   description: string;
   stats: string;
+  statsHover: string;
   badge?: string;
   techStack: string[];
   accentColor?: string; // Sampled from the project's primary image
@@ -80,6 +81,7 @@ export const PROJECTS: Project[] = [
     description:
       "An Android app and website for Fantasy Premier League managers. It suggests captains, plans transfers and tracks mini-leagues, using live data from FPL. I built the whole thing: the .NET backend, the database, login, and the Flutter app in Arabic and English.",
     stats: "125 endpoints · 31 screens · 112 automated tests",
+    statsHover: "endpoints: 125 · screens: 31 · tests: 112",
     techStack: [".NET", "Flutter", "SQL Server", "FPL API"],
     accentColor: "#19D7C1",
     engine:
@@ -136,6 +138,7 @@ export const PROJECTS: Project[] = [
     description:
       "A one-stop site for competitive gamers: live \"looking for group\" rooms, Riot and Steam stats, community tier lists, and shareable player cards. I built the backend, database, login and realtime layer, plus the Next.js interface in Arabic and English.",
     stats: "63 endpoints · 31 pages · 5 external integrations",
+    statsHover: "endpoints: 63 · pages: 31 · integrations: 5",
     techStack: ["Next.js", ".NET", "SignalR", "SQL Server"],
     accentColor: "#F36849",
     engine:
@@ -192,6 +195,7 @@ export const PROJECTS: Project[] = [
     description:
       "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the API, the React interface and the Python recommendation services.",
     stats: "20 endpoints · 4 tables · 3 live data sources",
+    statsHover: "endpoints: 20 · tables: 4 · live sources: 3",
     techStack: [".NET", "React", "Python", "Groq AI"],
     accentColor: "#DF4C66",
     engine:
@@ -232,6 +236,7 @@ export const PROJECTS: Project[] = [
     description:
       "A quality-control system for a group of marketing companies. A weekly 12-point audit turns into a score, open issues and reports. I built the backend, database, role-based access, and a React interface that updates in real time.",
     stats: "105 endpoints · 7 roles · 25 screens",
+    statsHover: "endpoints: 105 · roles: 7 · screens: 25",
     badge: "Demo screens with mock data",
     techStack: [".NET", "React", "SignalR", "SQL Server"],
     accentColor: "#2D3961",

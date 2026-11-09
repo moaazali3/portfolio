@@ -8,26 +8,50 @@ import styles from "./ProjectsSection.module.css";
 
 const FALLBACK_ACCENT = "#059669";
 
-function StatsLine({ stats, label }: { stats: string; label: string }) {
+function StatsLine({
+  stats,
+  statsHover,
+  label,
+}: {
+  stats: string;
+  statsHover: string;
+  label: string;
+}) {
   return (
     <p className={styles.stats} aria-label={`${label} at a glance`}>
-      {stats.split(" · ").map((part, index) => {
-        const match = part.match(/^([\d.,]+)\s+(.+)$/);
+      <span className={styles.statsDefault}>
+        {stats.split(" · ").map((part, index) => {
+          const match = part.match(/^([\d.,]+)\s+(.+)$/);
 
-        return (
-          <React.Fragment key={part}>
-            {index > 0 ? <span className={styles.statsSeparator}> · </span> : null}
-            {match ? (
-              <>
-                <strong className={styles.statsValue}>{match[1]}</strong>{" "}
-                {match[2]}
-              </>
-            ) : (
-              part
-            )}
-          </React.Fragment>
-        );
-      })}
+          return (
+            <React.Fragment key={part}>
+              {index > 0 ? <span className={styles.statsSeparator}> · </span> : null}
+              {match ? (
+                <>
+                  <strong className={styles.statsValue}>{match[1]}</strong>{" "}
+                  {match[2]}
+                </>
+              ) : (
+                part
+              )}
+            </React.Fragment>
+          );
+        })}
+      </span>
+
+      <span className={styles.statsHover} aria-hidden="true">
+        {statsHover.split(" · ").map((part, index) => {
+          const [key, ...value] = part.split(": ");
+
+          return (
+            <React.Fragment key={part}>
+              {index > 0 ? <span className={styles.statsSeparator}> · </span> : null}
+              <span className={styles.statsKey}>{key}:</span>{" "}
+              <strong className={styles.statsValue}>{value.join(": ")}</strong>
+            </React.Fragment>
+          );
+        })}
+      </span>
     </p>
   );
 }
@@ -85,7 +109,11 @@ export default function ProjectsSection() {
 
                     <p className={styles.description}>{project.description}</p>
 
-                    <StatsLine stats={project.stats} label={project.name} />
+                    <StatsLine
+                      stats={project.stats}
+                      statsHover={project.statsHover}
+                      label={project.name}
+                    />
 
                     <ul
                       className={styles.tags}

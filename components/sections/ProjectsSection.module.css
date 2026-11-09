@@ -129,11 +129,20 @@
 
 .stats {
   display: block;
+  min-height: 1.5em;
   font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.5;
   color: var(--text-dim);
   margin: 0;
+}
+
+.statsHover {
+  display: none;
+}
+
+.statsKey {
+  color: var(--text-dim);
 }
 
 .statsValue {
@@ -172,6 +181,14 @@
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     border-color: var(--accent);
+  }
+
+  .card:hover .statsDefault {
+    display: none;
+  }
+
+  .card:hover .statsHover {
+    display: inline;
   }
 
   .card:hover .tag {

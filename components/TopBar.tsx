@@ -8,14 +8,53 @@ import {
   setSoundEnabled,
   playTokenSelectSound,
 } from "@/lib/audio";
+import styles from "./TopBar.module.css";
+
+const SECTION_TABS = [
+  { id: "about", label: "about.md" },
+  { id: "projects", label: "projects.ts" },
+  { id: "contact", label: "contact.json" },
+] as const;
 
 export default function TopBar() {
   const [soundActive, setSoundActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     setSoundActive(isSoundEnabled());
   }, []);
+
+  // Track which content section crosses the reading line.
+  useEffect(() => {
+    if (pathname === "/simple") return;
+
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * 0.4;
+      let current: string | null = null;
+
+      for (const tab of SECTION_TABS) {
+        const section = document.getElementById(tab.id);
+        if (!section) continue;
+
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= marker && rect.bottom > marker) {
+          current = tab.id;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
+  }, [pathname]);
 
   // The simple route has its own header; avoid a duplicated fixed bar.
   if (pathname === "/simple") return null;
@@ -29,150 +68,91 @@ export default function TopBar() {
     }
   };
 
+  const scrollToTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  const scrollToSection = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    id: string
+  ) => {
+    event.preventDefault();
+    const section = document.getElementById(id);
+    if (!section) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
+    setActiveSection(id);
+    window.history.replaceState(null, "", `#${id}`);
+  };
+
   return (
-    <header
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100%",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "clamp(10px, 2vw, 16px) clamp(12px, 3vw, var(--space-xl))",
-        zIndex: 9990,
-        pointerEvents: "none", // Does not block clicks on the page below
-      }}
-    >
-      {/* Left: Logo mark + Name */}
-      <a
-        href="#"
-        onClick={(e) => {
-          e.preventDefault();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-        data-magnetic
-        aria-label="Scroll to top"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          textDecoration: "none",
-          pointerEvents: "auto",
-          cursor: "pointer",
-          minWidth: 0,
-        }}
-      >
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "clamp(28px, 3.5vw, 34px)",
-            height: "clamp(28px, 3.5vw, 34px)",
-            flexShrink: 0,
-            borderRadius: "8px",
-            backgroundColor: "#F0FDF4",
-            border: "1px solid #A7F3D0",
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(11px, 1.5vw, 13px)",
-            fontWeight: 900,
-            letterSpacing: "-0.5px",
-            lineHeight: 1,
-            color: "var(--text)",
-            boxShadow: "0 2px 6px rgba(15, 23, 42, 0.04)",
-          }}
-        >
-          M<span style={{ color: "var(--accent)" }}>A</span>
-        </span>
-        <span
-          className="brand-text"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(12px, 1.8vw, var(--text-sm))",
-            color: "var(--text)",
-            letterSpacing: "1.5px",
-            textTransform: "uppercase",
-            lineHeight: 1,
-            whiteSpace: "nowrap",
-          }}
-        >
-          Moaaz Ali
-        </span>
-      </a>
-
-      {/* Right: Actions */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "clamp(6px, 1.5vw, var(--space-md))",
-          pointerEvents: "auto",
-          flexShrink: 0,
-        }}
-      >
-        {/* Placeholder button with data-magnetic */}
-        <Link
-          href="/simple"
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <a
+          href="#"
+          onClick={scrollToTop}
           data-magnetic
-          aria-label="Switch to accessible simple version"
-          style={{
-            background: "transparent",
-            color: "var(--text-dim)",
-            border: "1px solid var(--border-dim)",
-            padding: "var(--space-xs) clamp(8px, 1.5vw, var(--space-md))",
-            fontSize: "var(--text-xs)",
-            letterSpacing: "1px",
-            textTransform: "uppercase",
-            borderRadius: "2px",
-            cursor: "pointer",
-            textDecoration: "none",
-            transition: "border-color 0.2s, color 0.2s",
-            whiteSpace: "nowrap",
-            display: "inline-flex",
-            alignItems: "center",
-          }}
+          aria-label="Scroll to top"
+          className={styles.brand}
         >
-          Simple version
-        </Link>
+          <span aria-hidden="true" className={styles.brandMark}>
+            M<span className={styles.brandAccent}>A</span>
+          </span>
+          <span className={styles.brandText}>Moaaz Ali</span>
+        </a>
 
-        {/* Global Sound toggle */}
-        <button
-          type="button"
-          onClick={toggleSound}
-          data-magnetic
-          aria-label={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
-          title={soundActive ? "Mute procedural audio" : "Enable procedural audio"}
-          style={{
-            background: soundActive ? "rgba(5, 150, 105, 0.12)" : "transparent",
-            color: soundActive ? "var(--accent)" : "var(--text-dim)",
-            border: `1px solid ${soundActive ? "var(--accent)" : "var(--border-dim)"}`,
-            padding: "var(--space-xs) clamp(8px, 1.5vw, var(--space-md))",
-            fontSize: "var(--text-xs)",
-            letterSpacing: "1px",
-            textTransform: "uppercase",
-            borderRadius: "2px",
-            cursor: "pointer",
-            transition: "border-color 0.2s, color 0.2s, background-color 0.2s",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span>{soundActive ? "🔊 Sound [On]" : "🔇 Sound [Off]"}</span>
-        </button>
+        <nav className={styles.nav} aria-label="Sections">
+          {SECTION_TABS.map((tab) => {
+            const active = activeSection === tab.id;
+
+            return (
+              <a
+                key={tab.id}
+                href={`#${tab.id}`}
+                onClick={(event) => scrollToSection(event, tab.id)}
+                className={`${styles.tab} ${active ? styles.tabActive : ""}`}
+                aria-current={active ? "location" : undefined}
+              >
+                {tab.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className={styles.actions}>
+          <Link
+            href="/simple"
+            data-magnetic
+            aria-label="Switch to accessible simple version"
+            className={styles.action}
+          >
+            Simple version
+          </Link>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            data-magnetic
+            aria-label={
+              soundActive ? "Mute procedural audio" : "Enable procedural audio"
+            }
+            title={
+              soundActive ? "Mute procedural audio" : "Enable procedural audio"
+            }
+            className={`${styles.action} ${
+              soundActive ? styles.actionActive : ""
+            }`}
+          >
+            <span>{soundActive ? "🔊 Sound [On]" : "🔇 Sound [Off]"}</span>
+          </button>
+        </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 520px) {
-          .brand-text {
-            display: none;
-          }
-        }
-      `}</style>
     </header>
   );
 }
-

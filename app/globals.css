@@ -50,6 +50,108 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display), sans-serif;
 }
 
+/* ================= Shared link treatment ================= */
+
+.text-link {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.text-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms ease;
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+
+.text-link:focus-visible::after,
+.link-group:focus-visible .text-link::after {
+  transform: scaleX(1);
+}
+
+.text-link:focus-visible .arrow,
+.link-group:focus-visible .arrow {
+  transform: translate(2px, -2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .link-group:hover .text-link::after {
+    transform: scaleX(1);
+  }
+
+  .text-link:hover .arrow,
+  .link-group:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .link-group:hover .arrow-down,
+  .text-link:hover .arrow-down {
+    transform: translate(0, 2px);
+  }
+}
+
+/* ================= Buttons ================= */
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Fixed-header offset for in-page section anchors */
+#about,
+#projects,
+#contact {
+  scroll-margin-top: 76px;
+}
+
+@media (max-width: 760px) {
+  #about,
+  #projects,
+  #contact {
+    scroll-margin-top: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-link::after,
+  .arrow {
+    transition: none;
+  }
+
+  .text-link:hover .arrow,
+  .link-group:hover .arrow,
+  .link-group:hover .arrow-down,
+  .text-link:hover .arrow-down {
+    transform: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
 /* Lenis smooth scroll styling */
 html.lenis, html.lenis body {
   height: auto;

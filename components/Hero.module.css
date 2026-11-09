@@ -58,6 +58,9 @@
 }
 
 .persistentCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 3px 0;
   color: #059669;
   font-family: var(--font-body), sans-serif;
@@ -67,17 +70,6 @@
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
-}
-
-.persistentCta:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.persistentCta:focus-visible {
-  outline: 2px solid #059669;
-  outline-offset: 2px;
-  border-radius: 2px;
 }
 
 .browserDot {
@@ -258,7 +250,7 @@
 /* ================= v3: final ================= */
 
 .v3 {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background: #ffffff;
 }
 
 .v3 .portraitWrap {
@@ -354,8 +346,20 @@
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.step:hover {
-  color: #0f172a;
+@media (hover: hover) and (pointer: fine) {
+  .step:hover {
+    color: #0f172a;
+  }
+
+  .stepActive:hover {
+    color: #ffffff;
+  }
+
+  .action:hover {
+    border-color: rgba(5, 150, 105, 0.4);
+    background: rgba(5, 150, 105, 0.06);
+    color: #047857;
+  }
 }
 
 .stepDot {
@@ -367,10 +371,6 @@
 
 .stepActive {
   background: #0f172a;
-  color: #ffffff;
-}
-
-.stepActive:hover {
   color: #ffffff;
 }
 
@@ -387,12 +387,6 @@
   cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease,
     color 0.18s ease;
-}
-
-.action:hover {
-  border-color: rgba(5, 150, 105, 0.4);
-  background: rgba(5, 150, 105, 0.06);
-  color: #047857;
 }
 
 .step:focus-visible,
@@ -510,7 +504,7 @@
 @media (max-width: 900px) {
   .hero {
     align-items: flex-start;
-    padding-top: clamp(76px, 12vh, 92px);
+    padding-top: clamp(96px, 14vh, 112px);
   }
 
   .shell {
