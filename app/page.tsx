@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import BinaryHero from "@/components/BinaryHero";
+import Hero from "@/components/Hero";
 import AboutSection from "@/components/sections/AboutSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import ToolsSection from "@/components/sections/ToolsSection";
@@ -30,8 +30,8 @@ export default function Home() {
         position: "relative",
       }}
     >
-      {/* Binary Stream Assembly Hero (Light Mode) */}
-      <BinaryHero onExploreProjects={handleExploreProjects} />
+      {/* Before/after hero: the intro is refined in place. */}
+      <Hero onExploreProjects={handleExploreProjects} />
 
       {/* Section 2: About */}
       <AboutSection />
