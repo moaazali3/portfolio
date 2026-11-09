@@ -15,6 +15,7 @@ const STAGES = [
   {
     label: "v1",
     code: `<main>
+  <h1>MOAAZ ALI</h1>
   <img
     src="/moaaz_portrait.jpg"
     alt="Moaaz Ali"
@@ -22,7 +23,6 @@ const STAGES = [
     height="120"
   />
   <p>Software Engineer</p>
-  <h1>MOAAZ ALI</h1>
   <p>I build the whole product, from the engine to the surface.</p>
   <a href="#projects">View projects ↓</a>
 </main>`,
@@ -56,13 +56,13 @@ const STAGES = [
     code: `export function Hero() {
   return (
     <section className="hero">
+      <h1 className="hero__name">MOAAZ ALI</h1>
       <img
         className="hero__portrait"
         src="/moaaz_portrait.jpg"
         alt="Moaaz Ali"
       />
       <p className="hero__role">Software Engineer</p>
-      <h1 className="hero__name">MOAAZ ALI</h1>
       <p className="hero__tagline">
         I build the whole product, from the engine to the surface.
       </p>
@@ -75,11 +75,28 @@ const STAGES = [
   },
 ] as const;
 
-// Nominal total: 1.10s + 0.25s + 1.70s + 0.30s + 1.80s + 0.30s = 5.45s
+function endOf(code: string, startMarker: string, endMarker: string): number {
+  const start = code.indexOf(startMarker);
+  if (start === -1) return Number.POSITIVE_INFINITY;
+
+  const end = code.indexOf(endMarker, start);
+  return end === -1 ? Number.POSITIVE_INFINITY : end + endMarker.length;
+}
+
+// The preview is built from the same characters the code panel is typing.
+const V1_REVEAL = {
+  name: endOf(STAGES[0].code, "<h1>", "</h1>"),
+  photo: endOf(STAGES[0].code, "<img", "/>"),
+  title: endOf(STAGES[0].code, "<p>Software Engineer", "</p>"),
+  tagline: endOf(STAGES[0].code, "<p>I build", "</p>"),
+  cta: endOf(STAGES[0].code, '<a href="#projects"', "</a>"),
+} as const;
+
+// Nominal total: 1.80s + 0.25s + 1.40s + 0.25s + 1.50s + 0.30s = 5.50s
 const TIMING = [
-  { type: 1100, hold: 250 },
-  { type: 1700, hold: 300 },
-  { type: 1800, hold: 300 },
+  { type: 1800, hold: 250 },
+  { type: 1400, hold: 250 },
+  { type: 1500, hold: 300 },
 ] as const;
 
 const useIsomorphicLayoutEffect =
@@ -96,6 +113,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [auto, setAuto] = useState(true);
   const [complete, setComplete] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [motionReady, setMotionReady] = useState(false);
 
   const codeRef = useRef<HTMLPreElement | null>(null);
 
@@ -113,6 +131,8 @@ export default function Hero({ onExploreProjects }: HeroProps) {
         setProgress(1);
         setTypedCode(STAGES[2].code);
       }
+
+      setMotionReady(true);
     };
 
     applyPreference();
@@ -123,7 +143,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
   // Type the current version, then advance on its own until v3.
   useEffect(() => {
-    if (!auto || reducedMotion) return;
+    if (!motionReady || !auto || reducedMotion) return;
 
     const fullCode = STAGES[stage].code;
     const timing = TIMING[stage];
@@ -132,6 +152,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     let holdTimer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
     const startedAt = performance.now();
+
+    // Show the first character immediately; do not wait for a timer or delay.
+    setTypedCode(fullCode.slice(0, 1));
 
     const tick = (now: number) => {
       if (cancelled) return;
@@ -167,7 +190,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       cancelAnimationFrame(frame);
       if (holdTimer) clearTimeout(holdTimer);
     };
-  }, [auto, reducedMotion, stage]);
+  }, [auto, motionReady, reducedMotion, stage]);
 
   // Keep the newest code in view while it is being written.
   useEffect(() => {
@@ -232,6 +255,18 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     .filter(Boolean)
     .join(" ");
 
+  // v1 is built from the code characters. v2/v3 keep every element visible.
+  const visibleCharacters =
+    stage === 0 ? typedCode.length : Number.POSITIVE_INFINITY;
+  const showName = visibleCharacters >= V1_REVEAL.name;
+  const showPhoto = visibleCharacters >= V1_REVEAL.photo;
+  const showTitle = visibleCharacters >= V1_REVEAL.title;
+  const showTagline = visibleCharacters >= V1_REVEAL.tagline;
+  const showCta = visibleCharacters >= V1_REVEAL.cta;
+
+  const revealClassName = (visible: boolean) =>
+    [styles.reveal, visible && styles.revealed].filter(Boolean).join(" ");
+
   const isTyping = auto && !reducedMotion && progress < 1;
 
   return (
@@ -243,15 +278,36 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       <div className={styles.shell}>
         <div className={styles.stageColumn}>
           <div className={styles.browser}>
-            <div className={styles.browserBar} aria-hidden="true">
-              <span className={styles.browserDot} />
-              <span className={styles.browserDot} />
-              <span className={styles.browserDotAccent} />
+            <div className={styles.browserBar}>
+              <div className={styles.browserDots} aria-hidden="true">
+                <span className={styles.browserDot} />
+                <span className={styles.browserDot} />
+                <span className={styles.browserDotAccent} />
+              </div>
+
+              <a
+                href="#projects"
+                className={styles.persistentCta}
+                onClick={handleProjectsClick}
+              >
+                View projects <span aria-hidden="true">↓</span>
+              </a>
             </div>
 
             <div className={styles.viewport}>
               <div className={pageClassName} data-stage={stage}>
-                <div className={styles.portraitWrap}>
+                <h1
+                  id="hero-name"
+                  className={`${styles.name} ${revealClassName(showName)}`}
+                >
+                  MOAAZ ALI
+                </h1>
+
+                <div
+                  className={`${styles.portraitWrap} ${revealClassName(
+                    showPhoto
+                  )}`}
+                >
                   <Image
                     src="/moaaz_portrait.jpg"
                     alt="Moaaz Ali"
@@ -263,19 +319,21 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                   />
                 </div>
 
-                <div className={styles.identity}>
-                  <p className={styles.role}>Software Engineer</p>
-                  <h1 id="hero-name" className={styles.name}>
-                    MOAAZ ALI
-                  </h1>
-                  <p className={styles.tagline}>
-                    I build the whole product, from the engine to the surface.
-                  </p>
-                </div>
+                <p className={`${styles.role} ${revealClassName(showTitle)}`}>
+                  Software Engineer
+                </p>
+
+                <p
+                  className={`${styles.tagline} ${revealClassName(
+                    showTagline
+                  )}`}
+                >
+                  I build the whole product, from the engine to the surface.
+                </p>
 
                 <a
                   href="#projects"
-                  className={styles.cta}
+                  className={`${styles.cta} ${revealClassName(showCta)}`}
                   onClick={handleProjectsClick}
                 >
                   View projects <span aria-hidden="true">↓</span>

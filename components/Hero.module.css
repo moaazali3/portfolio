@@ -56,11 +56,41 @@
 .browserBar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
   height: 38px;
   padding: 0 16px;
   background: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
+}
+
+.browserDots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.persistentCta {
+  padding: 3px 0;
+  color: #059669;
+  font-family: var(--font-body), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.persistentCta:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.persistentCta:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .browserDot {
@@ -124,10 +154,6 @@
     border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
-.page .identity {
-  display: block;
-}
-
 .page .role {
   margin: 1em 0;
   color: #000000;
@@ -176,6 +202,20 @@
   cursor: pointer;
 }
 
+/* Elements are revealed by the typed-code length, never by a separate timer. */
+.reveal {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.revealed {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
 /* ================= v2: styled ================= */
 
 .v2 {
@@ -222,6 +262,7 @@
 }
 
 .v2Layout .portraitWrap {
+  order: 0;
   margin: 0 0 22px;
 }
 
@@ -230,6 +271,22 @@
   height: 120px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
+}
+
+.v2Layout .role {
+  order: 1;
+}
+
+.v2Layout .name {
+  order: 2;
+}
+
+.v2Layout .tagline {
+  order: 3;
+}
+
+.v2Layout .cta {
+  order: 4;
 }
 
 .v2Cta .cta {
