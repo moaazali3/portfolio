@@ -77,12 +77,6 @@
     transform 200ms ease;
 }
 
-.imageLink {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
 .imageWrap {
   position: relative;
   display: block;
@@ -124,32 +118,42 @@
   margin: 0;
 }
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.badge {
   font-family: monospace;
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
-  transition:
-    color 200ms ease,
-    border-color 200ms ease;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.4px;
+  color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  background-color: color-mix(in srgb, var(--accent) 10%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
 }
 
 .description {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   font-size: 14px;
   line-height: 1.6;
   color: var(--text-dim);
   margin: 0;
+}
+
+.stats {
+  display: block;
+  font-family: monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.statsValue {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.statsSeparator {
+  color: var(--text-dim);
 }
 
 .tags {
@@ -175,17 +179,6 @@
     border-color 200ms ease;
 }
 
-.link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-.imageLink:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -4px;
-}
-
 /* Hover only on devices with a precise pointer. Touch taps never leave a stuck state. */
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
@@ -199,12 +192,6 @@
 
   .card:hover .image {
     transform: scale(1.02);
-  }
-
-  .card:hover .link {
-    color: var(--text);
-    color: color-mix(in srgb, var(--accent) 62%, var(--text));
-    border-color: var(--accent);
   }
 
   .card:hover .tag {
@@ -225,7 +212,6 @@
 @media (prefers-reduced-motion: reduce) {
   .card,
   .image,
-  .link,
   .tag {
     transition: none;
   }

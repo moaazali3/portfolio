@@ -19,6 +19,8 @@ export interface Project {
   period: string;
   link: string;
   description: string;
+  stats: string;
+  badge?: string;
   techStack: string[];
   accentColor?: string; // Sampled from the project's primary image
   engine: string;  // Problem solved + hard backend/architectural decisions
@@ -69,100 +71,6 @@ export interface ContactInfo {
  */
 export const PROJECTS: Project[] = [
   {
-    id: "qc-system",
-    name: "QC.System",
-    category: "Web",
-    tagline: "Enterprise multi-tenant quality control & automated executive escalation platform.",
-    period: "2024 - Present",
-    link: "https://github.com/moaazali3",
-    description:
-      "A centralized quality governance platform engineered for 4 sister marketing agencies in Saudi Arabia (Sabaa, Ofuq, Rakeeza, Masar) overseeing 30+ strategic enterprise clients. Automates audit scoring, critical escalation workflows to the CEO, and communication tracking.",
-    techStack: ["ASP.NET Core 10", "Clean Architecture", "EF Core", "SQL Server", "React 19", "TypeScript", "SignalR", "Tailwind CSS"],
-    accentColor: "#2D3961",
-    engine:
-      "4-Layer Clean Architecture with a deterministic 100-point Mathematical Scoring Engine (IQcScoringEngine), automated role-based escalation matrix (CEO, QC Manager, Auditor), PBKDF2-HMAC-SHA512 auth, and real-time SignalR telemetry.",
-    surface:
-      "High-density multi-tenant command dashboard, live critical escalation banners, interactive 12-axis audit forms, and automated Arabic/English executive PDF reporting.",
-    primaryImage: {
-      src: "/assets/harvest/projects/qc/qc_homepage.webp",
-      alt: "QC.System Real-Time Enterprise Quality Control Dashboard",
-      caption: "Executive Portal & Multi-Agency Quality Telemetry",
-      isPrimary: true,
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/qc/qc_homepage.webp",
-        alt: "QC.System Multi-Tenant Dashboard",
-        caption: "Multi-Agency Health Index & Client Portfolio",
-      },
-      {
-        src: "/assets/harvest/projects/qc/qc_landing.webp",
-        alt: "QC.System Portal Architecture",
-        caption: "Agency Switcher & Multi-Station Auditing",
-      },
-      {
-        src: "/assets/harvest/projects/qc/qc_login.webp",
-        alt: "Enterprise Authentication Interface",
-        caption: "Role-Based Access Control Terminal (RBAC)",
-      },
-    ],
-  },
-  {
-    id: "ludova",
-    name: "Ludova",
-    category: "Web",
-    tagline: "Next-gen competitive esports suite, real-time LFG & Riot Games API platform.",
-    period: "2023 - 2024",
-    link: "https://github.com/moaazali3",
-    description:
-      "A comprehensive web platform engineered for competitive gamers and esports teams. Integrates direct Riot Games APIs (LoL & Valorant), real-time SignalR matchmaking lobbies, a 14-datacenter Ping Radar, and an interactive Gamer Card generator.",
-    techStack: ["Next.js 15", "TypeScript", "SignalR", "Riot Games API", "Tailwind CSS", "Zustand", "HTML5 Canvas"],
-    accentColor: "#F36849",
-    engine:
-      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and sub-millisecond Ping Radar diagnostics across 14 global data centers.",
-    surface:
-      "Bilingual esports command center (AR/EN with full RTL/LTR support), interactive Gamer Card customizer (2.5x high-res PNG export), live Crosshair editor, and single-elimination tournament bracket engine.",
-    logoSrc: "/assets/harvest/brand/ludova_logo.webp",
-    primaryImage: {
-      src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
-      alt: "Ludova Social Gaming Hub & Community Analytics Platform",
-      caption: "Interactive Hub Landing & Community Portal",
-      isPrimary: true,
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
-        alt: "Ludova Official Landing Portal",
-        caption: "Hub Experience & Active Sessions",
-      },
-      {
-        src: "/assets/harvest/projects/ludova/gamercard.webp",
-        alt: "Dynamic Gamer Card Generator",
-        caption: "Custom Shareable Player Identity Card",
-      },
-      {
-        src: "/assets/harvest/projects/ludova/tier_list_full.webp",
-        alt: "Competitive Tier List Matrix",
-        caption: "Live Meta Tier List Visualizer",
-      },
-      {
-        src: "/assets/harvest/projects/ludova/lol_guide.webp",
-        alt: "Real-Time Game Guide & Itemization",
-        caption: "In-Game Tactical Guide Dashboard",
-      },
-      {
-        src: "/assets/harvest/projects/ludova/ping_tester.webp",
-        alt: "Low-Latency Network Diagnostic Tool",
-        caption: "Multi-Region Network Latency Tester",
-      },
-      {
-        src: "/assets/harvest/projects/ludova/aim_trainer.webp",
-        alt: "WebGL Micro Aim Trainer",
-        caption: "Canvas-Driven Micro Aim Calibration",
-      },
-    ],
-  },
-  {
     id: "fpl-scout",
     name: "FPL Scout",
     category: "Mobile",
@@ -170,8 +78,9 @@ export const PROJECTS: Project[] = [
     period: "2023",
     link: "https://github.com/moaazali3",
     description:
-      "Scouting intelligence engine syncing 600+ Premier League players with fixture difficulty rankings, expected points (xP), price changes, and historical form models.",
-    techStack: ["Next.js", "TypeScript", "Python", "FastAPI", "Pandas", "PostgreSQL"],
+      "An Android app and website for Fantasy Premier League managers. It suggests captains, plans transfers and tracks mini-leagues, using live data from FPL. I built the whole thing: the .NET backend, the database, login, and the Flutter app in Arabic and English.",
+    stats: "125 endpoints · 31 screens · 112 automated tests",
+    techStack: [".NET", "Flutter", "SQL Server", "FPL API"],
     accentColor: "#19D7C1",
     engine:
       "Automated cron-based synchronization of 600+ players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
@@ -218,6 +127,62 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "ludova",
+    name: "Ludova",
+    category: "Web",
+    tagline: "Next-gen competitive esports suite, real-time LFG & Riot Games API platform.",
+    period: "2023 - 2024",
+    link: "https://github.com/moaazali3",
+    description:
+      "A one-stop site for competitive gamers: live \"looking for group\" rooms, Riot and Steam stats, community tier lists, and shareable player cards. I built the backend, database, login and realtime layer, plus the Next.js interface in Arabic and English.",
+    stats: "63 endpoints · 31 pages · 5 external integrations",
+    techStack: ["Next.js", ".NET", "SignalR", "SQL Server"],
+    accentColor: "#F36849",
+    engine:
+      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and sub-millisecond Ping Radar diagnostics across 14 global data centers.",
+    surface:
+      "Bilingual esports command center (AR/EN with full RTL/LTR support), interactive Gamer Card customizer (2.5x high-res PNG export), live Crosshair editor, and single-elimination tournament bracket engine.",
+    logoSrc: "/assets/harvest/brand/ludova_logo.webp",
+    primaryImage: {
+      src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
+      alt: "Ludova Social Gaming Hub & Community Analytics Platform",
+      caption: "Interactive Hub Landing & Community Portal",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
+        alt: "Ludova Official Landing Portal",
+        caption: "Hub Experience & Active Sessions",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/gamercard.webp",
+        alt: "Dynamic Gamer Card Generator",
+        caption: "Custom Shareable Player Identity Card",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/tier_list_full.webp",
+        alt: "Competitive Tier List Matrix",
+        caption: "Live Meta Tier List Visualizer",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/lol_guide.webp",
+        alt: "Real-Time Game Guide & Itemization",
+        caption: "In-Game Tactical Guide Dashboard",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/ping_tester.webp",
+        alt: "Low-Latency Network Diagnostic Tool",
+        caption: "Multi-Region Network Latency Tester",
+      },
+      {
+        src: "/assets/harvest/projects/ludova/aim_trainer.webp",
+        alt: "WebGL Micro Aim Trainer",
+        caption: "Canvas-Driven Micro Aim Calibration",
+      },
+    ],
+  },
+  {
     id: "game-recommender",
     name: "Game Recommender",
     category: "Web",
@@ -225,8 +190,9 @@ export const PROJECTS: Project[] = [
     period: "2023",
     link: "https://github.com/moaazali3",
     description:
-      "Machine learning discovery engine that suggests personalized game titles based on gameplay mechanics, tag weighting, genre clusters, and user sentiment analysis.",
-    techStack: ["Python", "Flask", "Scikit-Learn", "React", "TypeScript"],
+      "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the API, the React interface and the Python recommendation services.",
+    stats: "20 endpoints · 4 tables · 3 live data sources",
+    techStack: [".NET", "React", "Python", "Groq AI"],
     accentColor: "#DF4C66",
     engine:
       "Cosine similarity matrices and vectorized tag embeddings pre-indexed for sub-50ms recommendation responses.",
@@ -253,6 +219,47 @@ export const PROJECTS: Project[] = [
         src: "/assets/harvest/projects/recommender/game_rec_ai_2.webp",
         alt: "Contextual Game Match Scoring",
         caption: "Personalized Discovery Recommendations",
+      },
+    ],
+  },
+  {
+    id: "qc-system",
+    name: "QC.System",
+    category: "Web",
+    tagline: "Enterprise multi-tenant quality control & automated executive escalation platform.",
+    period: "2024 - Present",
+    link: "https://github.com/moaazali3",
+    description:
+      "A quality-control system for a group of marketing companies. A weekly 12-point audit turns into a score, open issues and reports. I built the backend, database, role-based access, and a React interface that updates in real time.",
+    stats: "105 endpoints · 7 roles · 25 screens",
+    badge: "Demo screens with mock data",
+    techStack: [".NET", "React", "SignalR", "SQL Server"],
+    accentColor: "#2D3961",
+    engine:
+      "4-Layer Clean Architecture with a deterministic 100-point Mathematical Scoring Engine (IQcScoringEngine), automated role-based escalation matrix (CEO, QC Manager, Auditor), PBKDF2-HMAC-SHA512 auth, and real-time SignalR telemetry.",
+    surface:
+      "High-density multi-tenant command dashboard, live critical escalation banners, interactive 12-axis audit forms, and automated Arabic/English executive PDF reporting.",
+    primaryImage: {
+      src: "/assets/harvest/projects/qc/qc_homepage.webp",
+      alt: "QC.System Real-Time Enterprise Quality Control Dashboard",
+      caption: "Executive Portal & Multi-Agency Quality Telemetry",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/qc/qc_homepage.webp",
+        alt: "QC.System Multi-Tenant Dashboard",
+        caption: "Multi-Agency Health Index & Client Portfolio",
+      },
+      {
+        src: "/assets/harvest/projects/qc/qc_landing.webp",
+        alt: "QC.System Portal Architecture",
+        caption: "Agency Switcher & Multi-Station Auditing",
+      },
+      {
+        src: "/assets/harvest/projects/qc/qc_login.webp",
+        alt: "Enterprise Authentication Interface",
+        caption: "Role-Based Access Control Terminal (RBAC)",
       },
     ],
   },

@@ -8,6 +8,30 @@ import styles from "./ProjectsSection.module.css";
 
 const FALLBACK_ACCENT = "#059669";
 
+function StatsLine({ stats, label }: { stats: string; label: string }) {
+  return (
+    <p className={styles.stats} aria-label={`${label} at a glance`}>
+      {stats.split(" · ").map((part, index) => {
+        const match = part.match(/^([\d.,]+)\s+(.+)$/);
+
+        return (
+          <React.Fragment key={part}>
+            {index > 0 ? <span className={styles.statsSeparator}> · </span> : null}
+            {match ? (
+              <>
+                <strong className={styles.statsValue}>{match[1]}</strong>{" "}
+                {match[2]}
+              </>
+            ) : (
+              part
+            )}
+          </React.Fragment>
+        );
+      })}
+    </p>
+  );
+}
+
 export default function ProjectsSection() {
   return (
     <section
@@ -47,38 +71,27 @@ export default function ProjectsSection() {
                   className={styles.card}
                   style={{ "--accent": accent } as React.CSSProperties}
                 >
-                  <a
-                    className={styles.imageLink}
-                    href={project.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${project.name} project`}
-                  >
-                    <span className={styles.imageWrap}>
-                      <Image
-                        src={project.primaryImage.src}
-                        alt={project.primaryImage.alt}
-                        fill
-                        sizes="(max-width: 720px) 100vw, (max-width: 1140px) 50vw, 540px"
-                        className={styles.image}
-                      />
-                    </span>
-                  </a>
+                  <div className={styles.imageWrap}>
+                    <Image
+                      src={project.primaryImage.src}
+                      alt={project.primaryImage.alt}
+                      fill
+                      sizes="(max-width: 720px) 100vw, (max-width: 1140px) 50vw, 540px"
+                      className={styles.image}
+                    />
+                  </div>
 
                   <div className={styles.body}>
                     <div className={styles.titleRow}>
                       <h3 className={styles.title}>{project.name}</h3>
-                      <a
-                        className={styles.link}
-                        href={project.link}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        View project <span aria-hidden="true">↗</span>
-                      </a>
+                      {project.badge ? (
+                        <span className={styles.badge}>{project.badge}</span>
+                      ) : null}
                     </div>
 
                     <p className={styles.description}>{project.description}</p>
+
+                    <StatsLine stats={project.stats} label={project.name} />
 
                     <ul
                       className={styles.tags}
