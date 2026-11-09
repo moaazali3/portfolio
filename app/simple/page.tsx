@@ -11,11 +11,11 @@ import {
 } from "@/content/projects";
 
 export const metadata: Metadata = {
-  title: "Moaaz Ali | Software Engineer (.NET Backend & Full-Stack) — Accessible Version",
+  title: "Moaaz Ali | Software Engineer (.NET Backend & Full-Stack) · Accessible Version",
   description:
     "Fast, accessible portfolio of Moaaz Ali. Software Engineer specializing in .NET backend architectures, Clean Architecture, real-time telemetry, and high-performance full-stack systems.",
   openGraph: {
-    title: "Moaaz Ali — Software Engineer | Accessible Version",
+    title: "Moaaz Ali · Software Engineer | Accessible Version",
     description:
       "Software Engineer. I build the whole product, from the engine to the surface. Projects across .NET, TypeScript, Python, and cloud databases.",
     images: ["/assets/harvest/projects/qc/qc_homepage.webp"],
@@ -99,7 +99,7 @@ export default function SimplePage() {
           <span
             style={{
               fontSize: "10px",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-mono)",
               color: "var(--accent)",
               border: "1px solid var(--accent)",
               padding: "2px 6px",
@@ -121,7 +121,7 @@ export default function SimplePage() {
             color: "var(--accent)",
             textDecoration: "none",
             fontSize: "12px",
-            fontFamily: "monospace",
+            fontFamily: "var(--font-mono)",
             letterSpacing: "1px",
             padding: "8px 14px",
             backgroundColor: "var(--surface)",
@@ -158,7 +158,7 @@ export default function SimplePage() {
               fontSize: "11px",
               letterSpacing: "1px",
               textTransform: "uppercase",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-mono)",
               color: "var(--accent)",
               marginBottom: "16px",
             }}
@@ -228,7 +228,7 @@ export default function SimplePage() {
                 fontSize: "12px",
                 fontWeight: 600,
                 textDecoration: "none",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 letterSpacing: "0.5px",
               }}
             >
@@ -250,7 +250,7 @@ export default function SimplePage() {
                 fontSize: "12px",
                 fontWeight: 600,
                 textDecoration: "none",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 letterSpacing: "0.5px",
               }}
             >
@@ -272,7 +272,7 @@ export default function SimplePage() {
                 fontSize: "12px",
                 fontWeight: 600,
                 textDecoration: "none",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 letterSpacing: "0.5px",
               }}
             >
@@ -294,7 +294,7 @@ export default function SimplePage() {
                 fontSize: "12px",
                 fontWeight: 600,
                 textDecoration: "none",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 letterSpacing: "0.5px",
               }}
             >
@@ -359,7 +359,7 @@ export default function SimplePage() {
                 <div
                   style={{
                     fontSize: "12px",
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     color: "var(--text-dim)",
                     textTransform: "uppercase",
                     letterSpacing: "1px",
@@ -391,7 +391,7 @@ export default function SimplePage() {
             <span
               style={{
                 fontSize: "11px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 color: "var(--accent)",
                 textTransform: "uppercase",
                 letterSpacing: "1px",
@@ -401,7 +401,7 @@ export default function SimplePage() {
             >
               Primary Stack
             </span>
-            <div style={{ fontSize: "13px", fontFamily: "monospace", color: "var(--text)" }}>
+            <div style={{ fontSize: "13px", fontFamily: "var(--font-mono)", color: "var(--text)" }}>
               {ABOUT_CONTENT.skillsLine}
             </div>
           </div>
@@ -598,7 +598,7 @@ export default function SimplePage() {
                 color: "var(--accent)",
                 borderRadius: "4px",
                 fontSize: "13px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 fontWeight: 600,
                 textDecoration: "none",
                 letterSpacing: "0.5px",
@@ -622,7 +622,7 @@ export default function SimplePage() {
                 color: "var(--text)",
                 borderRadius: "4px",
                 fontSize: "13px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 fontWeight: 600,
                 textDecoration: "none",
                 letterSpacing: "0.5px",
@@ -645,7 +645,7 @@ export default function SimplePage() {
                 color: "var(--text)",
                 borderRadius: "4px",
                 fontSize: "13px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 fontWeight: 600,
                 textDecoration: "none",
                 letterSpacing: "0.5px",
@@ -658,7 +658,7 @@ export default function SimplePage() {
           <div
             style={{
               fontSize: "12px",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-mono)",
               color: "var(--text-dim)",
               paddingTop: "24px",
               borderTop: "1px solid var(--border)",
@@ -725,7 +725,7 @@ function ProjectCard({
             <span
               style={{
                 fontSize: "10px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 fontWeight: 700,
                 color: categoryColor,
                 backgroundColor: `${categoryColor}18`,
@@ -743,7 +743,7 @@ function ProjectCard({
               <span
                 style={{
                   fontSize: "11px",
-                  fontFamily: "monospace",
+                  fontFamily: "var(--font-mono)",
                   color: "var(--text-dim)",
                 }}
               >
@@ -755,7 +755,7 @@ function ProjectCard({
               <span
                 style={{
                   fontSize: "10px",
-                  fontFamily: "monospace",
+                  fontFamily: "var(--font-mono)",
                   color: "var(--accent)",
                   backgroundColor: "rgba(5, 150, 105, 0.12)",
                   border: "1px solid var(--accent)",
@@ -791,7 +791,7 @@ function ProjectCard({
             alignItems: "center",
             gap: "4px",
             fontSize: "12px",
-            fontFamily: "monospace",
+            fontFamily: "var(--font-mono)",
             fontWeight: 600,
             color: categoryColor,
             textDecoration: "none",
@@ -840,7 +840,7 @@ function ProjectCard({
             style={{
               display: "block",
               fontSize: "11px",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-mono)",
               color: categoryColor,
               textTransform: "uppercase",
               letterSpacing: "1px",
@@ -870,7 +870,7 @@ function ProjectCard({
             style={{
               display: "block",
               fontSize: "11px",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-mono)",
               color: "var(--text-dim)",
               textTransform: "uppercase",
               letterSpacing: "1px",
@@ -892,7 +892,7 @@ function ProjectCard({
           style={{
             display: "block",
             fontSize: "10px",
-            fontFamily: "monospace",
+            fontFamily: "var(--font-mono)",
             color: "var(--text-dim)",
             textTransform: "uppercase",
             letterSpacing: "1px",
@@ -907,7 +907,7 @@ function ProjectCard({
               key={tech}
               style={{
                 fontSize: "11px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 color: "var(--text)",
                 backgroundColor: "var(--surface)",
                 border: "1px solid var(--border)",

@@ -29,14 +29,14 @@ export default function Footer() {
           gap: "16px",
           fontSize: "var(--text-xs)",
           color: "var(--text-dim)",
-          fontFamily: "monospace",
+          fontFamily: "var(--font-mono)",
           letterSpacing: "0.5px",
         }}
       >
         <div>
           <span>&copy; {new Date().getFullYear()} Moaaz Ali. All rights reserved.</span>
           <span style={{ margin: "0 8px", opacity: 0.4 }}>|</span>
-          <span style={{ opacity: 0.8 }}>Engineered with Next.js &amp; TypeScript</span>
+          <span style={{ opacity: 0.8 }}>Written in Cairo.</span>
         </div>
 
         <button
@@ -50,7 +50,7 @@ export default function Footer() {
             color: "var(--text-dim)",
             padding: "6px 12px",
             fontSize: "var(--text-xs)",
-            fontFamily: "monospace",
+            fontFamily: "var(--font-mono)",
             letterSpacing: "1px",
             textTransform: "uppercase",
             borderRadius: "2px",

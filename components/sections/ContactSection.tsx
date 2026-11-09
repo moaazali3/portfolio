@@ -49,17 +49,12 @@ export default function ContactSection() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "12px",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 fontSize: "var(--text-xs)",
                 color: "var(--accent)",
-                letterSpacing: "2px",
-                textTransform: "uppercase",
               }}
             >
-              <span>// 03</span>
-              <span style={{ color: "var(--text-dim)" }}>:</span>
-              <span>GET IN TOUCH</span>
+              <span>contact.json</span>
             </div>
             <h2
               id="contact-heading"
@@ -87,7 +82,7 @@ export default function ContactSection() {
           }}
         >
           {/* Email Callout Card */}
-          <Reveal delay={100}>
+          <div>
             <div
               style={{
                 backgroundColor: "#F8FAFC",
@@ -106,7 +101,7 @@ export default function ContactSection() {
                 <span
                   style={{
                     fontSize: "var(--text-xs)",
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     color: "#64748B",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
@@ -145,7 +140,7 @@ export default function ContactSection() {
                     backgroundColor: "#059669",
                     color: "#FFFFFF",
                     fontSize: "var(--text-xs)",
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
                     fontWeight: 700,
@@ -172,7 +167,7 @@ export default function ContactSection() {
                     color: copied ? "#059669" : "#0F172A",
                     border: `1px solid ${copied ? "#059669" : "#CBD5E1"}`,
                     fontSize: "var(--text-xs)",
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
                     fontWeight: 600,
@@ -185,10 +180,10 @@ export default function ContactSection() {
                 </button>
               </div>
             </div>
-          </Reveal>
+          </div>
 
           {/* Social Profiles & Coordinates Card */}
-          <Reveal delay={200}>
+          <div>
             <div
               style={{
                 backgroundColor: "#F8FAFC",
@@ -207,7 +202,7 @@ export default function ContactSection() {
                 <span
                   style={{
                     fontSize: "var(--text-xs)",
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     color: "var(--text-dim)",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
@@ -234,7 +229,7 @@ export default function ContactSection() {
                       color: "#0F172A",
                       textDecoration: "none",
                       fontSize: "var(--text-sm)",
-                      fontFamily: "monospace",
+                      fontFamily: "var(--font-mono)",
                       fontWeight: 600,
                       transition: "all 0.2s",
                     }}
@@ -258,7 +253,7 @@ export default function ContactSection() {
                       color: "#0F172A",
                       textDecoration: "none",
                       fontSize: "var(--text-sm)",
-                      fontFamily: "monospace",
+                      fontFamily: "var(--font-mono)",
                       fontWeight: 600,
                       transition: "all 0.2s",
                     }}
@@ -275,7 +270,7 @@ export default function ContactSection() {
                   alignItems: "center",
                   gap: "10px",
                   fontSize: "var(--text-xs)",
-                  fontFamily: "monospace",
+                  fontFamily: "var(--font-mono)",
                   color: "var(--text-dim)",
                   letterSpacing: "0.5px",
                 }}
@@ -285,15 +280,15 @@ export default function ContactSection() {
                     width: "8px",
                     height: "8px",
                     borderRadius: "50%",
-                    backgroundColor: "var(--green-qc)",
-                    boxShadow: "0 0 8px var(--green-qc)",
+                    backgroundColor: "var(--accent)",
+                    boxShadow: "0 0 8px var(--accent)",
                     display: "inline-block",
                   }}
                 />
-                <span>Based in {CONTACT_INFO.location} — Open to Remote &amp; On-site Opportunities</span>
+                <span>Based in {CONTACT_INFO.location} · Open to Remote &amp; On-site Opportunities</span>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

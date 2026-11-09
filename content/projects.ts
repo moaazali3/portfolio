@@ -396,13 +396,13 @@ export const LAB_ITEMS: LabItem[] = [
     award: "Best Project Award - DEPI",
     image: {
       src: "/assets/harvest/projects/sales/sales_dashboard.webp",
-      alt: "Sales Data Analytics Dashboard — Power BI",
+      alt: "Sales Data Analytics Dashboard · Power BI",
       caption: "Power BI · DEPI Best Project award",
     },
     gallery: [
       {
         src: "/assets/harvest/projects/sales/sales_dashboard.webp",
-        alt: "Sales Data Analytics Dashboard — Power BI",
+        alt: "Sales Data Analytics Dashboard · Power BI",
         caption: "Power BI · DEPI Best Project award",
       },
     ],

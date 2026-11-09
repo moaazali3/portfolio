@@ -43,30 +43,24 @@ export default function ProjectsSection() {
         <Reveal>
           <div className={styles.header}>
             <div className={styles.eyebrow}>
-              <span>// 02</span>
-              <span className={styles.eyebrowDivider}>:</span>
-              <span>SELECTED WORK</span>
+              <span>projects.ts</span>
             </div>
             <h2 id="projects-heading" className={styles.heading}>
               Projects
             </h2>
             <p className={styles.subheading}>
-              Production systems designed, built, and shipped end to end.
+              Production systems I designed, built, and shipped myself.
             </p>
           </div>
         </Reveal>
 
         <div className={styles.grid}>
-          {PROJECTS.map((project, idx) => {
+          {PROJECTS.map((project) => {
             // Always provide a safe fallback if a project has no sampled accent.
             const accent = project.accentColor || FALLBACK_ACCENT;
 
             return (
-              <Reveal
-                key={project.id}
-                delay={idx * 80}
-                className={styles.cardCell}
-              >
+              <div key={project.id} className={styles.cardCell}>
                 <article
                   className={styles.card}
                   style={{ "--accent": accent } as React.CSSProperties}
@@ -105,7 +99,7 @@ export default function ProjectsSection() {
                     </ul>
                   </div>
                 </article>
-              </Reveal>
+              </div>
             );
           })}
         </div>

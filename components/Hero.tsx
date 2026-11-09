@@ -89,7 +89,6 @@ const V1_REVEAL = {
   photo: endOf(STAGES[0].code, "<img", "/>"),
   title: endOf(STAGES[0].code, "<p>Software Engineer", "</p>"),
   tagline: endOf(STAGES[0].code, "<p>I build", "</p>"),
-  cta: endOf(STAGES[0].code, '<a href="#projects"', "</a>"),
 } as const;
 
 // Nominal total: 1.80s + 0.25s + 1.40s + 0.25s + 1.50s + 0.30s = 5.50s
@@ -233,11 +232,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const isV2 = stage >= 1;
   const v2Type = stage === 2 || (stage === 1 && progress >= 0.14);
   const v2Layout = stage === 2 || (stage === 1 && progress >= 0.42);
-  const v2Cta = stage === 2 || (stage === 1 && progress >= 0.7);
 
   const v3Photo = stage === 2 && progress >= 0.18;
   const v3Type = stage === 2 && progress >= 0.4;
-  const v3Cta = stage === 2 && progress >= 0.66;
   const v3Done = stage === 2 && progress >= 0.9;
 
   const pageClassName = [
@@ -245,11 +242,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     isV2 && styles.v2,
     v2Type && styles.v2Type,
     v2Layout && styles.v2Layout,
-    v2Cta && styles.v2Cta,
     stage === 2 && styles.v3,
     v3Photo && styles.v3Photo,
     v3Type && styles.v3Type,
-    v3Cta && styles.v3Cta,
     v3Done && styles.v3Done,
   ]
     .filter(Boolean)
@@ -262,7 +257,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const showPhoto = visibleCharacters >= V1_REVEAL.photo;
   const showTitle = visibleCharacters >= V1_REVEAL.title;
   const showTagline = visibleCharacters >= V1_REVEAL.tagline;
-  const showCta = visibleCharacters >= V1_REVEAL.cta;
 
   const revealClassName = (visible: boolean) =>
     [styles.reveal, visible && styles.revealed].filter(Boolean).join(" ");
@@ -330,14 +324,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                 >
                   I build the whole product, from the engine to the surface.
                 </p>
-
-                <a
-                  href="#projects"
-                  className={`${styles.cta} ${revealClassName(showCta)}`}
-                  onClick={handleProjectsClick}
-                >
-                  View projects <span aria-hidden="true">↓</span>
-                </a>
               </div>
             </div>
           </div>

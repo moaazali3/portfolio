@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, Inter } from "next/font/google";
+import { Archivo_Black, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -15,6 +15,12 @@ const archivoBlack = Archivo_Black({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -59,7 +65,7 @@ export const metadata: Metadata = {
         url: "/assets/harvest/projects/qc/qc_homepage.webp",
         width: 1200,
         height: 630,
-        alt: "Moaaz Ali — Systems Builder & Software Engineer",
+        alt: "Moaaz Ali · Systems Builder & Software Engineer",
       },
     ],
   },
@@ -78,7 +84,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${archivoBlack.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${archivoBlack.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <body style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}>
         <SmoothScroll>
           <ScrollProgress />

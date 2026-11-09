@@ -30,23 +30,18 @@ export default function AboutSection() {
           gap: "clamp(40px, 6vw, 64px)",
         }}
       >
-        {/* Section Monospace Header */}
+        {/* Section File Label */}
         <Reveal>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "12px",
-              fontFamily: "monospace",
+              fontFamily: "var(--font-mono)",
               fontSize: "var(--text-xs)",
               color: "var(--accent)",
-              letterSpacing: "2.5px",
-              textTransform: "uppercase",
             }}
           >
-            <span>// 01</span>
-            <span style={{ color: "var(--text-dim)" }}>:</span>
-            <span>ABOUT &amp; SYSTEM ARCHITECT</span>
+            <span>about.md</span>
           </div>
         </Reveal>
 
@@ -60,7 +55,7 @@ export default function AboutSection() {
           }}
         >
           {/* Left Column: Portrait Anchor with Technical Workshop Treatment */}
-          <Reveal delay={80}>
+          <div>
             <div
               style={{
                 position: "relative",
@@ -179,7 +174,7 @@ export default function AboutSection() {
                   >
                     <div
                       style={{
-                        fontFamily: "monospace",
+                        fontFamily: "var(--font-mono)",
                         fontSize: "11px",
                         letterSpacing: "1.5px",
                         color: "#94A3B8",
@@ -202,48 +197,8 @@ export default function AboutSection() {
                   </div>
                 </div>
               </div>
-
-              {/* Status Badge Pill with Architectural 3D Cube */}
-              <div
-                style={{
-                  marginTop: "14px",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "8px 14px",
-                  backgroundColor: "#F0FDF4",
-                  border: "1px solid #BBF7D0",
-                  borderRadius: "8px",
-                  width: "100%",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span
-                    style={{
-                      width: "8px",
-                      height: "8px",
-                      borderRadius: "50%",
-                      backgroundColor: "#16A34A",
-                      boxShadow: "0 0 6px #16A34A",
-                      display: "inline-block",
-                    }}
-                  />
-                  <span
-                    style={{
-                      fontFamily: "monospace",
-                      fontSize: "11px",
-                      letterSpacing: "0.5px",
-                      color: "#166534",
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {ABOUT_CONTENT.statusBadge}
-                  </span>
-                </div>
-              </div>
             </div>
-          </Reveal>
+          </div>
 
           {/* Right Column: Narrative, Core Bio, and Specializations */}
           <div
@@ -258,7 +213,7 @@ export default function AboutSection() {
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <span
                   style={{
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     fontSize: "var(--text-xs)",
                     color: "var(--text-dim)",
                     letterSpacing: "2px",
@@ -298,7 +253,7 @@ export default function AboutSection() {
             </Reveal>
 
             {/* Structured 2-Paragraph Bio */}
-            <Reveal delay={180}>
+            <div>
               <div
                 style={{
                   display: "flex",
@@ -314,14 +269,14 @@ export default function AboutSection() {
                   {ABOUT_CONTENT.bioParagraph2}
                 </p>
               </div>
-            </Reveal>
+            </div>
 
             {/* Skills & Architecture Capabilities Chips */}
-            <Reveal delay={240}>
+            <div>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 <span
                   style={{
-                    fontFamily: "monospace",
+                    fontFamily: "var(--font-mono)",
                     fontSize: "11px",
                     letterSpacing: "1.5px",
                     textTransform: "uppercase",
@@ -343,7 +298,7 @@ export default function AboutSection() {
                       onMouseEnter={() => playHoverTickSound()}
                       style={{
                         fontSize: "12px",
-                        fontFamily: "monospace",
+                        fontFamily: "var(--font-mono)",
                         color: "#1E293B",
                         backgroundColor: "#F8FAFC",
                         border: "1px solid #E2E8F0",
@@ -358,62 +313,7 @@ export default function AboutSection() {
                   ))}
                 </div>
               </div>
-            </Reveal>
-
-            {/* Key Metrics Stats Grid */}
-            <Reveal delay={300}>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
-                  gap: "12px",
-                  marginTop: "var(--space-xs)",
-                }}
-              >
-                {ABOUT_CONTENT.stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    onMouseEnter={() => playHoverTickSound()}
-                    style={{
-                      padding: "16px 18px",
-                      backgroundColor: "#F8FAFC",
-                      border: "1px solid #E2E8F0",
-                      borderRadius: "6px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px",
-                      boxShadow: "0 2px 6px rgba(15, 23, 42, 0.02)",
-                      transition: "border-color 0.2s, background-color 0.2s",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "clamp(22px, 2.5vw, 30px)",
-                        fontWeight: 700,
-                        color: "var(--accent)",
-                        lineHeight: 1,
-                      }}
-                    >
-                      {stat.value}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        color: "#64748B",
-                        letterSpacing: "0.8px",
-                        textTransform: "uppercase",
-                        fontFamily: "monospace",
-                        lineHeight: 1.4,
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {stat.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </div>
