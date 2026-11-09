@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="MZ monogram">
+  <defs>
+    <linearGradient id="mz-mono-m" x1="22" y1="40" x2="62" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E293B" />
+      <stop offset="1" stop-color="#0F172A" />
+    </linearGradient>
+
+    <linearGradient id="mz-mono-z" x1="70" y1="40" x2="106" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10B981" />
+      <stop offset="1" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+
+  <path d="M22 88V40h12l8 34 8-34h12v48z" fill="url(#mz-mono-m)" />
+  <path d="M70 40h36v12l-22 24h22v12H70V76l22-24H70z" fill="url(#mz-mono-z)" />
+
+  <path d="M101 22l1.6 4.4L107 28l-4.4 1.6L101 34l-1.6-4.4L95 28l4.4-1.6z" fill="#059669" />
+</svg>

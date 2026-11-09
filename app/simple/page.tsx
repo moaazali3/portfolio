@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import MZLogo from "@/components/ui/MZLogo";
 import {
   PROJECTS,
   LAB_ITEMS,
@@ -69,22 +70,14 @@ export default function SimplePage() {
             aria-hidden="true"
             style={{
               display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
               width: "30px",
               height: "30px",
               borderRadius: "7px",
-              backgroundColor: "#F0FDF4",
-              border: "1px solid #A7F3D0",
-              fontFamily: "var(--font-display)",
-              fontSize: "11px",
-              fontWeight: 900,
-              letterSpacing: "-0.5px",
-              lineHeight: 1,
-              color: "var(--text)",
+              overflow: "hidden",
+              flexShrink: 0,
             }}
           >
-            M<span style={{ color: "var(--accent)" }}>A</span>
+            <MZLogo />
           </span>
           <span
             style={{

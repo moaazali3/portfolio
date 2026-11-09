@@ -9,6 +9,7 @@ import {
   playTokenSelectSound,
 } from "@/lib/audio";
 import styles from "./TopBar.module.css";
+import MZLogo from "@/components/ui/MZLogo";
 
 const SECTION_TABS = [
   { id: "about", label: "about.md" },
@@ -101,9 +102,7 @@ export default function TopBar() {
           aria-label="Scroll to top"
           className={styles.brand}
         >
-          <span aria-hidden="true" className={styles.brandMark}>
-            M<span className={styles.brandAccent}>A</span>
-          </span>
+          <MZLogo className={styles.brandMark} />
           <span className={styles.brandText}>Moaaz Ali</span>
         </a>
 

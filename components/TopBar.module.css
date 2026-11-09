@@ -35,25 +35,12 @@
 }
 
 .brandMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   flex-shrink: 0;
   width: clamp(28px, 3.5vw, 34px);
   height: clamp(28px, 3.5vw, 34px);
-  border: 1px solid #a7f3d0;
   border-radius: 8px;
-  background-color: #f0fdf4;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(11px, 1.5vw, 13px);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.5px;
-}
-
-.brandAccent {
-  color: var(--accent);
+  overflow: hidden;
 }
 
 .brandText {
