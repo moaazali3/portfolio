@@ -4,7 +4,6 @@ import React from "react";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import { ABOUT_CONTENT } from "@/content/projects";
-import { playHoverTickSound } from "@/lib/audio";
 
 export default function AboutSection() {
   const skillsList = ABOUT_CONTENT.skillsLine.split(" • ");
@@ -240,7 +239,6 @@ export default function AboutSection() {
                   {skillsList.map((skill) => (
                     <span
                       key={skill}
-                      onMouseEnter={() => playHoverTickSound()}
                       style={{
                         fontSize: "12px",
                         fontFamily: "var(--font-mono)",

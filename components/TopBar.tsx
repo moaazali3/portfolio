@@ -3,11 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  isSoundEnabled,
-  setSoundEnabled,
-  playTokenSelectSound,
-} from "@/lib/audio";
 import styles from "./TopBar.module.css";
 import MZLogo from "@/components/ui/MZLogo";
 
@@ -18,13 +13,8 @@ const SECTION_TABS = [
 ] as const;
 
 export default function TopBar() {
-  const [soundActive, setSoundActive] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const pathname = usePathname();
-
-  useEffect(() => {
-    setSoundActive(isSoundEnabled());
-  }, []);
 
   // Track which content section crosses the reading line.
   useEffect(() => {
@@ -59,15 +49,6 @@ export default function TopBar() {
 
   // The simple route has its own header; avoid a duplicated fixed bar.
   if (pathname === "/simple") return null;
-
-  const toggleSound = () => {
-    const next = !soundActive;
-    setSoundActive(next);
-    setSoundEnabled(next);
-    if (next) {
-      playTokenSelectSound();
-    }
-  };
 
   const scrollToTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -133,23 +114,6 @@ export default function TopBar() {
           >
             Simple version
           </Link>
-
-          <button
-            type="button"
-            onClick={toggleSound}
-            data-magnetic
-            aria-label={
-              soundActive ? "Mute procedural audio" : "Enable procedural audio"
-            }
-            title={
-              soundActive ? "Mute procedural audio" : "Enable procedural audio"
-            }
-            className={`${styles.action} ${
-              soundActive ? styles.actionActive : ""
-            }`}
-          >
-            <span>{soundActive ? "🔊 Sound [On]" : "🔇 Sound [Off]"}</span>
-          </button>
         </div>
       </div>
     </header>
