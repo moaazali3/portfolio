@@ -24,7 +24,6 @@ const STAGES = [
   />
   <p>Software Engineer</p>
   <p>I build the whole product, from the engine to the surface.</p>
-  <a href="#projects">View projects ↓</a>
 </main>`,
   },
   {
@@ -44,12 +43,7 @@ const STAGES = [
   line-height: 1; letter-spacing: -0.035em;
 }
 .hero .role { color: #059669; font-weight: 700; }
-.hero .tagline { color: #475569; line-height: 1.6; }
-.hero .cta {
-  padding: 12px 22px; background: #0f172a;
-  color: #ffffff; border-radius: 6px;
-  text-decoration: none;
-}`,
+.hero .tagline { color: #475569; line-height: 1.6; }`,
   },
   {
     label: "v3",
@@ -66,9 +60,6 @@ const STAGES = [
       <p className="hero__tagline">
         I build the whole product, from the engine to the surface.
       </p>
-      <a className="hero__cta" href="#projects">
-        View projects ↓
-      </a>
     </section>
   );
 }`,
