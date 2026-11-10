@@ -4,6 +4,7 @@ import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollProgress from "@/components/ScrollProgress";
 import TopBar from "@/components/TopBar";
+import MotionGate from "@/components/MotionGate";
 
 const archivoBlack = Archivo_Black({
   weight: "400",
@@ -86,9 +87,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${archivoBlack.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var d=document.documentElement;try{if(!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-motion","ready");}}catch(e){d.setAttribute("data-motion","ready");}window.setTimeout(function(){if(!d.hasAttribute("data-motion-mounted")){d.removeAttribute("data-motion");}},6000);})();`,
+          }}
+        />
+        <MotionGate />
         <SmoothScroll>
           <ScrollProgress />
           <TopBar />

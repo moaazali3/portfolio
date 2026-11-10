@@ -1,0 +1,87 @@
+.root {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  vertical-align: top;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Invisible copy reserves the final width and height from the first paint. */
+.sizer {
+  visibility: hidden;
+}
+
+.typing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+  box-sizing: content-box;
+  white-space: nowrap;
+  border-right: 2px solid transparent;
+}
+
+/* Hold the typed label at zero width while JS is active and it is still
+   waiting for its turn. Without the gate (no JS, reduced motion) the base
+   rule above shows the complete label immediately. */
+:global(html[data-motion="ready"]) .root:not([data-in-view="true"]) .typing {
+  width: 0;
+  border-right-color: var(--accent);
+}
+
+.root[data-in-view="true"] .typing {
+  border-right-color: var(--accent);
+  animation:
+    type var(--type-duration) steps(var(--chars), end) forwards,
+    cursor-blink 800ms steps(1, end) var(--type-duration) 3 forwards;
+}
+
+@keyframes type {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+/* One iteration = one blink. Three iterations, then the cursor stays gone. */
+@keyframes cursor-blink {
+  0%,
+  49% {
+    border-right-color: var(--accent);
+  }
+
+  50%,
+  100% {
+    border-right-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-in-view="true"] .typing {
+    animation: none;
+    width: 100%;
+    border-right-color: transparent;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Reveal from "@/components/Reveal";
+import TypedHeading from "@/components/ui/TypedHeading";
 import CopyButton from "@/components/ui/CopyButton";
 import { CONTACT_INFO } from "@/content/projects";
 
@@ -28,40 +28,28 @@ export default function ContactSection() {
         }}
       >
         {/* Section Header */}
-        <Reveal>
-          <div
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+        >
+          <TypedHeading text="contact.json" />
+          <h2
+            id="contact-heading"
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(28px, 4vw, 44px)",
+              fontWeight: 600,
+              color: "var(--text)",
+              letterSpacing: "-0.5px",
+              lineHeight: 1.15,
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--text-xs)",
-                color: "var(--accent)",
-              }}
-            >
-              <span>contact.json</span>
-            </div>
-            <h2
-              id="contact-heading"
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(28px, 4vw, 44px)",
-                fontWeight: 600,
-                color: "var(--text)",
-                letterSpacing: "-0.5px",
-                lineHeight: 1.15,
-              }}
-            >
-              Let&apos;s build something durable.
-            </h2>
-          </div>
-        </Reveal>
+            Let&apos;s build something durable.
+          </h2>
+        </div>
 
         {/* Contact Container */}
         <div

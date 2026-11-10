@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
+import TypedHeading from "@/components/ui/TypedHeading";
 import { ABOUT_CONTENT } from "@/content/projects";
 
 export default function AboutSection() {
@@ -30,19 +31,7 @@ export default function AboutSection() {
         }}
       >
         {/* Section File Label */}
-        <Reveal>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              fontFamily: "var(--font-mono)",
-              fontSize: "var(--text-xs)",
-              color: "var(--accent)",
-            }}
-          >
-            <span>about.md</span>
-          </div>
-        </Reveal>
+        <TypedHeading text="about.md" />
 
         {/* Primary Layout: Portrait Anchor + Identity & Narrative Block */}
         <div

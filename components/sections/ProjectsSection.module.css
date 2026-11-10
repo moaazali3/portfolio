@@ -52,6 +52,17 @@
 
 .cardCell {
   display: flex;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 350ms ease-out var(--card-delay, 0ms),
+    transform 350ms ease-out var(--card-delay, 0ms);
+}
+
+/* JS holds the cards at their start state only after the inline gate has
+   confirmed motion is allowed. Without JS the base rule above is final. */
+:global(html[data-motion="ready"]) .cardCell[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .card {
@@ -133,8 +144,16 @@
   font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   color: var(--text-dim);
   margin: 0;
+}
+
+.statsNumber {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: nowrap;
 }
 
 .statsHover {
@@ -228,6 +247,12 @@
 @media (prefers-reduced-motion: reduce) {
   .card,
   .tag {
+    transition: none;
+  }
+
+  .cardCell {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
 }
