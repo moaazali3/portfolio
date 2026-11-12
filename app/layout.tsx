@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   ),
   title: "Moaaz Ali | Backend Developer & Systems Builder",
   description:
-    "Backend Developer and Systems Builder engineering high-throughput platforms, 4-layer Clean Architectures, and interactive systems that run. Precision full-stack systems across .NET, TypeScript, Python, and WebGL (AR/EN aware).",
+    "Backend Developer and Systems Builder engineering high-throughput platforms, 4-layer Clean Architectures, and interactive systems that run. Precision full-stack systems across .NET, TypeScript, and WebGL (AR/EN aware).",
   keywords: [
     "Moaaz Ali",
     "Backend Developer",

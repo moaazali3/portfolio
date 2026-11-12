@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Moaaz Ali · Software Engineer | Accessible Version",
     description:
-      "Software Engineer. I build the whole product, from the engine to the surface. Projects across .NET, TypeScript, Python, and cloud databases.",
+      "Software Engineer. I build the whole product, from the engine to the surface. Projects across .NET, TypeScript, and cloud databases.",
     images: ["/assets/harvest/projects/qc/qc_homepage.webp"],
   },
 };
@@ -203,7 +203,7 @@ export default function SimplePage() {
             }}
           >
             Specializing in high-throughput .NET backend architectures, Clean Architecture,
-            domain-driven design, and interactive responsive systems across TypeScript, React, and Python.
+            domain-driven design, and interactive responsive systems across TypeScript and React.
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>

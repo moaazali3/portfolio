@@ -191,7 +191,7 @@ export const PROJECTS: Project[] = [
     id: "game-recommender",
     name: "Game Recommender",
     category: "Web",
-    tagline: "Content-based algorithmic recommendation engine for game discovery.",
+    tagline: "Game discovery site that blends your favorites and summarizes Steam reviews with AI.",
     period: "2026",
     link: "https://game-recommender.runasp.net",
     description:
@@ -202,29 +202,29 @@ export const PROJECTS: Project[] = [
     techStack: [".NET", "React", "Groq AI"],
     accentColor: "#DF4C66",
     engine:
-      "Cosine similarity matrices and vectorized tag embeddings pre-indexed for sub-50ms recommendation responses.",
+      "The .NET API and analytics layer aggregate Steam data and review summaries; the Python TF-IDF recommender and game blender were built by a friend.",
     surface:
       "Visual discovery flow with smooth tag selection, instant recommendation filtering, and contextual similarity score cards.",
     primaryImage: {
       src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
-      alt: "Neural Game Discovery Engine Interface",
-      caption: "Vectorized Content-Based Recommendation Flow",
+      alt: "Game Recommender Discovery Interface",
+      caption: "Favorite Selection & Blended Recommendations",
       isPrimary: true,
     },
     gallery: [
       {
         src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
-        alt: "AI Game Recommender Platform",
-        caption: "Vectorized Discovery Engine Flow",
+        alt: "Game Recommender Platform",
+        caption: "Game Discovery & Favorite Blending Flow",
       },
       {
         src: "/assets/harvest/projects/recommender/game_rec_ai_1.webp",
-        alt: "Embedding Cluster Similarity Metrics",
-        caption: "Cosine Similarity Matrices & Tag Embeddings",
+        alt: "Recommendation Results & Match Scores",
+        caption: "Recommended Games with Similarity Scores",
       },
       {
         src: "/assets/harvest/projects/recommender/game_rec_ai_2.webp",
-        alt: "Contextual Game Match Scoring",
+        alt: "Personalized Game Recommendations",
         caption: "Personalized Discovery Recommendations",
       },
     ],
@@ -290,9 +290,9 @@ export const ABOUT_CONTENT: AboutContent = {
   bioParagraph1:
     "I engineer full-stack systems with a focus on structured backend architecture, clean domain boundaries, and real-time data flows. On QC.System, I developed an Arabic-first, multi-tenant enterprise platform across four sister companies and 30+ clients using a 4-layer Clean Architecture in ASP.NET Core and EF Core, incorporating SQL Server, SignalR for live updates, and role-based access control (RBAC).",
   bioParagraph2:
-    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. In machine learning, I developed Game Recommender to analyze Steam player reviews and deliver bilingual Arabic and English (AR/EN) summaries powered by Groq AI alongside content-based recommendation models.",
+    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. On Game Recommender, I built the .NET API, the analytics layer and the React interface; the Python recommendation engine was built by a friend.",
   skillsLine:
-    ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • SignalR • Python • Power BI • Docker",
+    ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • SignalR • Power BI • Docker",
   education:
     "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
