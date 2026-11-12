@@ -195,14 +195,14 @@ export const PROJECTS: Project[] = [
     period: "2026",
     link: "https://game-recommender.runasp.net",
     description:
-      "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the .NET API, the analytics layer and the React interface. The Python recommendation engine was built by a friend.",
+      "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the .NET API, the analytics layer and the React interface.",
     stats: "20 endpoints · 4 tables · 3 live data sources",
     statsHover: "endpoints: 20 · tables: 4 · live sources: 3",
     badge: "Team project",
     techStack: [".NET", "React", "Groq AI"],
     accentColor: "#DF4C66",
     engine:
-      "The .NET API and analytics layer aggregate Steam data and review summaries; the Python TF-IDF recommender and game blender were built by a friend.",
+      "The .NET API and analytics layer aggregate Steam data and review summaries.",
     surface:
       "Visual discovery flow with smooth tag selection, instant recommendation filtering, and contextual similarity score cards.",
     primaryImage: {
@@ -290,7 +290,7 @@ export const ABOUT_CONTENT: AboutContent = {
   bioParagraph1:
     "I engineer full-stack systems with a focus on structured backend architecture, clean domain boundaries, and real-time data flows. On QC.System, I developed an Arabic-first, multi-tenant enterprise platform across four sister companies and 30+ clients using a 4-layer Clean Architecture in ASP.NET Core and EF Core, incorporating SQL Server, SignalR for live updates, and role-based access control (RBAC).",
   bioParagraph2:
-    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. On Game Recommender, I built the .NET API, the analytics layer and the React interface; the Python recommendation engine was built by a friend.",
+    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. On Game Recommender, I built the .NET API, the analytics layer and the React interface.",
   skillsLine:
     ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • SignalR • Power BI • Docker",
   education:
