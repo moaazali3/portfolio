@@ -195,10 +195,11 @@ export const PROJECTS: Project[] = [
     period: "2026",
     link: "https://game-recommender.runasp.net",
     description:
-      "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the API, the React interface and the Python recommendation services.",
+      "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the .NET API, the analytics layer and the React interface. The Python recommendation engine was built by a friend.",
     stats: "20 endpoints · 4 tables · 3 live data sources",
     statsHover: "endpoints: 20 · tables: 4 · live sources: 3",
-    techStack: [".NET", "React", "Python", "Groq AI"],
+    badge: "Team project",
+    techStack: [".NET", "React", "Groq AI"],
     accentColor: "#DF4C66",
     engine:
       "Cosine similarity matrices and vectorized tag embeddings pre-indexed for sub-50ms recommendation responses.",
