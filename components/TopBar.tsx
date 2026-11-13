@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./TopBar.module.css";
@@ -9,11 +9,13 @@ import MZLogo from "@/components/ui/MZLogo";
 const SECTION_TABS = [
   { id: "about", label: "about.md" },
   { id: "projects", label: "projects.ts" },
+  { id: "how-i-work", label: "how-i-work.md" },
   { id: "contact", label: "contact.json" },
 ] as const;
 
 export default function TopBar() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
 
   // Track which content section crosses the reading line.
@@ -46,6 +48,26 @@ export default function TopBar() {
       window.removeEventListener("resize", updateActiveSection);
     };
   }, [pathname]);
+
+  // On narrow screens the tabs scroll sideways; keep the active one in view.
+  useEffect(() => {
+    if (pathname === "/simple" || !activeSection) return;
+
+    const nav = navRef.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+
+    const tab = nav.querySelector<HTMLElement>(
+      `[data-section="${activeSection}"]`
+    );
+    if (!tab) return;
+
+    const navRect = nav.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    const tabCenter =
+      tabRect.left - navRect.left + nav.scrollLeft + tabRect.width / 2;
+
+    nav.scrollLeft = Math.max(0, tabCenter - nav.clientWidth / 2);
+  }, [activeSection, pathname]);
 
   // The simple route has its own header; avoid a duplicated fixed bar.
   if (pathname === "/simple") return null;
@@ -87,7 +109,7 @@ export default function TopBar() {
           <span className={styles.brandText}>Moaaz Ali</span>
         </a>
 
-        <nav className={styles.nav} aria-label="Sections">
+        <nav className={styles.nav} aria-label="Sections" ref={navRef}>
           {SECTION_TABS.map((tab) => {
             const active = activeSection === tab.id;
 
@@ -95,6 +117,7 @@ export default function TopBar() {
               <a
                 key={tab.id}
                 href={`#${tab.id}`}
+                data-section={tab.id}
                 onClick={(event) => scrollToSection(event, tab.id)}
                 className={`${styles.tab} ${active ? styles.tabActive : ""}`}
                 aria-current={active ? "location" : undefined}

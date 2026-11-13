@@ -69,6 +69,11 @@ export interface ContactInfo {
   location: string;
 }
 
+export interface ProcessStep {
+  lead: string;
+  body: string;
+}
+
 /**
  * Featured flagship projects
  */
@@ -471,4 +476,26 @@ export const CONTACT_INFO: ContactInfo = {
   linkedin: "https://linkedin.com/in/moaz-ali-ali",
   location: "10th of Ramadan City, Ash Sharqia, Egypt",
 };
+
+/**
+ * How I work, in the order I do it
+ */
+export const PROCESS_STEPS: ProcessStep[] = [
+  {
+    lead: "Foundation first.",
+    body: "Before any code, I decide the architecture, language and tools for the problem, and write the decisions down.",
+  },
+  {
+    lead: "Database next.",
+    body: "I design the schema around the features and validate it with a small beta slice.",
+  },
+  {
+    lead: "One feature at a time.",
+    body: "Each one goes through data, business logic and a simple interface, with unit tests on the logic.",
+  },
+  {
+    lead: "Interface last.",
+    body: "I collect inspiration from other products, pick a direction (colors, layout, feel), then design the UI from scratch.",
+  },
+];
 
