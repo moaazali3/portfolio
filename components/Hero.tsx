@@ -8,6 +8,8 @@ import React, {
 } from "react";
 import Image from "next/image";
 import styles from "./Hero.module.css";
+import { tokenizeCode } from "./heroTokens";
+import type { CodeLang, TokenKind } from "./heroTokens";
 
 type Stage = 0 | 1 | 2;
 
@@ -66,6 +68,27 @@ const STAGES = [
   },
 ] as const;
 
+// Editor chrome for each version: the tab that is open and its language.
+const STAGE_FILES: ReadonlyArray<{ file: string; lang: CodeLang }> = [
+  { file: "index.html", lang: "HTML" },
+  { file: "styles.css", lang: "CSS" },
+  { file: "App.tsx", lang: "TSX" },
+];
+
+const TOKEN_CLASS: Record<TokenKind, string> = {
+  plain: styles.tokPlain,
+  punct: styles.tokPunct,
+  tag: styles.tokTag,
+  attr: styles.tokAttr,
+  string: styles.tokString,
+  keyword: styles.tokKeyword,
+  number: styles.tokNumber,
+  comment: styles.tokComment,
+  prop: styles.tokProp,
+  value: styles.tokValue,
+  selector: styles.tokSelector,
+};
+
 function endOf(code: string, startMarker: string, endMarker: string): number {
   const start = code.indexOf(startMarker);
   if (start === -1) return Number.POSITIVE_INFINITY;
@@ -105,7 +128,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
 
-  const codeRef = useRef<HTMLPreElement | null>(null);
+  const codeRef = useRef<HTMLDivElement | null>(null);
 
   // Reduced motion: land on the final version before the first client paint.
   useIsomorphicLayoutEffect(() => {
@@ -188,6 +211,12 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     if (panel) panel.scrollTop = panel.scrollHeight;
   }, [typedCode]);
 
+  // Each file opens at its first column.
+  useEffect(() => {
+    const panel = codeRef.current;
+    if (panel) panel.scrollLeft = 0;
+  }, [stage]);
+
   const selectStage = (next: Stage) => {
     setAuto(false);
     setStage(next);
@@ -253,6 +282,19 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     [styles.reveal, visible && styles.revealed].filter(Boolean).join(" ");
 
   const isTyping = auto && !reducedMotion && progress < 1;
+
+  // The gutter, tokens and status bar are all derived from the typed text.
+  const lang = STAGE_FILES[stage].lang;
+  const tokenLines = React.useMemo(
+    () => tokenizeCode(typedCode, lang),
+    [typedCode, lang]
+  );
+  const cursorLine = tokenLines.length;
+  const cursorColumn =
+    tokenLines[cursorLine - 1].reduce(
+      (total, token) => total + token.text.length,
+      0
+    ) + 1;
 
   return (
     <section
@@ -365,34 +407,71 @@ export default function Hero({ onExploreProjects }: HeroProps) {
           className={styles.codePanel}
           aria-label="Code for the current hero version"
         >
-          <div className={styles.codeHeader}>
-            <div className={styles.codeDots} aria-hidden="true">
-              <span className={styles.codeDot} />
-              <span className={styles.codeDot} />
-              <span className={styles.codeDot} />
-            </div>
-            <span className={styles.codeStage}>{STAGES[stage].label}</span>
+          <div className={styles.tabBar}>
+            {STAGE_FILES.map((item, index) => {
+              const active = index === stage;
+
+              return (
+                <div
+                  key={item.file}
+                  className={`${styles.tab} ${active ? styles.tabActive : ""}`}
+                  data-active={active ? "true" : "false"}
+                >
+                  <span className={styles.tabName}>{item.file}</span>
+                  <span className={styles.tabClose} aria-hidden="true">
+                    ×
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
-          <pre
-            ref={codeRef}
-            className={styles.codeBody}
-            aria-label={`${STAGES[stage].label} code`}
-            aria-live="off"
-          >
-            <code>
-              {typedCode}
-              {isTyping && (
-                <span className={styles.caret} aria-hidden="true" />
-              )}
-            </code>
-          </pre>
+          <div className={styles.codeScroll} ref={codeRef}>
+            <div className={styles.codeGrid}>
+              <div className={styles.gutter} aria-hidden="true">
+                {tokenLines.map((_, index) => (
+                  <span key={index}>{index + 1}</span>
+                ))}
+              </div>
+
+              <pre
+                className={styles.codeBody}
+                aria-label={`${STAGE_FILES[stage].file} code`}
+                aria-live="off"
+              >
+                <code>
+                  {tokenLines.map((tokens, lineIndex) => (
+                    <span className={styles.codeLine} key={lineIndex}>
+                      {tokens.map((token, tokenIndex) => (
+                        <span
+                          key={tokenIndex}
+                          className={TOKEN_CLASS[token.kind]}
+                        >
+                          {token.text}
+                        </span>
+                      ))}
+                      {lineIndex === tokenLines.length - 1 && isTyping && (
+                        <span className={styles.caret} aria-hidden="true" />
+                      )}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+            </div>
+          </div>
 
           <div className={styles.progressTrack} aria-hidden="true">
             <div
               className={styles.progressBar}
               style={{ transform: `scaleX(${progress})` }}
             />
+          </div>
+
+          <div className={styles.statusBar}>
+            <span>{lang}</span>
+            <span aria-hidden="true">
+              Ln {cursorLine}, Col {cursorColumn}
+            </span>
           </div>
         </aside>
       </div>
