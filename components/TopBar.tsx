@@ -7,8 +7,8 @@ import styles from "./TopBar.module.css";
 import MZLogo from "@/components/ui/MZLogo";
 
 const SECTION_TABS = [
-  { id: "about", label: "about.md" },
   { id: "projects", label: "projects.ts" },
+  { id: "about", label: "about.md" },
   { id: "how-i-work", label: "how-i-work.md" },
   { id: "contact", label: "contact.json" },
 ] as const;

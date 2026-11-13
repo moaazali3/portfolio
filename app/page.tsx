@@ -33,13 +33,13 @@ export default function Home() {
       {/* Before/after hero: the intro is refined in place. */}
       <Hero onExploreProjects={handleExploreProjects} />
 
-      {/* Section 2: About */}
-      <AboutSection />
-
-      {/* Section 3: Selected projects */}
+      {/* Section 2: Selected projects */}
       <div ref={projectsRef}>
         <ProjectsSection />
       </div>
+
+      {/* Section 3: About */}
+      <AboutSection />
 
       {/* Section 4: How I work */}
       <HowIWorkSection />
