@@ -92,7 +92,7 @@ export const PROJECTS: Project[] = [
     techStack: [".NET", "Flutter", "SQL Server", "FPL API"],
     accentColor: "#19D7C1",
     engine:
-      "Automated cron-based synchronization of 600+ players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
+      "Automated cron-based synchronization of players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
     surface:
       "Compact data-dense table with sorting filters, color-coded fixture difficulty indicators, and instant player comparison overlays.",
     logoSrc: "/assets/harvest/brand/fpl_scout_logo.svg",
@@ -149,7 +149,7 @@ export const PROJECTS: Project[] = [
     techStack: ["Next.js", ".NET", "SignalR", "SQL Server"],
     accentColor: "#F36849",
     engine:
-      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and sub-millisecond Ping Radar diagnostics across 14 global data centers.",
+      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and Ping Radar diagnostics showing latency to 14 data centers.",
     surface:
       "Bilingual esports command center (AR/EN with full RTL/LTR support), interactive Gamer Card customizer (2.5x high-res PNG export), live Crosshair editor, and single-elimination tournament bracket engine.",
     logoSrc: "/assets/harvest/brand/ludova_logo.webp",
@@ -249,7 +249,7 @@ export const PROJECTS: Project[] = [
     techStack: [".NET", "React", "SignalR", "SQL Server"],
     accentColor: "#2D3961",
     engine:
-      "4-Layer Clean Architecture with a deterministic 100-point Mathematical Scoring Engine (IQcScoringEngine), automated role-based escalation matrix (CEO, QC Manager, Auditor), PBKDF2-HMAC-SHA512 auth, and real-time SignalR telemetry.",
+      "4-Layer Clean Architecture with a weighted 100-point scoring engine (IQcScoringEngine), automated role-based escalation matrix (CEO, QC Manager, Auditor), PBKDF2-HMAC-SHA512 auth, and real-time SignalR telemetry.",
     surface:
       "High-density multi-tenant command dashboard, live critical escalation banners, interactive 12-axis audit forms, and automated Arabic/English executive PDF reporting.",
     primaryImage: {
@@ -293,9 +293,9 @@ export const ABOUT_CONTENT: AboutContent = {
   role: "Software Engineer & Systems Builder",
   statusBadge: "Active Builder • Open for High-Impact Roles",
   bioParagraph1:
-    "I engineer full-stack systems with a focus on structured backend architecture, clean domain boundaries, and real-time data flows. On QC.System, I developed an Arabic-first, multi-tenant enterprise platform across four sister companies and 30+ clients using a 4-layer Clean Architecture in ASP.NET Core and EF Core, incorporating SQL Server, SignalR for live updates, and role-based access control (RBAC).",
+    "I engineer full-stack systems with a focus on structured backend architecture, clean domain boundaries, and real-time data flows. On QC.System, I developed an Arabic-first, multi-tenant enterprise platform for four sister companies using demo data and a 4-layer Clean Architecture in ASP.NET Core and EF Core, incorporating SQL Server, SignalR for live updates, and role-based access control (RBAC).",
   bioParagraph2:
-    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside 10+ utility tools, and FPL Scout as an AI advisor tracking 600+ synced players across 9+ analytics modules. On Game Recommender, I built the .NET API, the analytics layer and the React interface.",
+    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside a suite of in-browser tools, and FPL Scout as an AI advisor that syncs live FPL data into player and fixture analytics. On Game Recommender, I built the .NET API, the analytics layer and the React interface.",
   skillsLine:
     ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • SignalR • Power BI • Docker",
   education:
@@ -303,8 +303,8 @@ export const ABOUT_CONTENT: AboutContent = {
   stats: [
     { value: "6", label: "projects" },
     { value: "3", label: "live products" },
-    { value: "10+", label: "tools (Ludova)" },
-    { value: "600+", label: "players synced (FPL Scout)" },
+    { value: "14", label: "data centers (Ludova Ping Radar)" },
+    { value: "112", label: "automated tests (FPL Scout)" },
   ],
 };
 
@@ -442,7 +442,7 @@ export const LAB_ITEMS: LabItem[] = [
     category: "Mobile",
     tagline: "Hospital management system for scheduling, patient records, and clinical workflows.",
     description:
-      "Hospital management system handling doctor scheduling, patient registration, and medical records. Built on an ASP.NET Core backend using Clean Architecture, with a Flutter client for patients and doctors.",
+      "Graduation project, team of four. I built the Flutter app's API integration and core logic, including login with automatic token refresh. UI was shared with two teammates; the ASP.NET Core backend was built by Youssef Ahmed.",
     techStack: [".NET", "ASP.NET Core", "Flutter", "C#", "Dart"],
     image: {
       src: "/assets/harvest/projects/qc/qc_landing.webp",
