@@ -24,20 +24,20 @@ export const metadata: Metadata = {
 };
 
 export default function SimplePage() {
-  // Group all projects and lab spikes into categories: Web, Mobile, Data
+  // Group all projects into categories: Web, Mobile, Data
   const webProjects = [
-    ...PROJECTS.filter((p) => p.category === "Web"),
+    ...PROJECTS.filter((p) => p.categories.includes("Web")),
     ...LAB_ITEMS.filter((l) => l.category === "Web"),
   ];
 
   const mobileProjects = [
-    ...PROJECTS.filter((p) => p.category === "Mobile"),
+    ...PROJECTS.filter((p) => p.categories.includes("Mobile")),
     ...LAB_ITEMS.filter((l) => l.category === "Mobile"),
   ];
 
   const dataProjects = [
-    ...PROJECTS.filter((p) => p.category === "Data"),
-    ...LAB_ITEMS.filter((l) => l.category === "Data" || l.id === "cognodb"),
+    ...PROJECTS.filter((p) => p.categories.includes("Data")),
+    ...LAB_ITEMS.filter((l) => l.category === "Data"),
   ];
 
   return (

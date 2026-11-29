@@ -204,6 +204,53 @@ export default function AboutSection() {
               </div>
             </div>
 
+            {/* Engineering Metrics Strip */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+                gap: "12px",
+              }}
+            >
+              {ABOUT_CONTENT.stats.map((stat) => (
+                <div
+                  key={stat.label}
+                  style={{
+                    padding: "12px 14px",
+                    backgroundColor: "#F8FAFC",
+                    border: "1px solid #E2E8F0",
+                    borderRadius: "8px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: "22px",
+                      fontWeight: 700,
+                      color: "var(--text)",
+                      lineHeight: 1.1,
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  >
+                    {stat.value}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "10.5px",
+                      color: "var(--text-dim)",
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+
             {/* Skills & Architecture Capabilities Chips */}
             <div>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>

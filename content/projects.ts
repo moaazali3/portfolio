@@ -1,5 +1,5 @@
 /**
- * Site content used by both the 3D portfolio and the Simple version.
+ * Site content used by both the main portfolio and the Simple version.
  */
 
 export type ProjectCategory = "Web" | "Mobile" | "Data" | "All";
@@ -15,16 +15,19 @@ export interface Project {
   id: string;
   name: string;
   category: ProjectCategory;
+  categories: Exclude<ProjectCategory, "All">[];
   tagline: string;
   period: string;
-  link: string;
+  link?: string;
+  sourceUrl?: string;
+  linkLabel?: string;
   description: string;
   stats: string;
   statsHover: string;
   badge?: string;
   techStack: string[];
   accentColor?: string; // Sampled from the project's primary image
-  engine: string;  // Problem solved + hard backend/architectural decisions
+  engine: string; // Problem solved + hard backend/architectural/data decisions
   surface: string; // UI/UX design and interaction decisions
   logoSrc?: string;
   primaryImage: ProjectMedia;
@@ -75,26 +78,74 @@ export interface ProcessStep {
 }
 
 /**
- * Featured flagship projects
+ * Verified portfolio projects across Software Engineering (.NET/Web),
+ * Flutter Mobile, and Data Analysis.
  */
 export const PROJECTS: Project[] = [
+  {
+    id: "jorati",
+    name: "Jor'ati (جرعتي)",
+    category: "Mobile",
+    categories: ["Mobile", "Web"],
+    tagline:
+      "Offline-first medication reminder & caregiver companion built for older adults.",
+    period: "2026",
+    link: "https://jorati.runasp.net/en/",
+    sourceUrl: "https://github.com/moaazali3/jorati",
+    badge: "Monorepo · In final QA",
+    description:
+      "An Arabic-first (RTL) & English offline-first medication reminder with Android lock-screen alarms, flexible schedules, caregiver linking, and printable doctor PDF reports. Built as a full monorepo: Flutter mobile app, .NET 10 Clean Architecture API, and Next.js bilingual website.",
+    stats: "80 Dart modules · 3 apps · 3 PDF templates",
+    statsHover: "modules: 80 · stack: Flutter + .NET 10 + Next.js · reports: 3 PDFs",
+    techStack: ["Flutter", "BLoC", "Drift SQLite", ".NET 10", "PostgreSQL", "Next.js"],
+    accentColor: "#059669",
+    engine:
+      "Offline-first Drift (SQLite) schedule engine supporting fixed times, intervals, and cycles (e.g. 21 on / 7 off) with exact Android lock-screen alarms, paired with a .NET 10 Clean Architecture + CQRS (MediatR) + PostgreSQL sync & caregiver invite API.",
+    surface:
+      "Senior-friendly 'Serene Medical Care' design system with ≥56dp touch targets, verified 2.0x font scaling, full RTL/LTR Arabic & English support, dedicated Patient (4-tab) & Caregiver (2-tab) shells, and 3 printable adherence PDF templates.",
+    primaryImage: {
+      src: "/assets/harvest/projects/jorati/jorati_en_light.webp",
+      alt: "Jor'ati Offline-First Medication Reminder & Caregiver Companion (English)",
+      caption: "English Product Showcase & Lock-Screen Alarm UI",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/jorati/jorati_en_light.webp",
+        alt: "Jor'ati English Showcase",
+        caption: "English Showcase & Lock-Screen Alarm UI",
+      },
+      {
+        src: "/assets/harvest/projects/jorati/jorati_ar_light.webp",
+        alt: "Jor'ati Arabic RTL Showcase",
+        caption: "Arabic-First (RTL) Experience for Older Adults",
+      },
+      {
+        src: "/assets/harvest/projects/jorati/jorati_en_dark.webp",
+        alt: "Jor'ati Dark Theme Showcase",
+        caption: "High-Contrast Dark Mode Surface",
+      },
+    ],
+  },
   {
     id: "fpl-scout",
     name: "FPL Scout",
     category: "Mobile",
-    tagline: "Predictive scouting and analytical decision engine for Fantasy Premier League.",
+    categories: ["Web", "Mobile", "Data"],
+    tagline:
+      "Predictive scouting and analytical decision engine for Fantasy Premier League.",
     period: "2026",
     link: "https://fpl-scouts.runasp.net",
     description:
-      "An Android app and website for Fantasy Premier League managers. It suggests captains, plans transfers and tracks mini-leagues, using live data from FPL. I built the whole thing: the .NET backend, the database, login, and the Flutter app in Arabic and English.",
+      "An Android app and website for Fantasy Premier League managers. It suggests captains, plans transfers, and tracks mini-leagues using live FPL data pipelines and statistical models (xG, xA, xT, FDR). I built the .NET backend, database, auth, and bilingual Flutter app.",
     stats: "125 endpoints · 31 screens · 112 automated tests",
     statsHover: "endpoints: 125 · screens: 31 · tests: 112",
-    techStack: [".NET", "Flutter", "SQL Server", "FPL API"],
+    techStack: [".NET", "Flutter", "SQL Server", "FPL API", "Data Analytics"],
     accentColor: "#19D7C1",
     engine:
-      "Automated cron-based synchronization of players and weekly fixtures, parsing delta changes to compute xG/xA trends.",
+      "Automated cron-based synchronization of players and weekly fixtures, parsing delta changes to compute xG/xA trends, Expected Threat (xT), and Fixture Difficulty Ranking (FDR) swing scores across 125 REST endpoints.",
     surface:
-      "Compact data-dense table with sorting filters, color-coded fixture difficulty indicators, and instant player comparison overlays.",
+      "Data-dense scouting tables, underlying statistical radar charts, pitch flank vulnerability heatmaps, and automated bench rotation & transfer planners in Arabic and English.",
     logoSrc: "/assets/harvest/brand/fpl_scout_logo.svg",
     primaryImage: {
       src: "/assets/harvest/projects/fpl/fpl_landing_official.webp",
@@ -136,22 +187,112 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "apple-retail-depi",
+    name: "Apple Retail Sales Analysis",
+    category: "Data",
+    categories: ["Data"],
+    tagline:
+      "Enterprise BI ecosystem tracking sales performance and warranty attachment rates across Apple product lines.",
+    period: "2025",
+    link: "https://github.com/ALI-FADLOUN/DEPI-Project",
+    badge: "DEPI Best Project · Team of 5",
+    description:
+      "Built an enterprise-style BI decision-support system for Apple retail sales and warranty lifecycles. I served as Tableau Integration Specialist & BI Developer—building the cross-platform Tableau validation layer and owning the Overview & Portables (iPad & Apple Watch) Power BI vertical.",
+    stats: "4 schema tables · 3 BI platforms · 66% faster delivery",
+    statsHover: "model: Star Schema · tools: Power BI + Tableau + Excel · Git .pbip",
+    techStack: ["Power BI", "Tableau", "DAX", "Excel", "Git (.pbip)"],
+    accentColor: "#0066CC",
+    engine:
+      "Star-schema semantic model unifying Sales, Warranty, Dim Products, and Dim Date tables, managed with a .pbip Git-based Power BI DevOps workflow that enabled parallel development and cut projected delivery time by 66% (25 days down to under 10).",
+    surface:
+      "Cross-platform executive storytelling verified across Power BI, Tableau, and Excel—featuring drill-down product vertical dashboards (Portables, Mobile, Computers, Audio, Services) and warranty attach-rate comparisons.",
+    primaryImage: {
+      src: "/assets/harvest/projects/sales/sales_dashboard.webp",
+      alt: "Apple Retail Sales Analysis Power BI & Tableau Dashboard (DEPI Best Project)",
+      caption: "Power BI Executive Sales & Warranty Overview · DEPI Best Project",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/sales/sales_dashboard.webp",
+        alt: "Apple Retail Sales Analysis Dashboard",
+        caption: "Power BI Executive Sales & Warranty Overview · DEPI Best Project",
+      },
+    ],
+  },
+  {
+    id: "mediconnect",
+    name: "MediConnect",
+    category: "Mobile",
+    categories: ["Mobile"],
+    tagline:
+      "Comprehensive hospital appointment, EMR, and QR check-in platform across 4 user roles.",
+    period: "2026",
+    link: "https://github.com/moaazali3/MediConnect-System",
+    badge: "Graduation project · Team of 4",
+    description:
+      "A full hospital operations mobile app with role-based portals for Patients, Doctors, Receptionists, and Admins. I owned the Flutter API integration & core logic: built the 401 auto-refresh JWT interceptor, secure token storage, dynamic role routing, and QR check-in integration.",
+    stats: "4 user roles · 37 screens · 11 API services",
+    statsHover: "roles: 4 (RBAC) · screens: 37 · services: 11",
+    techStack: ["Flutter", "Dart", "JWT Auto-Refresh", "QR Scanner", "ASP.NET Core"],
+    accentColor: "#2563EB",
+    engine:
+      "Dual-layered authentication via a custom AuthenticatedClient interceptor that catches 401 responses, refreshes JWTs transparently via flutter_secure_storage, and replays failed requests—plus soft/hard RBAC routing and offline error handling.",
+    surface:
+      "Role-adaptive mobile interfaces for Patient doctor discovery, Doctor pending queues, Receptionist QR check-in ticketing (mobile_scanner & qr_flutter), and Admin live analytics with persistent Light/Dark theming.",
+    primaryImage: {
+      src: "/assets/harvest/projects/mediconnect/mediconnect_doctor_reception.webp",
+      alt: "MediConnect Doctor Panel & Receptionist Portal Flutter UI",
+      caption: "Doctor Panel & Receptionist Portal Interfaces",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/mediconnect/mediconnect_doctor_reception.webp",
+        alt: "MediConnect Doctor & Receptionist Interfaces",
+        caption: "Doctor Panel & Receptionist Portal Interfaces",
+      },
+      {
+        src: "/assets/harvest/projects/mediconnect/mediconnect_patient_portal.webp",
+        alt: "MediConnect Patient Portal",
+        caption: "Patient Portal — Dynamic Doctor Discovery & Filtering",
+      },
+      {
+        src: "/assets/harvest/projects/mediconnect/mediconnect_qr_checkin.webp",
+        alt: "MediConnect QR Code Check-In",
+        caption: "Hospital Reception Automated QR Check-In Ticketing",
+      },
+      {
+        src: "/assets/harvest/projects/mediconnect/mediconnect_rbac_security.webp",
+        alt: "MediConnect RBAC & Security Architecture",
+        caption: "Hard/Soft RBAC & Resilient Offline Error Handling",
+      },
+      {
+        src: "/assets/harvest/projects/mediconnect/mediconnect_auth_login.webp",
+        alt: "MediConnect Secure Login",
+        caption: "Secure Authentication & Adaptive Theming",
+      },
+    ],
+  },
+  {
     id: "ludova",
     name: "Ludova",
     category: "Web",
-    tagline: "Next-gen competitive esports suite, real-time LFG & Riot Games API platform.",
-    period: "Jun 2026 - Present",
+    categories: ["Web"],
+    tagline:
+      "Next-gen competitive esports suite, real-time LFG & Riot Games API platform.",
+    period: "2026",
     link: "https://ludova.runasp.net",
     description:
-      "A one-stop site for competitive gamers: live \"looking for group\" rooms, Riot and Steam stats, community tier lists, and shareable player cards. I built the backend, database, login and realtime layer, plus the Next.js interface in Arabic and English.",
+      'A one-stop site for competitive gamers: live "looking for group" rooms, Riot and Steam stats, community tier lists, and shareable player cards. I built the backend, database, login and realtime layer, plus the Next.js interface in Arabic and English.',
     stats: "63 endpoints · 31 pages · 5 external integrations",
     statsHover: "endpoints: 63 · pages: 31 · integrations: 5",
     techStack: ["Next.js", ".NET", "SignalR", "SQL Server"],
     accentColor: "#F36849",
     engine:
-      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and Ping Radar diagnostics showing latency to 14 data centers.",
+      "Real-time SignalR matchmaking hubs (lfg-hub.ts), multi-region Riot Games API integration (LoL & Valorant) with automated rate-limiting, and Ping Radar diagnostics measuring latency across 14 global data centers.",
     surface:
-      "Bilingual esports command center (AR/EN with full RTL/LTR support), interactive Gamer Card customizer (2.5x high-res PNG export), live Crosshair editor, and single-elimination tournament bracket engine.",
+      "Bilingual esports command center (AR/EN with full RTL/LTR support), interactive Gamer Card customizer (2.5x PNG export), live Crosshair editor, Canvas Aim Trainer, and tournament bracket engine.",
     logoSrc: "/assets/harvest/brand/ludova_logo.webp",
     primaryImage: {
       src: "/assets/harvest/projects/ludova/ludova_landing_official.webp",
@@ -183,7 +324,7 @@ export const PROJECTS: Project[] = [
       {
         src: "/assets/harvest/projects/ludova/ping_tester.webp",
         alt: "Low-Latency Network Diagnostic Tool",
-        caption: "Multi-Region Network Latency Tester",
+        caption: "Multi-Region Network Latency Tester (14 Data Centers)",
       },
       {
         src: "/assets/harvest/projects/ludova/aim_trainer.webp",
@@ -193,56 +334,16 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: "game-recommender",
-    name: "Game Recommender",
-    category: "Web",
-    tagline: "Game discovery site that blends your favorites and summarizes Steam reviews with AI.",
-    period: "2026",
-    link: "https://game-recommender.runasp.net",
-    description:
-      "A site that recommends games similar to the ones you like, blends two to four favorites into one list, and summarizes Steam reviews with AI. I built the .NET API, the analytics layer and the React interface.",
-    stats: "20 endpoints · 4 tables · 3 live data sources",
-    statsHover: "endpoints: 20 · tables: 4 · live sources: 3",
-    badge: "Team project",
-    techStack: [".NET", "React", "Groq AI"],
-    accentColor: "#DF4C66",
-    engine:
-      "The .NET API and analytics layer aggregate Steam data and review summaries.",
-    surface:
-      "Visual discovery flow with smooth tag selection, instant recommendation filtering, and contextual similarity score cards.",
-    primaryImage: {
-      src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
-      alt: "Game Recommender Discovery Interface",
-      caption: "Favorite Selection & Blended Recommendations",
-      isPrimary: true,
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
-        alt: "Game Recommender Platform",
-        caption: "Game Discovery & Favorite Blending Flow",
-      },
-      {
-        src: "/assets/harvest/projects/recommender/game_rec_ai_1.webp",
-        alt: "Recommendation Results & Match Scores",
-        caption: "Recommended Games with Similarity Scores",
-      },
-      {
-        src: "/assets/harvest/projects/recommender/game_rec_ai_2.webp",
-        alt: "Personalized Game Recommendations",
-        caption: "Personalized Discovery Recommendations",
-      },
-    ],
-  },
-  {
     id: "qc-system",
     name: "QC.System",
     category: "Web",
-    tagline: "Enterprise multi-tenant quality control & automated executive escalation platform.",
-    period: "Sep 2026 - Present",
-    link: "https://github.com/moaazali3",
+    categories: ["Web"],
+    tagline:
+      "Enterprise multi-tenant quality control & automated executive escalation platform.",
+    period: "2026",
+    linkLabel: "Private repo · Demo on request",
     description:
-      "A quality-control system for a group of marketing companies. A weekly 12-point audit turns into a score, open issues and reports. I built the backend, database, role-based access, and a React interface that updates in real time.",
+      "A multi-tenant quality-control system for a group of four sister marketing companies. A weekly 12-point audit turns into a weighted score, open issues, and executive reports. I built the .NET Clean Architecture backend, SQL Server schema, RBAC, and real-time React interface.",
     stats: "105 endpoints · 7 roles · 25 screens",
     statsHover: "endpoints: 105 · roles: 7 · screens: 25",
     badge: "Demo screens with mock data",
@@ -276,6 +377,50 @@ export const PROJECTS: Project[] = [
       },
     ],
   },
+  {
+    id: "game-recommender",
+    name: "Game Recommender",
+    category: "Web",
+    categories: ["Web", "Data"],
+    tagline:
+      "Game discovery site that blends your favorites and summarizes Steam reviews with AI.",
+    period: "2026",
+    link: "https://game-recommender.runasp.net",
+    description:
+      "A site that recommends games similar to the ones you like, blends two to four favorites into one ranked list, and summarizes Steam reviews with AI. I built the .NET API, the similarity analytics layer, and the React interface.",
+    stats: "20 endpoints · 4 tables · 3 live data sources",
+    statsHover: "endpoints: 20 · tables: 4 · live sources: 3",
+    badge: "Team project",
+    techStack: [".NET", "React", "Groq AI", "Steam API"],
+    accentColor: "#DF4C66",
+    engine:
+      ".NET API and similarity analytics layer aggregating 3 live data sources to blend multi-game feature vectors and generate concise Groq AI sentiment summaries from Steam player reviews.",
+    surface:
+      "Visual discovery flow with smooth multi-game blending, instant recommendation filtering, and contextual similarity score cards.",
+    primaryImage: {
+      src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
+      alt: "Game Recommender Discovery Interface",
+      caption: "Favorite Selection & Blended Recommendations",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/recommender/ai_game_recommender.webp",
+        alt: "Game Recommender Platform",
+        caption: "Game Discovery & Favorite Blending Flow",
+      },
+      {
+        src: "/assets/harvest/projects/recommender/game_rec_ai_1.webp",
+        alt: "Recommendation Results & Match Scores",
+        caption: "Recommended Games with Similarity Scores",
+      },
+      {
+        src: "/assets/harvest/projects/recommender/game_rec_ai_2.webp",
+        alt: "Personalized Game Recommendations",
+        caption: "Personalized Discovery Recommendations",
+      },
+    ],
+  },
 ];
 
 /**
@@ -290,181 +435,29 @@ export const ABOUT_PORTRAIT_PATH = "/moaaz_portrait.jpg";
 export const ABOUT_CONTENT: AboutContent = {
   portraitPath: ABOUT_PORTRAIT_PATH,
   name: "Moaaz Ali",
-  role: "Software Engineer & Systems Builder",
+  role: "Software Engineer · Flutter & Data Analytics",
   statusBadge: "Active Builder • Open for High-Impact Roles",
   bioParagraph1:
-    "I engineer full-stack systems with a focus on structured backend architecture, clean domain boundaries, and real-time data flows. On QC.System, I developed an Arabic-first, multi-tenant enterprise platform for four sister companies using demo data and a 4-layer Clean Architecture in ASP.NET Core and EF Core, incorporating SQL Server, SignalR for live updates, and role-based access control (RBAC).",
+    "I engineer end-to-end software across .NET backend systems, Flutter mobile apps, and Data Analytics. On QC.System and Jor'ati, I built 4-layer Clean Architecture backends in ASP.NET Core (.NET 10), CQRS, SQL Server / PostgreSQL, and SignalR—paired with responsive React, Next.js, and offline-first Flutter clients.",
   bioParagraph2:
-    "Across platforms and data tools, I built Ludova as a gaming hub and LFG platform integrating Steam and Riot APIs alongside a suite of in-browser tools, and FPL Scout as an AI advisor that syncs live FPL data into player and fixture analytics. On Game Recommender, I built the .NET API, the analytics layer and the React interface.",
+    "On the data & analytics side, I earned the DEPI Best Project Award on Apple Retail Sales Analysis (Power BI, Tableau, DAX, Star Schema) and engineered live sports & gaming analytics pipelines in FPL Scout (xG/xA/xT, heatmaps, 112 tests), Ludova (Riot/Steam APIs, 14-datacenter Ping Radar), and Game Recommender.",
   skillsLine:
-    ".NET / C# • ASP.NET Core • EF Core • SQL Server • React + TypeScript • Flutter • SignalR • Power BI • Docker",
+    ".NET / C# • ASP.NET Core • EF Core • SQL Server & PostgreSQL • Flutter & Dart (BLoC, Drift) • React & Next.js • SignalR • Power BI & Tableau • DAX • Docker",
   education:
     "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
-    { value: "6", label: "projects" },
-    { value: "3", label: "live products" },
-    { value: "14", label: "data centers (Ludova Ping Radar)" },
-    { value: "112", label: "automated tests (FPL Scout)" },
+    { value: "7", label: "Shipped Projects" },
+    { value: "4", label: "Live Products" },
+    { value: "112", label: "Automated Tests (FPL)" },
+    { value: "DEPI", label: "Best Project Award" },
   ],
 };
 
 /**
- * Lab experiments and side projects
+ * Kept as empty array for compatibility with /simple route;
+ * all verified projects now live in PROJECTS with multi-track categories.
  */
-export const LAB_ITEMS: LabItem[] = [
-  {
-    id: "cognodb",
-    title: "CognoDB",
-    category: "All",
-    tagline: "Interactive capability dependency graph and skill-gap tracer.",
-    description:
-      "Graph traversal system mapping multi-node capability trees, dependency precedence, and market alignment vectors.",
-    techStack: ["TypeScript", "Next.js", "D3.js", "Neo4j / Graph", "Tailwind CSS"],
-    image: {
-      src: "/assets/harvest/projects/cognodb/01-graph-roadmap.webp",
-      alt: "CognoDB Knowledge Graph Roadmap",
-      caption: "Interactive Dependency Graph Roadmap",
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/cognodb/01-graph-roadmap.webp",
-        alt: "Graph Roadmap",
-        caption: "Capability Tree & Node Traversal",
-      },
-      {
-        src: "/assets/harvest/projects/cognodb/02-node-dependency-inspection.webp",
-        alt: "Node Dependency Inspector",
-        caption: "Precedence Inspection",
-      },
-      {
-        src: "/assets/harvest/projects/cognodb/03-role-path-tracing.webp",
-        alt: "Role Path Tracer",
-        caption: "Path Tracing Engine",
-      },
-      {
-        src: "/assets/harvest/projects/cognodb/04-skill-gap-analyzer.webp",
-        alt: "Skill Gap Matrix",
-        caption: "Market Alignment Radar",
-      },
-    ],
-  },
-  {
-    id: "atelier",
-    title: "Atelier",
-    category: "All",
-    tagline: "Luxury commerce interface with sub-100ms micro-state transitions.",
-    description:
-      "High-end product showcase built around fluid motion physics, dynamic product dissection, and zero-layout-shift catalog transitions.",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Stripe"],
-    image: {
-      src: "/assets/harvest/projects/atelier/atelier_main.webp",
-      alt: "Atelier Luxury Commerce Experience",
-      caption: "Precision Luxury Product Architecture",
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/atelier/atelier_main.webp",
-        alt: "Main Experience",
-        caption: "Catalog Surface",
-      },
-      {
-        src: "/assets/harvest/projects/atelier/atelier_detail.webp",
-        alt: "Detail Anatomy",
-        caption: "Product Anatomy Inspector",
-      },
-    ],
-  },
-  {
-    id: "factory",
-    title: "Factory OS",
-    category: "All",
-    tagline: "Real-time plant telemetry and sensor monitoring dashboard.",
-    description:
-      "Machinery telemetry client receiving dense OPC-UA sensor streams with threshold alerts and deterministic canvas rendering.",
-    techStack: ["React", "TypeScript", "WebSocket", "Canvas API", "Tailwind CSS"],
-    image: {
-      src: "/assets/harvest/projects/factory/factory_system_ui.webp",
-      alt: "Factory OS Real-Time Machinery UI",
-      caption: "Plant Line Telemetry & Machine Gauges",
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/factory/factory_system_ui.webp",
-        alt: "Machine UI",
-        caption: "Line Gauges & Status",
-      },
-      {
-        src: "/assets/harvest/projects/factory/factory_system_ops.webp",
-        alt: "Operations Dashboard",
-        caption: "Operations Telemetry",
-      },
-    ],
-  },
-  {
-    id: "sales-analytics-dashboard",
-    title: "Sales Intelligence",
-    category: "Data",
-    tagline: "Interactive executive sales intelligence dashboard.",
-    description:
-      "End-to-end sales analytics pipeline with KPI tracking, revenue forecasting, and customer cohort analysis. Awarded 'Best Project' from DEPI (Digital Egypt Pioneers Initiative).",
-    techStack: ["Power BI", "DAX", "SQL", "Excel"],
-    award: "Best Project Award - DEPI",
-    image: {
-      src: "/assets/harvest/projects/sales/sales_dashboard.webp",
-      alt: "Sales Data Analytics Dashboard · Power BI",
-      caption: "Power BI · DEPI Best Project award",
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/sales/sales_dashboard.webp",
-        alt: "Sales Data Analytics Dashboard · Power BI",
-        caption: "Power BI · DEPI Best Project award",
-      },
-    ],
-  },
-  {
-    id: "gamer-cards",
-    title: "Gamer Cards",
-    category: "Web",
-    tagline: "Player statistics visualizer and dynamic shareable stat cards.",
-    description:
-      "Generates shareable custom visual stat cards based on live gaming API data, competitive ranks, and combat scores.",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Canvas API"],
-    image: {
-      src: "/assets/harvest/projects/ludova/gamercard.webp",
-      alt: "Dynamic Gamer Card Generator",
-      caption: "Custom Shareable Player Identity Card",
-    },
-  },
-  {
-    id: "mediconnect",
-    title: "MediConnect",
-    category: "Mobile",
-    tagline: "Hospital management system for scheduling, patient records, and clinical workflows.",
-    description:
-      "Graduation project, team of four. I built the Flutter app's API integration and core logic, including login with automatic token refresh. UI was shared with two teammates; the ASP.NET Core backend was built by Youssef Ahmed.",
-    techStack: [".NET", "ASP.NET Core", "Flutter", "C#", "Dart"],
-    image: {
-      src: "/assets/harvest/projects/qc/qc_landing.webp",
-      alt: "MediConnect Healthcare Platform",
-      caption: "Clinical Portal & Telehealth Interface",
-    },
-  },
-  {
-    id: "medication-reminder",
-    title: "Medication Reminder App",
-    category: "Mobile",
-    tagline: "Cross-platform mobile dosage scheduler and adherence tracker.",
-    description:
-      "Mobile utility providing localized push notifications, prescription schedule tracking, and medication inventory management.",
-    techStack: ["Flutter", "Dart", "SQLite", "Local Notifications"],
-    image: {
-      src: "/assets/harvest/projects/fpl/fpl_screen_1.webp",
-      alt: "Medication Reminder Mobile App",
-      caption: "Mobile Dosage Scheduling Interface",
-    },
-  },
-];
+export const LAB_ITEMS: LabItem[] = [];
 
 /**
  * Contact and profile links
@@ -498,4 +491,3 @@ export const PROCESS_STEPS: ProcessStep[] = [
     body: "I collect inspiration from other products, pick a direction (colors, layout, feel), then design the UI from scratch.",
   },
 ];
-
