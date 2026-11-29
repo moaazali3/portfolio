@@ -221,6 +221,50 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "tech-job-market-analyzer",
+    name: "Tech Job Market & Salary Intelligence",
+    category: "Data",
+    categories: ["Data", "Web"],
+    tagline:
+      "Statistical analysis of 5,855 verified tech roles from 123,849 LinkedIn postings with bilingual (EN/AR) explorer.",
+    period: "2026",
+    link: "https://github.com/moaazali3/tech-job-market-analyzer",
+    badge: "Solo · 124K LinkedIn Data",
+    description:
+      "An end-to-end data analysis platform that streams 123,849 LinkedIn job postings into a 3-table SQLite star schema (5,855 verified Tech & Data roles across 2,511 companies), runs SQL window-function & co-occurrence Lift analytics plus Welch's t-test and Chi-Square tests, and serves a bilingual (EN/AR) Next.js + Recharts explorer.",
+    stats: "5,855 tech roles · 1,732 salaries · 30.6% remote",
+    statsHover: "scanned: 123,849 · median: $140K (P75 $168.5K) · Welch t-test + Chi2",
+    techStack: ["Python", "SQLite (SQL)", "Statistics", "Next.js", "Recharts"],
+    accentColor: "#059669",
+    engine:
+      "Streaming Python ETL loading 123,849 LinkedIn postings into fact_jobs, dim_skills, and bridge_job_skills (33 technical skills), computing SQL RANK() OVER () rankings, self-join co-occurrence Lift, Welch's t-test (Remote $141K vs On-site $138.6K, t=0.19), and Pearson Chi-Square (χ²=7.44).",
+    surface:
+      "Bilingual (English / Arabic RTL) static-exportable Next.js + Recharts dashboard with role-track cross-filtering, USD salary benchmarks, MENA remote career insights, skill co-occurrence lift matrix, and searchable verified postings table.",
+    primaryImage: {
+      src: "/assets/harvest/projects/job-market/market_overview.webp",
+      alt: "Tech Job Market & Salary Intelligence Interactive Dashboard",
+      caption: "5,855 LinkedIn Tech Roles · $140K Median Salary & Welch's t-test",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/job-market/market_overview.webp",
+        alt: "Tech Job Market Overview & Salary Benchmarks",
+        caption: "5,855 LinkedIn Tech Roles · $140K Median Salary & Welch's t-test",
+      },
+      {
+        src: "/assets/harvest/projects/job-market/market_cooccurrence.webp",
+        alt: "Skill Co-Occurrence Lift Matrix, Track Benchmarks & Verified Postings",
+        caption: "Skill Co-Occurrence Lift Matrix, Track Benchmarks & Verified Salaries",
+      },
+      {
+        src: "/assets/harvest/projects/job-market/market_ar_rtl.webp",
+        alt: "Arabic RTL View — MENA Developer Guide",
+        caption: "Bilingual Arabic (RTL) View for MENA Engineers",
+      },
+    ],
+  },
+  {
     id: "mediconnect",
     name: "MediConnect",
     category: "Mobile",
@@ -446,7 +490,7 @@ export const ABOUT_CONTENT: AboutContent = {
   education:
     "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
-    { value: "7", label: "Shipped Projects" },
+    { value: "8", label: "Shipped Projects" },
     { value: "4", label: "Live Products" },
     { value: "112", label: "Automated Tests (FPL)" },
     { value: "DEPI", label: "Best Project Award" },
