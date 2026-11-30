@@ -583,12 +583,29 @@ function ProjectCard({
   );
 }
 
+const FILTER_ACCENT: Record<ProjectCategory, string> = {
+  All: "#059669",
+  Web: "#059669",
+  Mobile: "#0284c7",
+  Data: "#4f46e5",
+};
+
 export default function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState<ProjectCategory>("All");
   const [modalState, setModalState] = useState<{
     project: Project;
     slideIndex: number;
   } | null>(null);
+
+  const handleFilterChange = (category: ProjectCategory) => {
+    setActiveFilter(category);
+    if (typeof document !== "undefined") {
+      document.documentElement.style.setProperty(
+        "--accent",
+        FILTER_ACCENT[category]
+      );
+    }
+  };
 
   const { ref: gridRef, inView: gridInView } = useInView<HTMLDivElement>({
     threshold: 0.08,
@@ -637,7 +654,7 @@ export default function ProjectsSection() {
                   key={option.id}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveFilter(option.id)}
+                  onClick={() => handleFilterChange(option.id)}
                   className={`${styles.filterBtn} ${
                     isActive ? styles.filterBtnActive : ""
                   }`}

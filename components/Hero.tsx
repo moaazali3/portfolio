@@ -13,8 +13,57 @@ import { tokenizeCode } from "./heroTokens";
 import type { CodeLang, TokenKind } from "./heroTokens";
 import { CONTACT_INFO } from "@/content/projects";
 
-type Stage = 0 | 1 | 2;
+type Stage = 0 | 1 | 2 | 3;
 type CursorPhase = "idle" | "gliding" | "clicking";
+type PersonaIndex = 0 | 1 | 2;
+
+export const TRACK_THEMES: Record<
+  PersonaIndex,
+  {
+    id: string;
+    label: string;
+    role: string;
+    stack: string;
+    summary: string;
+    accent: string;
+    tint: string;
+    border: string;
+  }
+> = {
+  0: {
+    id: "dotnet",
+    label: ".NET & Systems",
+    role: "SOFTWARE ENGINEER · .NET BACKEND",
+    stack: "C# · .NET 10 · ASP.NET Core · Clean Architecture · SQL Server · SignalR",
+    summary:
+      "Multi-tenant SaaS platforms, CQRS pipelines, real-time SignalR hubs, and automated integration testing.",
+    accent: "#059669",
+    tint: "#ecfdf5",
+    border: "#a7f3d0",
+  },
+  1: {
+    id: "flutter",
+    label: "Flutter",
+    role: "FLUTTER MOBILE DEVELOPER",
+    stack: "Flutter · Dart · BLoC · Drift (SQLite) · Offline-First · JWT Auto-Refresh",
+    summary:
+      "Offline-first Arabic/English Android & iOS apps with exact lock-screen alarms and multi-role RBAC portals.",
+    accent: "#0284c7",
+    tint: "#f0f9ff",
+    border: "#bae6fd",
+  },
+  2: {
+    id: "data",
+    label: "Data Analysis",
+    role: "DATA ANALYST & BI DEVELOPER",
+    stack: "Python · SQL (Star Schema) · Power BI (DAX) · Tableau · Statistical Testing",
+    summary:
+      "DEPI Best Project Award winner — transforming raw datasets into star-schema BI models and statistical insights.",
+    accent: "#4f46e5",
+    tint: "#eef2ff",
+    border: "#c7d2fe",
+  },
+};
 
 const STAGES = [
   {
@@ -148,6 +197,10 @@ export function Hero() {
   );
 }`,
   },
+  {
+    label: "v4",
+    code: "",
+  },
 ] as const;
 
 const STAGE_FILES: ReadonlyArray<{ file: string; lang: CodeLang }> = [
@@ -185,11 +238,10 @@ const V1_REVEAL = {
   tagline: endOf(STAGES[0].code, "<p>I build", "</p>"),
 } as const;
 
-// Nominal total: v1 (1.6s+0.2s) + v2 (1.3s+0.2s) + v3 fast stream (1.9s) + Run click (0.5s) = ~5.7s
 const TIMING = [
-  { type: 1600, hold: 220 },
-  { type: 1300, hold: 220 },
-  { type: 1900, hold: 120 },
+  { type: 1500, hold: 200 },
+  { type: 1200, hold: 200 },
+  { type: 1850, hold: 100 },
 ] as const;
 
 const useIsomorphicLayoutEffect =
@@ -221,21 +273,44 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [motionReady, setMotionReady] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // v3 execution state (triggered when Run ▶ is pressed)
+  // v3 execution state
   const [v3Executed, setV3Executed] = useState(false);
   const [cursorPhase, setCursorPhase] = useState<CursorPhase>("idle");
   const [runPressed, setRunPressed] = useState(false);
 
+  // v4 states: editor exit -> unmount -> centered interactive 3D flip card
+  const [editorExiting, setEditorExiting] = useState(false);
+  const [editorUnmounted, setEditorUnmounted] = useState(false);
+  const [persona, setPersona] = useState<PersonaIndex>(0);
+  const [flipping, setFlipping] = useState(false);
+  const [flipDir, setFlipDir] = useState<1 | -1>(1);
+
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverDwellRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const personaRef = useRef<PersonaIndex>(0);
 
-  // Refs for v3 color-coded binary convergence
+  // Refs for v3 binary convergence
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const portraitRef = useRef<HTMLDivElement | null>(null);
   const roleRef = useRef<HTMLParagraphElement | null>(null);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const binaryFrameRef = useRef<number | null>(null);
+
+  // Sync global site --accent color pattern whenever persona changes in v4
+  useEffect(() => {
+    personaRef.current = persona;
+    if (stage === 3) {
+      document.documentElement.style.setProperty(
+        "--accent",
+        TRACK_THEMES[persona].accent
+      );
+    } else {
+      document.documentElement.style.setProperty("--accent", "#059669");
+    }
+  }, [persona, stage]);
 
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -247,7 +322,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
         setAuto(false);
         setComplete(true);
         setV3Executed(true);
-        setStage(2);
+        setEditorExiting(true);
+        setEditorUnmounted(true);
+        setStage(3);
         setProgress(1);
         setTypedCode(STAGES[2].code);
       }
@@ -260,6 +337,75 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
     return () => media.removeEventListener("change", applyPreference);
   }, []);
+
+  // Enter v4 smoothly: editor slides down & exits, then unmounts cleanly so card centers
+  const enterV4 = useCallback(() => {
+    setStage(3);
+    setV3Executed(true);
+    setComplete(true);
+    setCursorPhase("idle");
+
+    if (reducedMotion) {
+      setEditorExiting(true);
+      setEditorUnmounted(true);
+      return;
+    }
+
+    setEditorExiting(true);
+    setTimeout(() => {
+      setEditorUnmounted(true);
+    }, 440);
+  }, [reducedMotion]);
+
+  // Smooth 3D flip transition between personas (with mid-flip content swap!)
+  const switchPersona = useCallback(
+    (next: PersonaIndex) => {
+      if (next === personaRef.current) return;
+      if (reducedMotion) {
+        setPersona(next);
+        return;
+      }
+
+      setFlipDir(next > personaRef.current ? 1 : -1);
+      setFlipping(true);
+
+      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = setTimeout(() => {
+        setPersona(next);
+        setTimeout(() => setFlipping(false), 260);
+      }, 170);
+    },
+    [reducedMotion]
+  );
+
+  // Desktop hover-zone handler on v4 card (Left = .NET, Center = Flutter, Right = Data)
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (stage !== 3) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const targetZone: PersonaIndex = relX < 0.33 ? 0 : relX < 0.67 ? 1 : 2;
+
+    if (targetZone === personaRef.current) {
+      if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+      return;
+    }
+
+    if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+    hoverDwellRef.current = setTimeout(() => {
+      switchPersona(targetZone);
+    }, 110);
+  };
+
+  const handleCardMouseLeave = () => {
+    if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+  };
 
   // Color-coded binary streams converging onto portrait (circle), Software Engineer (blue), and View projects (navy)
   const triggerV3BinaryStreams = useCallback(() => {
@@ -307,7 +453,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
     const bits: BinaryBit[] = [];
 
-    // 1. Portrait circle formation bits (Slate/Charcoal ring tones)
     const pCx = portraitBox.x + portraitBox.w / 2;
     const pCy = portraitBox.y + portraitBox.h / 2;
     const pRadius = Math.max(portraitBox.w, 120) / 2;
@@ -329,7 +474,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       });
     }
 
-    // 2. "Software Engineer" blue bits (Royal Blue palette -> turns title blue)
     const bluePalette = ["#2563eb", "#3b82f6", "#1d4ed8", "#60a5fa"];
     for (let i = 0; i < 36; i++) {
       const fromLeft = i % 2 === 0;
@@ -347,7 +491,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       });
     }
 
-    // 3. "View projects" button formation bits (Deep Navy palette)
     const navyPalette = ["#0f172a", "#1e293b", "#334155"];
     for (let i = 0; i < 36; i++) {
       const fromLeft = i % 2 === 0;
@@ -418,16 +561,13 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     binaryFrameRef.current = requestAnimationFrame(animate);
   }, [reducedMotion]);
 
-  // Manual or automated Run ▶ execution
   const handleRunV3 = useCallback(() => {
     setRunPressed(true);
     setV3Executed(true);
-    setComplete(true);
     triggerV3BinaryStreams();
     setTimeout(() => setRunPressed(false), 180);
   }, [triggerV3BinaryStreams]);
 
-  // Clear canvas when leaving stage 2
   useEffect(() => {
     if (stage !== 2 && canvasRef.current) {
       const ctx = canvasRef.current.getContext("2d");
@@ -438,9 +578,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     };
   }, [stage]);
 
-  // Type code & orchestrate the in-editor Run ▶ click at the end of v3
+  // Automatic pipeline: v1 -> v2 -> v3 (88 lines + Run click + binary) -> v4 (editor exits, card centers!)
   useEffect(() => {
-    if (!motionReady || !auto || reducedMotion) return;
+    if (!motionReady || !auto || reducedMotion || stage === 3) return;
 
     const fullCode = STAGES[stage].code;
     const timing = TIMING[stage];
@@ -481,7 +621,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
           }, timing.hold)
         );
       } else {
-        // v3 finished typing -> glide mini pointer to green Run ▶ button and click!
+        // v3 finished typing -> glide mini pointer to green Run ▶ button, click, then transition into v4!
         timers.push(
           setTimeout(() => {
             if (cancelled) return;
@@ -501,6 +641,12 @@ export default function Hero({ onExploreProjects }: HeroProps) {
             setCursorPhase("idle");
           }, 860)
         );
+        timers.push(
+          setTimeout(() => {
+            if (cancelled) return;
+            enterV4();
+          }, 1950)
+        );
       }
     };
 
@@ -511,7 +657,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       cancelAnimationFrame(frame);
       timers.forEach(clearTimeout);
     };
-  }, [auto, motionReady, reducedMotion, stage, handleRunV3]);
+  }, [auto, motionReady, reducedMotion, stage, handleRunV3, enterV4]);
 
   useEffect(() => {
     const panel = codeRef.current;
@@ -526,18 +672,26 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
     };
   }, []);
 
   const selectStage = (next: Stage) => {
     setAuto(false);
     setCursorPhase("idle");
+    if (next === 3) {
+      enterV4();
+      return;
+    }
+    setEditorExiting(false);
+    setEditorUnmounted(false);
     setStage(next);
     setProgress(1);
     setTypedCode(STAGES[next].code);
     if (next === 2) {
       setV3Executed(true);
-      setComplete(true);
+      setComplete(false);
       if (!reducedMotion) {
         requestAnimationFrame(() => triggerV3BinaryStreams());
       }
@@ -548,7 +702,8 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   };
 
   const skipToFinal = () => {
-    selectStage(2);
+    setAuto(false);
+    enterV4();
   };
 
   const replay = () => {
@@ -557,7 +712,10 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     setAuto(true);
     setComplete(false);
     setV3Executed(false);
+    setEditorExiting(false);
+    setEditorUnmounted(false);
     setCursorPhase("idle");
+    setPersona(0);
     setStage(0);
     setProgress(0);
     setTypedCode("");
@@ -580,22 +738,25 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     }
   };
 
-  const isV2 = stage >= 1;
-  const v2Type = stage === 2 || (stage === 1 && progress >= 0.14);
-  const v2Layout = stage === 2 || (stage === 1 && progress >= 0.42);
+  const isV4 = stage === 3;
+  const activeTheme = TRACK_THEMES[persona];
 
-  // v3 visual upgrades fire ONLY when Run ▶ executes!
-  const v3Photo = stage === 2 && v3Executed;
-  const v3Type = stage === 2 && v3Executed;
+  const isV2 = stage >= 1;
+  const v2Type = stage >= 2 || (stage === 1 && progress >= 0.14);
+  const v2Layout = stage >= 2 || (stage === 1 && progress >= 0.42);
+
+  const v3Photo = (stage === 2 && v3Executed) || isV4;
+  const v3Type = (stage === 2 && v3Executed) || isV4;
   const v3Interactive = stage === 2 && v3Executed;
-  const v3Done = stage === 2 && v3Executed;
+  const v3Done = (stage === 2 && v3Executed) || isV4;
 
   const pageClassName = [
     styles.page,
     isV2 && styles.v2,
     v2Type && styles.v2Type,
     v2Layout && styles.v2Layout,
-    stage === 2 && v3Executed && styles.v3,
+    (stage === 2 && v3Executed) && styles.v3,
+    isV4 && styles.v4Page,
     v3Photo && styles.v3Photo,
     v3Type && styles.v3Type,
     v3Done && styles.v3Done,
@@ -613,9 +774,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const revealClassName = (visible: boolean) =>
     [styles.reveal, visible && styles.revealed].filter(Boolean).join(" ");
 
-  const isTyping = auto && !reducedMotion && progress < 1;
-
-  const lang = STAGE_FILES[stage].lang;
+  const isTyping = auto && !reducedMotion && stage < 3 && progress < 1;
+  const codeStageIdx = stage < 3 ? stage : 2;
+  const lang = STAGE_FILES[codeStageIdx].lang;
   const tokenLines = React.useMemo(
     () => tokenizeCode(typedCode, lang),
     [typedCode, lang]
@@ -633,113 +794,231 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       aria-labelledby="hero-name"
       className={styles.hero}
     >
-      <div className={styles.shell}>
-        <div className={styles.stageColumn}>
-          <div className={styles.browser}>
-            <div className={styles.browserBar}>
-              <div className={styles.browserDots} aria-hidden="true">
-                <span className={styles.browserDot} />
-                <span className={styles.browserDot} />
-                <span className={styles.browserDotAccent} />
-              </div>
-
-              <a
-                href="#projects"
-                className={`${styles.persistentCta} link-group`}
-                onClick={handleProjectsClick}
-              >
-                <span className="text-link">View projects</span>{" "}
-                <span className="arrow arrow-down" aria-hidden="true">
-                  ↓
-                </span>
-              </a>
-            </div>
-
-            <div className={styles.viewport} ref={viewportRef}>
-              <canvas
-                ref={canvasRef}
-                aria-hidden="true"
-                className={styles.binaryCanvas}
-              />
-
-              <div className={pageClassName} data-stage={stage}>
-                <h1
-                  id="hero-name"
-                  className={`${styles.name} ${revealClassName(showName)}`}
-                >
-                  MOAAZ ALI
-                </h1>
-
-                <div
-                  ref={portraitRef}
-                  className={`${styles.portraitWrap} ${revealClassName(
-                    showPhoto
-                  )}`}
-                >
-                  <Image
-                    src="/moaaz_portrait.jpg"
-                    alt="Moaaz Ali"
-                    width={160}
-                    height={160}
-                    sizes="(max-width: 900px) 112px, 132px"
-                    priority
-                    className={styles.portrait}
+      <div
+        className={`${styles.shell} ${editorUnmounted ? styles.shellCentered : ""}`}
+      >
+        <div
+          className={`${styles.stageColumn} ${isV4 ? styles.stageColumnV4 : ""}`}
+        >
+          {/* 3D Perspective Flip Wrapper (active in v4) */}
+          <div
+            className={`${styles.flipScene} ${isV4 ? styles.flipSceneV4 : ""}`}
+            onMouseMove={handleCardMouseMove}
+            onMouseLeave={handleCardMouseLeave}
+          >
+            <div
+              className={`${styles.browser} ${
+                isV4 ? styles.browserV4 : ""
+              } ${
+                flipping
+                  ? flipDir > 0
+                    ? styles.browserFlipRight
+                    : styles.browserFlipLeft
+                  : ""
+              }`}
+              style={
+                isV4
+                  ? ({
+                      "--v4-accent": activeTheme.accent,
+                      "--v4-tint": activeTheme.tint,
+                      "--v4-border": activeTheme.border,
+                    } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              <div className={styles.browserBar}>
+                <div className={styles.browserDots} aria-hidden="true">
+                  <span className={styles.browserDot} />
+                  <span className={styles.browserDot} />
+                  <span
+                    className={styles.browserDotAccent}
+                    style={
+                      isV4 ? { backgroundColor: activeTheme.accent } : undefined
+                    }
                   />
                 </div>
 
-                <p
-                  ref={roleRef}
-                  className={`${styles.role} ${revealClassName(showTitle)}`}
-                >
-                  Software Engineer
-                </p>
+                {isV4 ? (
+                  <span className={styles.v4Hint}>
+                    Glide across card · {activeTheme.label}
+                  </span>
+                ) : (
+                  <a
+                    href="#projects"
+                    className={`${styles.persistentCta} link-group`}
+                    onClick={handleProjectsClick}
+                  >
+                    <span className="text-link">View projects</span>{" "}
+                    <span className="arrow arrow-down" aria-hidden="true">
+                      ↓
+                    </span>
+                  </a>
+                )}
+              </div>
 
-                <p
-                  ref={taglineRef}
-                  className={`${styles.tagline} ${revealClassName(
-                    showTagline
-                  )}`}
-                >
-                  I build the whole product, from the engine to the surface.
-                </p>
+              <div className={styles.viewport} ref={viewportRef}>
+                <canvas
+                  ref={canvasRef}
+                  aria-hidden="true"
+                  className={styles.binaryCanvas}
+                />
 
-                {/* v3 Direct Action Bar (materializes when Run ▶ fires) */}
-                {v3Interactive ? (
-                  <div className={styles.v3Block}>
-                    <div className={styles.v3Actions}>
-                      <a
-                        href="#projects"
-                        onClick={handleProjectsClick}
-                        className={styles.primaryBtn}
-                      >
-                        View projects ↓
-                      </a>
+                <div className={pageClassName} data-stage={stage}>
+                  <h1
+                    id="hero-name"
+                    className={`${styles.name} ${revealClassName(showName)}`}
+                  >
+                    MOAAZ ALI
+                  </h1>
 
-                      <button
-                        type="button"
-                        onClick={handleCopyEmail}
-                        className={styles.secondaryBtn}
-                      >
-                        {copied ? "Copied ✓" : "Copy email"}
-                      </button>
-
-                      <a
-                        href={CONTACT_INFO.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`${styles.githubLink} link-group`}
-                      >
-                        <span className="text-link">GitHub</span>
-                        <span className="arrow" aria-hidden="true">
-                          ↗
-                        </span>
-                      </a>
-                    </div>
+                  <div
+                    ref={portraitRef}
+                    className={`${styles.portraitWrap} ${revealClassName(
+                      showPhoto
+                    )}`}
+                  >
+                    <Image
+                      src="/moaaz_portrait.jpg"
+                      alt="Moaaz Ali"
+                      width={160}
+                      height={160}
+                      sizes="(max-width: 900px) 112px, 136px"
+                      priority
+                      className={styles.portrait}
+                    />
                   </div>
-                ) : null}
+
+                  <p
+                    ref={roleRef}
+                    className={`${styles.role} ${revealClassName(showTitle)}`}
+                    style={isV4 ? { color: activeTheme.accent } : undefined}
+                  >
+                    {isV4 ? activeTheme.role : "Software Engineer"}
+                  </p>
+
+                  <p
+                    ref={taglineRef}
+                    className={`${styles.tagline} ${revealClassName(
+                      showTagline
+                    )}`}
+                  >
+                    {isV4
+                      ? activeTheme.summary
+                      : "I build the whole product, from the engine to the surface."}
+                  </p>
+
+                  {/* v4 Stack Line & Subtle 3-Zone Hover/Tap Track Bar */}
+                  {isV4 ? (
+                    <div className={styles.v4Footer}>
+                      <p className={styles.v4Stack}>{activeTheme.stack}</p>
+                      <div
+                        className={styles.zoneBar}
+                        role="tablist"
+                        aria-label="Engineering personas"
+                      >
+                        {([0, 1, 2] as PersonaIndex[]).map((idx) => {
+                          const item = TRACK_THEMES[idx];
+                          const active = persona === idx;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => switchPersona(idx)}
+                              className={`${styles.zoneBtn} ${
+                                active ? styles.zoneBtnActive : ""
+                              }`}
+                              style={
+                                active
+                                  ? {
+                                      borderColor: item.accent,
+                                      color: item.accent,
+                                      backgroundColor: item.tint,
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {item.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* v3 Inline Action Bar (before v4 moves actions cleanly below the card) */}
+                  {v3Interactive ? (
+                    <div className={styles.v3Block}>
+                      <div className={styles.v3Actions}>
+                        <a
+                          href="#projects"
+                          onClick={handleProjectsClick}
+                          className={styles.primaryBtn}
+                        >
+                          View projects ↓
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={handleCopyEmail}
+                          className={styles.secondaryBtn}
+                        >
+                          {copied ? "Copied ✓" : "Copy email"}
+                        </button>
+
+                        <a
+                          href={CONTACT_INFO.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`${styles.githubLink} link-group`}
+                        >
+                          <span className="text-link">GitHub</span>
+                          <span className="arrow" aria-hidden="true">
+                            ↗
+                          </span>
+                        </a>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>
+
+          {/* In v4, primary actions sit cleanly BELOW the card so mouse-gliding never interferes with clicking */}
+          {isV4 ? (
+            <div className={styles.v4ExternalActions}>
+              <a
+                href="#projects"
+                onClick={handleProjectsClick}
+                className={styles.primaryBtn}
+                style={{ backgroundColor: activeTheme.accent }}
+              >
+                View projects ↓
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className={styles.secondaryBtn}
+              >
+                {copied ? "Copied ✓" : "Copy email"}
+              </button>
+
+              <a
+                href={CONTACT_INFO.github}
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles.githubLink} link-group`}
+              >
+                <span className="text-link">GitHub</span>
+                <span className="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </div>
+          ) : null}
 
           <div className={styles.controls}>
             <div className={styles.steps} role="group" aria-label="Hero versions">
@@ -780,112 +1059,116 @@ export default function Hero({ onExploreProjects }: HeroProps) {
           </div>
         </div>
 
-        <aside
-          className={styles.codePanel}
-          aria-label="Code for the current hero version"
-        >
-          {/* Scoped mini pointer that glides inside the editor to click Run ▶ */}
-          <span
-            aria-hidden="true"
-            className={`${styles.editorPointer} ${
-              cursorPhase === "gliding"
-                ? styles.editorPointerGliding
-                : cursorPhase === "clicking"
-                  ? styles.editorPointerClicking
-                  : ""
+        {/* Code Panel unmounts completely in v4 after sliding down & out */}
+        {!editorUnmounted ? (
+          <aside
+            className={`${styles.codePanel} ${
+              editorExiting ? styles.codePanelExiting : ""
             }`}
+            aria-label="Code for the current hero version"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M4 3L11.2 20.5L14.2 13.8L20.8 10.8L4 3Z"
-                fill="#ffffff"
-                stroke="#0f172a"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+            <span
+              aria-hidden="true"
+              className={`${styles.editorPointer} ${
+                cursorPhase === "gliding"
+                  ? styles.editorPointerGliding
+                  : cursorPhase === "clicking"
+                    ? styles.editorPointerClicking
+                    : ""
+              }`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 3L11.2 20.5L14.2 13.8L20.8 10.8L4 3Z"
+                  fill="#ffffff"
+                  stroke="#0f172a"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
 
-          <div className={styles.tabBar}>
-            <div className={styles.tabsList}>
-              {STAGE_FILES.map((item, index) => {
-                const active = index === stage;
+            <div className={styles.tabBar}>
+              <div className={styles.tabsList}>
+                {STAGE_FILES.map((item, index) => {
+                  const active = index === codeStageIdx;
 
-                return (
-                  <div
-                    key={item.file}
-                    className={`${styles.tab} ${active ? styles.tabActive : ""}`}
-                    data-active={active ? "true" : "false"}
-                  >
-                    <span className={styles.tabName}>{item.file}</span>
-                    <span className={styles.tabClose} aria-hidden="true">
-                      ×
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {stage === 2 ? (
-              <button
-                type="button"
-                onClick={handleRunV3}
-                className={`${styles.runBtn} ${runPressed ? styles.runBtnPressed : ""}`}
-                aria-label="Run App.tsx animation"
-              >
-                <span aria-hidden="true">▶</span> Run
-              </button>
-            ) : null}
-          </div>
-
-          <div className={styles.codeScroll} ref={codeRef}>
-            <div className={styles.codeGrid}>
-              <div className={styles.gutter} aria-hidden="true">
-                {tokenLines.map((_, index) => (
-                  <span key={index}>{index + 1}</span>
-                ))}
+                  return (
+                    <div
+                      key={item.file}
+                      className={`${styles.tab} ${active ? styles.tabActive : ""}`}
+                      data-active={active ? "true" : "false"}
+                    >
+                      <span className={styles.tabName}>{item.file}</span>
+                      <span className={styles.tabClose} aria-hidden="true">
+                        ×
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
-              <pre
-                className={styles.codeBody}
-                aria-label={`${STAGE_FILES[stage].file} code`}
-                aria-live="off"
-              >
-                <code>
-                  {tokenLines.map((tokens, lineIndex) => (
-                    <span className={styles.codeLine} key={lineIndex}>
-                      {tokens.map((token, tokenIndex) => (
-                        <span
-                          key={tokenIndex}
-                          className={TOKEN_CLASS[token.kind]}
-                        >
-                          {token.text}
-                        </span>
-                      ))}
-                      {lineIndex === tokenLines.length - 1 && isTyping && (
-                        <span className={styles.caret} aria-hidden="true" />
-                      )}
-                    </span>
-                  ))}
-                </code>
-              </pre>
+              {stage === 2 ? (
+                <button
+                  type="button"
+                  onClick={handleRunV3}
+                  className={`${styles.runBtn} ${runPressed ? styles.runBtnPressed : ""}`}
+                  aria-label="Run App.tsx animation"
+                >
+                  <span aria-hidden="true">▶</span> Run
+                </button>
+              ) : null}
             </div>
-          </div>
 
-          <div className={styles.progressTrack} aria-hidden="true">
-            <div
-              className={styles.progressBar}
-              style={{ transform: `scaleX(${progress})` }}
-            />
-          </div>
+            <div className={styles.codeScroll} ref={codeRef}>
+              <div className={styles.codeGrid}>
+                <div className={styles.gutter} aria-hidden="true">
+                  {tokenLines.map((_, index) => (
+                    <span key={index}>{index + 1}</span>
+                  ))}
+                </div>
 
-          <div className={styles.statusBar}>
-            <span>{lang}</span>
-            <span aria-hidden="true">
-              Ln {cursorLine}, Col {cursorColumn}
-            </span>
-          </div>
-        </aside>
+                <pre
+                  className={styles.codeBody}
+                  aria-label={`${STAGE_FILES[codeStageIdx].file} code`}
+                  aria-live="off"
+                >
+                  <code>
+                    {tokenLines.map((tokens, lineIndex) => (
+                      <span className={styles.codeLine} key={lineIndex}>
+                        {tokens.map((token, tokenIndex) => (
+                          <span
+                            key={tokenIndex}
+                            className={TOKEN_CLASS[token.kind]}
+                          >
+                            {token.text}
+                          </span>
+                        ))}
+                        {lineIndex === tokenLines.length - 1 && isTyping && (
+                          <span className={styles.caret} aria-hidden="true" />
+                        )}
+                      </span>
+                    ))}
+                  </code>
+                </pre>
+              </div>
+            </div>
+
+            <div className={styles.progressTrack} aria-hidden="true">
+              <div
+                className={styles.progressBar}
+                style={{ transform: `scaleX(${progress})` }}
+              />
+            </div>
+
+            <div className={styles.statusBar}>
+              <span>{lang}</span>
+              <span aria-hidden="true">
+                Ln {cursorLine}, Col {cursorColumn}
+              </span>
+            </div>
+          </aside>
+        ) : null}
       </div>
     </section>
   );

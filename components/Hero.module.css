@@ -22,10 +22,128 @@
   align-items: center;
   width: 100%;
   max-width: 1180px;
+  transition: max-width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shellCentered {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 740px;
 }
 
 .stageColumn {
   min-width: 0;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stageColumnV4 {
+  width: 100%;
+}
+
+/* ================= v4 3D Flip & Dynamic Color Pattern ================= */
+
+.flipScene {
+  perspective: 1400px;
+}
+
+.flipSceneV4 {
+  cursor: ew-resize;
+}
+
+.browserV4 {
+  border-color: var(--v4-border, #dbe3ee);
+  box-shadow: 0 28px 68px -28px rgba(15, 23, 42, 0.24),
+    0 2px 10px rgba(15, 23, 42, 0.05);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease, box-shadow 300ms ease;
+  transform-style: preserve-3d;
+}
+
+.browserFlipRight {
+  transform: rotateY(90deg) scale(0.97);
+}
+
+.browserFlipLeft {
+  transform: rotateY(-90deg) scale(0.97);
+}
+
+.v4Hint {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--v4-accent, #059669);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.v4Page {
+  background: linear-gradient(
+    180deg,
+    var(--v4-tint, #ffffff) 0%,
+    #ffffff 42%
+  ) !important;
+  transition: background 320ms ease;
+}
+
+.v4Footer {
+  order: 4;
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--font-body), sans-serif;
+}
+
+.v4Stack {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.zoneBar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.zoneBtn {
+  padding: 7px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 200ms ease, color 200ms ease,
+    background-color 200ms ease;
+}
+
+.zoneBtnActive {
+  font-weight: 700;
+}
+
+.v4ExternalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  animation: v3Fade 0.35s ease both;
+}
+
+.codePanelExiting {
+  opacity: 0;
+  transform: translateY(36px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ================= Browser preview ================= */
