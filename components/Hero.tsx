@@ -1,6 +1,7 @@
 "use client";
 
 import React, {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -111,6 +112,18 @@ const TIMING = [
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+interface BinaryBit {
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+  char: string;
+  color: string;
+  size: number;
+  delay: number;
+  duration: number;
+}
+
 interface HeroProps {
   onExploreProjects?: () => void;
 }
@@ -123,12 +136,18 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [complete, setComplete] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
-
-  // Real React interactive state in v3
   const [copied, setCopied] = useState(false);
 
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Refs for v3 color-coded binary convergence
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const portraitRef = useRef<HTMLDivElement | null>(null);
+  const roleRef = useRef<HTMLParagraphElement | null>(null);
+  const taglineRef = useRef<HTMLParagraphElement | null>(null);
+  const binaryFrameRef = useRef<number | null>(null);
 
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,6 +171,176 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
     return () => media.removeEventListener("change", applyPreference);
   }, []);
+
+  // Color-coded binary streams converging onto portrait (circle), Software Engineer (blue), and View projects (navy)
+  const triggerV3BinaryStreams = useCallback(() => {
+    if (reducedMotion) return;
+    const viewport = viewportRef.current;
+    const canvas = canvasRef.current;
+    if (!viewport || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    if (binaryFrameRef.current) cancelAnimationFrame(binaryFrameRef.current);
+
+    const vpRect = viewport.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = vpRect.width;
+    const height = vpRect.height;
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const relBox = (el: HTMLElement | null, fallback: { x: number; y: number; w: number; h: number }) => {
+      if (!el) return fallback;
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - vpRect.left,
+        y: r.top - vpRect.top,
+        w: r.width,
+        h: r.height,
+      };
+    };
+
+    const portraitBox = relBox(portraitRef.current, { x: 44, y: 44, w: 132, h: 132 });
+    const roleBox = relBox(roleRef.current, { x: 44, y: 196, w: 180, h: 18 });
+    const tagBox = relBox(taglineRef.current, { x: 44, y: 300, w: 260, h: 40 });
+    const btnBox = {
+      x: tagBox.x,
+      y: tagBox.y + tagBox.h + 44,
+      w: 145,
+      h: 36,
+    };
+
+    const bits: BinaryBit[] = [];
+
+    // 1. Portrait circle formation bits (Slate/Charcoal ring tones)
+    const pCx = portraitBox.x + portraitBox.w / 2;
+    const pCy = portraitBox.y + portraitBox.h / 2;
+    const pRadius = Math.max(portraitBox.w, 120) / 2;
+    const portraitPalette = ["#0f172a", "#334155", "#475569", "#64748b"];
+
+    for (let i = 0; i < 42; i++) {
+      const angle = (i / 42) * Math.PI * 2;
+      const fromLeft = i % 2 === 0;
+      bits.push({
+        startX: fromLeft ? -16 - Math.random() * 90 : width + 16 + Math.random() * 90,
+        startY: pCy + (Math.random() - 0.5) * 140,
+        targetX: pCx + Math.cos(angle) * pRadius,
+        targetY: pCy + Math.sin(angle) * pRadius,
+        char: i % 2 === 0 ? "1" : "0",
+        color: portraitPalette[i % portraitPalette.length],
+        size: 10 + Math.random() * 3,
+        delay: Math.random() * 0.14,
+        duration: 0.62 + Math.random() * 0.22,
+      });
+    }
+
+    // 2. "Software Engineer" blue bits (Royal Blue palette -> turns title blue!)
+    const bluePalette = ["#2563eb", "#3b82f6", "#1d4ed8", "#60a5fa"];
+    for (let i = 0; i < 36; i++) {
+      const fromLeft = i % 2 === 0;
+      const ratio = i / 35;
+      bits.push({
+        startX: fromLeft ? -16 - Math.random() * 110 : width + 16 + Math.random() * 110,
+        startY: roleBox.y + roleBox.h / 2 + (Math.random() - 0.5) * 90,
+        targetX: roleBox.x + ratio * Math.max(roleBox.w, 165),
+        targetY: roleBox.y + roleBox.h / 2 + (Math.random() - 0.5) * 10,
+        char: Math.random() > 0.5 ? "1" : "0",
+        color: bluePalette[i % bluePalette.length],
+        size: 10.5 + Math.random() * 3,
+        delay: 0.12 + Math.random() * 0.18,
+        duration: 0.65 + Math.random() * 0.22,
+      });
+    }
+
+    // 3. "View projects" button formation bits (Deep Navy palette)
+    const navyPalette = ["#0f172a", "#1e293b", "#334155"];
+    for (let i = 0; i < 36; i++) {
+      const fromLeft = i % 2 === 0;
+      bits.push({
+        startX: fromLeft ? -16 - Math.random() * 110 : width + 16 + Math.random() * 110,
+        startY: btnBox.y + btnBox.h / 2 + (Math.random() - 0.5) * 100,
+        targetX: btnBox.x + Math.random() * btnBox.w,
+        targetY: btnBox.y + Math.random() * btnBox.h,
+        char: Math.random() > 0.5 ? "1" : "0",
+        color: navyPalette[i % navyPalette.length],
+        size: 10.5 + Math.random() * 3,
+        delay: 0.26 + Math.random() * 0.2,
+        duration: 0.68 + Math.random() * 0.22,
+      });
+    }
+
+    const startTime = performance.now();
+
+    const animate = (now: number) => {
+      const elapsed = (now - startTime) / 1000;
+      ctx.clearRect(0, 0, width, height);
+
+      let anyAlive = false;
+
+      for (const b of bits) {
+        const localT = (elapsed - b.delay) / b.duration;
+        if (localT < 0) {
+          anyAlive = true;
+          continue;
+        }
+
+        const clamped = Math.min(1, localT);
+        // Smooth cubic ease-out into exact target position
+        const eased = 1 - Math.pow(1 - clamped, 3);
+        const x = b.startX + (b.targetX - b.startX) * eased;
+        const y = b.startY + (b.targetY - b.startY) * eased;
+
+        // Fade in quickly, hold bright, then dissolve cleanly at the target
+        let alpha = 0;
+        if (localT < 0.15) {
+          alpha = localT / 0.15;
+        } else if (localT <= 1.0) {
+          alpha = 0.92;
+        } else if (localT < 1.38) {
+          alpha = Math.max(0, 1 - (localT - 1.0) / 0.38);
+        }
+
+        if (alpha > 0.01) {
+          anyAlive = true;
+          if (localT < 0.92 && Math.random() < 0.12) {
+            b.char = b.char === "1" ? "0" : "1";
+          }
+          ctx.font = `700 ${b.size}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = b.color;
+          ctx.globalAlpha = alpha;
+          ctx.fillText(b.char, x, y);
+        }
+      }
+
+      ctx.globalAlpha = 1;
+
+      if (anyAlive && elapsed < 1.8) {
+        binaryFrameRef.current = requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+        binaryFrameRef.current = null;
+      }
+    };
+
+    binaryFrameRef.current = requestAnimationFrame(animate);
+  }, [reducedMotion]);
+
+  // Fire color-coded binary convergence whenever entering stage 2 (v3)
+  useEffect(() => {
+    if (stage === 2 && !reducedMotion && motionReady) {
+      triggerV3BinaryStreams();
+    } else if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    }
+
+    return () => {
+      if (binaryFrameRef.current) cancelAnimationFrame(binaryFrameRef.current);
+    };
+  }, [stage, reducedMotion, motionReady, triggerV3BinaryStreams]);
 
   useEffect(() => {
     if (!motionReady || !auto || reducedMotion) return;
@@ -265,9 +454,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const v2Type = stage === 2 || (stage === 1 && progress >= 0.14);
   const v2Layout = stage === 2 || (stage === 1 && progress >= 0.42);
 
-  const v3Photo = stage === 2 && progress >= 0.18;
-  const v3Type = stage === 2 && progress >= 0.35;
-  const v3Interactive = stage === 2 && progress >= 0.55;
+  const v3Photo = stage === 2 && progress >= 0.28;
+  const v3Type = stage === 2 && progress >= 0.45;
+  const v3Interactive = stage === 2 && progress >= 0.6;
   const v3Done = stage === 2 && progress >= 0.9;
 
   const pageClassName = [
@@ -335,7 +524,13 @@ export default function Hero({ onExploreProjects }: HeroProps) {
               </a>
             </div>
 
-            <div className={styles.viewport}>
+            <div className={styles.viewport} ref={viewportRef}>
+              <canvas
+                ref={canvasRef}
+                aria-hidden="true"
+                className={styles.binaryCanvas}
+              />
+
               <div className={pageClassName} data-stage={stage}>
                 <h1
                   id="hero-name"
@@ -345,6 +540,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                 </h1>
 
                 <div
+                  ref={portraitRef}
                   className={`${styles.portraitWrap} ${revealClassName(
                     showPhoto
                   )}`}
@@ -360,11 +556,15 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                   />
                 </div>
 
-                <p className={`${styles.role} ${revealClassName(showTitle)}`}>
+                <p
+                  ref={roleRef}
+                  className={`${styles.role} ${revealClassName(showTitle)}`}
+                >
                   Software Engineer
                 </p>
 
                 <p
+                  ref={taglineRef}
                   className={`${styles.tagline} ${revealClassName(
                     showTagline
                   )}`}
@@ -372,7 +572,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                   I build the whole product, from the engine to the surface.
                 </p>
 
-                {/* v3 Interactive React layer: Direct Actions */}
+                {/* v3 Direct Action Bar (materializes as navy binary bits converge) */}
                 {v3Interactive ? (
                   <div className={styles.v3Block}>
                     <div className={styles.v3Actions}>
