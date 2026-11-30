@@ -10,8 +10,28 @@ import Image from "next/image";
 import styles from "./Hero.module.css";
 import { tokenizeCode } from "./heroTokens";
 import type { CodeLang, TokenKind } from "./heroTokens";
+import { CONTACT_INFO } from "@/content/projects";
 
 type Stage = 0 | 1 | 2;
+type TrackKey = "systems" | "flutter" | "data";
+
+const TRACKS: Record<
+  TrackKey,
+  { label: string; summary: string }
+> = {
+  systems: {
+    label: ".NET & Systems",
+    summary: "7 projects · ASP.NET Core, Clean Architecture, SQL Server, SignalR",
+  },
+  flutter: {
+    label: "Flutter",
+    summary: "3 apps · BLoC, Drift SQLite, Offline-First, JWT Auto-Refresh",
+  },
+  data: {
+    label: "Data Analysis",
+    summary: "4 projects · Python, SQL, Power BI, Tableau, Statistical Testing",
+  },
+};
 
 const STAGES = [
   {
@@ -50,25 +70,23 @@ const STAGES = [
   {
     label: "v3",
     code: `export function Hero() {
+  const [track, setTrack] = useState("systems");
+  const [copied, setCopied] = useState(false);
+
   return (
     <section className="hero">
-      <h1 className="hero__name">MOAAZ ALI</h1>
-      <img
-        className="hero__portrait"
-        src="/moaaz_portrait.jpg"
-        alt="Moaaz Ali"
+      <Identity name="MOAAZ ALI" role="Software Engineer" />
+      <TrackTabs value={track} onChange={setTrack} />
+      <Actions
+        onCopy={handleCopy}
+        copied={copied}
       />
-      <p className="hero__role">Software Engineer</p>
-      <p className="hero__tagline">
-        I build the whole product, from the engine to the surface.
-      </p>
     </section>
   );
 }`,
   },
 ] as const;
 
-// Editor chrome for each version: the tab that is open and its language.
 const STAGE_FILES: ReadonlyArray<{ file: string; lang: CodeLang }> = [
   { file: "index.html", lang: "HTML" },
   { file: "styles.css", lang: "CSS" },
@@ -97,7 +115,6 @@ function endOf(code: string, startMarker: string, endMarker: string): number {
   return end === -1 ? Number.POSITIVE_INFINITY : end + endMarker.length;
 }
 
-// The preview is built from the same characters the code panel is typing.
 const V1_REVEAL = {
   name: endOf(STAGES[0].code, "<h1>", "</h1>"),
   photo: endOf(STAGES[0].code, "<img", "/>"),
@@ -128,9 +145,13 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
 
-  const codeRef = useRef<HTMLDivElement | null>(null);
+  // Real React interactive state in v3
+  const [activeTrack, setActiveTrack] = useState<TrackKey>("systems");
+  const [copied, setCopied] = useState(false);
 
-  // Reduced motion: land on the final version before the first client paint.
+  const codeRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -154,7 +175,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     return () => media.removeEventListener("change", applyPreference);
   }, []);
 
-  // Type the current version, then advance on its own until v3.
   useEffect(() => {
     if (!motionReady || !auto || reducedMotion) return;
 
@@ -166,7 +186,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     let cancelled = false;
     const startedAt = performance.now();
 
-    // Show the first character immediately; do not wait for a timer or delay.
     setTypedCode(fullCode.slice(0, 1));
 
     const tick = (now: number) => {
@@ -205,17 +224,21 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     };
   }, [auto, motionReady, reducedMotion, stage]);
 
-  // Keep the newest code in view while it is being written.
   useEffect(() => {
     const panel = codeRef.current;
     if (panel) panel.scrollTop = panel.scrollHeight;
   }, [typedCode]);
 
-  // Each file opens at its first column.
   useEffect(() => {
     const panel = codeRef.current;
     if (panel) panel.scrollLeft = 0;
   }, [stage]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const selectStage = (next: Stage) => {
     setAuto(false);
@@ -249,12 +272,24 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     onExploreProjects();
   };
 
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_INFO.email);
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${CONTACT_INFO.email}`;
+    }
+  };
+
   const isV2 = stage >= 1;
   const v2Type = stage === 2 || (stage === 1 && progress >= 0.14);
   const v2Layout = stage === 2 || (stage === 1 && progress >= 0.42);
 
   const v3Photo = stage === 2 && progress >= 0.18;
-  const v3Type = stage === 2 && progress >= 0.4;
+  const v3Type = stage === 2 && progress >= 0.35;
+  const v3Interactive = stage === 2 && progress >= 0.55;
   const v3Done = stage === 2 && progress >= 0.9;
 
   const pageClassName = [
@@ -270,7 +305,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     .filter(Boolean)
     .join(" ");
 
-  // v1 is built from the code characters. v2/v3 keep every element visible.
   const visibleCharacters =
     stage === 0 ? typedCode.length : Number.POSITIVE_INFINITY;
   const showName = visibleCharacters >= V1_REVEAL.name;
@@ -283,7 +317,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
   const isTyping = auto && !reducedMotion && progress < 1;
 
-  // The gutter, tokens and status bar are all derived from the typed text.
   const lang = STAGE_FILES[stage].lang;
   const tokenLines = React.useMemo(
     () => tokenizeCode(typedCode, lang),
@@ -360,6 +393,69 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                 >
                   I build the whole product, from the engine to the surface.
                 </p>
+
+                {/* v3 Interactive React layer: Track Switcher + Direct Actions */}
+                {v3Interactive ? (
+                  <div className={styles.v3Block}>
+                    <div
+                      className={styles.trackTabs}
+                      role="tablist"
+                      aria-label="Engineering tracks"
+                    >
+                      {(Object.keys(TRACKS) as TrackKey[]).map((key) => {
+                        const selected = activeTrack === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={selected}
+                            onClick={() => setActiveTrack(key)}
+                            className={`${styles.trackTab} ${
+                              selected ? styles.trackTabActive : ""
+                            }`}
+                          >
+                            {TRACKS[key].label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <p className={styles.trackSummary} aria-live="polite">
+                      {TRACKS[activeTrack].summary}
+                    </p>
+
+                    <div className={styles.v3Actions}>
+                      <a
+                        href="#projects"
+                        onClick={handleProjectsClick}
+                        className={styles.primaryBtn}
+                      >
+                        View projects ↓
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className={styles.secondaryBtn}
+                      >
+                        {copied ? "Copied ✓" : "Copy email"}
+                      </button>
+
+                      <a
+                        href={CONTACT_INFO.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${styles.githubLink} link-group`}
+                      >
+                        <span className="text-link">GitHub</span>
+                        <span className="arrow" aria-hidden="true">
+                          ↗
+                        </span>
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>

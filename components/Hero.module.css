@@ -280,7 +280,142 @@
 .v3Type .tagline {
   max-width: 38ch;
   color: #334155;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
+}
+
+/* ================= v3 interactive React layer (no gimmicks) ================= */
+
+.v3Block {
+  order: 4;
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  font-family: var(--font-body), sans-serif;
+  animation: v3Fade 0.3s ease both;
+}
+
+@keyframes v3Fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.trackTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.trackTab {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.trackTabActive {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.trackSummary {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.v3Actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-family: var(--font-body), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.githubLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trackTab:hover:not(.trackTabActive) {
+    color: #0f172a;
+  }
+
+  .primaryBtn:hover {
+    background: #059669;
+  }
+
+  .secondaryBtn:hover {
+    border-color: #0f172a;
+  }
+
+  .githubLink:hover {
+    color: #0f172a;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
