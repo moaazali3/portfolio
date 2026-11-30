@@ -30,7 +30,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("All");
   const [siteTheme, setSiteTheme] = useState<SiteTheme>("light");
 
-  // Apply full-site Dark Brand theme on <html data-theme="...">
+  // Apply full-site Dark Brand theme on <html data-theme="..."> without white-flash cleanup between switches
   useEffect(() => {
     const root = document.documentElement;
     if (siteTheme === "light") {
@@ -38,10 +38,14 @@ export default function Home() {
     } else {
       root.setAttribute("data-theme", siteTheme);
     }
-    return () => {
-      root.removeAttribute("data-theme");
-    };
   }, [siteTheme]);
+
+  // Only reset data-theme when leaving the Home route completely
+  useEffect(() => {
+    return () => {
+      document.documentElement.removeAttribute("data-theme");
+    };
+  }, []);
 
   const handleThemeAndFilterChange = (theme: SiteTheme) => {
     setSiteTheme(theme);

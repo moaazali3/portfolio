@@ -358,6 +358,7 @@ export default function Hero({
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverDwellRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Refs for v3 binary convergence
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -440,6 +441,11 @@ export default function Hero({
       return;
     }
 
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const targetZone: PersonaIndex = relX < 0.33 ? 0 : relX < 0.67 ? 1 : 2;
@@ -462,8 +468,11 @@ export default function Hero({
     if (stage !== 3) return;
     if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
     if (!themeLocked) {
-      setCardFlipped(false);
-      onThemeChange?.("light");
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = setTimeout(() => {
+        setCardFlipped(false);
+        onThemeChange?.("light");
+      }, 140);
     }
   };
 
@@ -730,6 +739,7 @@ export default function Hero({
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     };
   }, []);
 
