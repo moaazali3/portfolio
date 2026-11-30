@@ -14,6 +14,7 @@ import type { CodeLang, TokenKind } from "./heroTokens";
 import { CONTACT_INFO } from "@/content/projects";
 
 type Stage = 0 | 1 | 2;
+type CursorPhase = "idle" | "gliding" | "clicking";
 
 const STAGES = [
   {
@@ -51,16 +52,98 @@ const STAGES = [
   },
   {
     label: "v3",
-    code: `export function Hero() {
+    code: `import { useEffect, useRef, useState } from "react";
+
+interface BinaryBit {
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+  char: "0" | "1";
+  color: string;
+  size: number;
+  delay: number;
+  duration: number;
+}
+
+const PALETTE = {
+  portrait: ["#0f172a", "#334155", "#475569", "#64748b"],
+  roleBlue: ["#2563eb", "#3b82f6", "#1d4ed8", "#60a5fa"],
+  action:   ["#0f172a", "#1e293b", "#334155"],
+};
+
+function spawnCircleRing(cx: number, cy: number, r: number, w: number): BinaryBit[] {
+  return Array.from({ length: 42 }, (_, i) => {
+    const angle = (i / 42) * Math.PI * 2;
+    const fromLeft = i % 2 === 0;
+    return {
+      startX: fromLeft ? -24 - Math.random() * 80 : w + 24 + Math.random() * 80,
+      startY: cy + (Math.random() - 0.5) * 140,
+      targetX: cx + Math.cos(angle) * r,
+      targetY: cy + Math.sin(angle) * r,
+      char: i % 2 === 0 ? "1" : "0",
+      color: PALETTE.portrait[i % PALETTE.portrait.length],
+      size: 11,
+      delay: Math.random() * 0.14,
+      duration: 0.65,
+    };
+  });
+}
+
+function spawnRoleStream(x: number, y: number, len: number, w: number): BinaryBit[] {
+  return Array.from({ length: 36 }, (_, i) => ({
+    startX: i % 2 === 0 ? -30 - Math.random() * 90 : w + 30 + Math.random() * 90,
+    startY: y + (Math.random() - 0.5) * 90,
+    targetX: x + (i / 35) * len,
+    targetY: y + (Math.random() - 0.5) * 8,
+    char: Math.random() > 0.5 ? "1" : "0",
+    color: PALETTE.roleBlue[i % PALETTE.roleBlue.length],
+    size: 11.5,
+    delay: 0.12 + Math.random() * 0.18,
+    duration: 0.68,
+  }));
+}
+
+function spawnActionBits(x: number, y: number, bw: number, w: number): BinaryBit[] {
+  return Array.from({ length: 36 }, (_, i) => ({
+    startX: i % 2 === 0 ? -30 - Math.random() * 90 : w + 30 + Math.random() * 90,
+    startY: y + (Math.random() - 0.5) * 90,
+    targetX: x + Math.random() * bw,
+    targetY: y + Math.random() * 36,
+    char: Math.random() > 0.5 ? "1" : "0",
+    color: PALETTE.action[i % PALETTE.action.length],
+    size: 11,
+    delay: 0.24 + Math.random() * 0.2,
+    duration: 0.7,
+  }));
+}
+
+export function Hero() {
   const [copied, setCopied] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const bits = [
+      ...spawnCircleRing(110, 110, 66, 560),
+      ...spawnRoleStream(44, 198, 170, 560),
+      ...spawnActionBits(44, 344, 145, 560),
+    ];
+    let frame = requestAnimationFrame(function tick(t) {
+      renderBits(ctx, bits, t);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
-    <section className="hero">
-      <Identity name="MOAAZ ALI" role="Software Engineer" />
-      <Actions
-        onCopy={handleCopy}
-        copied={copied}
-      />
+    <section className="hero hero--v3">
+      <canvas ref={canvasRef} className="binary-layer" />
+      <img className="portrait portrait--circle" src="/moaaz_portrait.jpg" />
+      <p className="role role--blue">Software Engineer</p>
+      <h1 className="name">MOAAZ ALI</h1>
+      <Actions onCopy={() => setCopied(true)} copied={copied} />
     </section>
   );
 }`,
@@ -102,11 +185,11 @@ const V1_REVEAL = {
   tagline: endOf(STAGES[0].code, "<p>I build", "</p>"),
 } as const;
 
-// Nominal total: 1.80s + 0.25s + 1.40s + 0.25s + 1.50s + 0.30s = 5.50s
+// Nominal total: v1 (1.6s+0.2s) + v2 (1.3s+0.2s) + v3 fast stream (1.9s) + Run click (0.5s) = ~5.7s
 const TIMING = [
-  { type: 1800, hold: 250 },
-  { type: 1400, hold: 250 },
-  { type: 1500, hold: 300 },
+  { type: 1600, hold: 220 },
+  { type: 1300, hold: 220 },
+  { type: 1900, hold: 120 },
 ] as const;
 
 const useIsomorphicLayoutEffect =
@@ -138,6 +221,11 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [motionReady, setMotionReady] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // v3 execution state (triggered when Run ▶ is pressed)
+  const [v3Executed, setV3Executed] = useState(false);
+  const [cursorPhase, setCursorPhase] = useState<CursorPhase>("idle");
+  const [runPressed, setRunPressed] = useState(false);
+
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -158,6 +246,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       if (media.matches) {
         setAuto(false);
         setComplete(true);
+        setV3Executed(true);
         setStage(2);
         setProgress(1);
         setTypedCode(STAGES[2].code);
@@ -192,7 +281,10 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const relBox = (el: HTMLElement | null, fallback: { x: number; y: number; w: number; h: number }) => {
+    const relBox = (
+      el: HTMLElement | null,
+      fallback: { x: number; y: number; w: number; h: number }
+    ) => {
       if (!el) return fallback;
       const r = el.getBoundingClientRect();
       return {
@@ -237,7 +329,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
       });
     }
 
-    // 2. "Software Engineer" blue bits (Royal Blue palette -> turns title blue!)
+    // 2. "Software Engineer" blue bits (Royal Blue palette -> turns title blue)
     const bluePalette = ["#2563eb", "#3b82f6", "#1d4ed8", "#60a5fa"];
     for (let i = 0; i < 36; i++) {
       const fromLeft = i % 2 === 0;
@@ -267,7 +359,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
         char: Math.random() > 0.5 ? "1" : "0",
         color: navyPalette[i % navyPalette.length],
         size: 10.5 + Math.random() * 3,
-        delay: 0.26 + Math.random() * 0.2,
+        delay: 0.24 + Math.random() * 0.2,
         duration: 0.68 + Math.random() * 0.22,
       });
     }
@@ -288,12 +380,10 @@ export default function Hero({ onExploreProjects }: HeroProps) {
         }
 
         const clamped = Math.min(1, localT);
-        // Smooth cubic ease-out into exact target position
         const eased = 1 - Math.pow(1 - clamped, 3);
         const x = b.startX + (b.targetX - b.startX) * eased;
         const y = b.startY + (b.targetY - b.startY) * eased;
 
-        // Fade in quickly, hold bright, then dissolve cleanly at the target
         let alpha = 0;
         if (localT < 0.15) {
           alpha = localT / 0.15;
@@ -328,20 +418,27 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     binaryFrameRef.current = requestAnimationFrame(animate);
   }, [reducedMotion]);
 
-  // Fire color-coded binary convergence whenever entering stage 2 (v3)
+  // Manual or automated Run ▶ execution
+  const handleRunV3 = useCallback(() => {
+    setRunPressed(true);
+    setV3Executed(true);
+    setComplete(true);
+    triggerV3BinaryStreams();
+    setTimeout(() => setRunPressed(false), 180);
+  }, [triggerV3BinaryStreams]);
+
+  // Clear canvas when leaving stage 2
   useEffect(() => {
-    if (stage === 2 && !reducedMotion && motionReady) {
-      triggerV3BinaryStreams();
-    } else if (canvasRef.current) {
+    if (stage !== 2 && canvasRef.current) {
       const ctx = canvasRef.current.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
     }
-
     return () => {
       if (binaryFrameRef.current) cancelAnimationFrame(binaryFrameRef.current);
     };
-  }, [stage, reducedMotion, motionReady, triggerV3BinaryStreams]);
+  }, [stage]);
 
+  // Type code & orchestrate the in-editor Run ▶ click at the end of v3
   useEffect(() => {
     if (!motionReady || !auto || reducedMotion) return;
 
@@ -349,9 +446,14 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     const timing = TIMING[stage];
 
     let frame = 0;
-    let holdTimer: ReturnType<typeof setTimeout> | undefined;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     let cancelled = false;
     const startedAt = performance.now();
+
+    if (stage === 2) {
+      setV3Executed(false);
+      setCursorPhase("idle");
+    }
 
     setTypedCode(fullCode.slice(0, 1));
 
@@ -369,17 +471,37 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
       setTypedCode(fullCode);
 
-      holdTimer = setTimeout(() => {
-        if (cancelled) return;
-
-        if (stage < 2) {
-          setProgress(0);
-          setTypedCode("");
-          setStage((current) => (current + 1) as Stage);
-        } else {
-          setComplete(true);
-        }
-      }, timing.hold);
+      if (stage < 2) {
+        timers.push(
+          setTimeout(() => {
+            if (cancelled) return;
+            setProgress(0);
+            setTypedCode("");
+            setStage((current) => (current + 1) as Stage);
+          }, timing.hold)
+        );
+      } else {
+        // v3 finished typing -> glide mini pointer to green Run ▶ button and click!
+        timers.push(
+          setTimeout(() => {
+            if (cancelled) return;
+            setCursorPhase("gliding");
+          }, 80)
+        );
+        timers.push(
+          setTimeout(() => {
+            if (cancelled) return;
+            setCursorPhase("clicking");
+            handleRunV3();
+          }, 520)
+        );
+        timers.push(
+          setTimeout(() => {
+            if (cancelled) return;
+            setCursorPhase("idle");
+          }, 860)
+        );
+      }
     };
 
     frame = requestAnimationFrame(tick);
@@ -387,9 +509,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
-      if (holdTimer) clearTimeout(holdTimer);
+      timers.forEach(clearTimeout);
     };
-  }, [auto, motionReady, reducedMotion, stage]);
+  }, [auto, motionReady, reducedMotion, stage, handleRunV3]);
 
   useEffect(() => {
     const panel = codeRef.current;
@@ -409,18 +531,24 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
   const selectStage = (next: Stage) => {
     setAuto(false);
+    setCursorPhase("idle");
     setStage(next);
     setProgress(1);
     setTypedCode(STAGES[next].code);
-    setComplete(next === 2);
+    if (next === 2) {
+      setV3Executed(true);
+      setComplete(true);
+      if (!reducedMotion) {
+        requestAnimationFrame(() => triggerV3BinaryStreams());
+      }
+    } else {
+      setV3Executed(false);
+      setComplete(false);
+    }
   };
 
   const skipToFinal = () => {
-    setAuto(false);
-    setStage(2);
-    setProgress(1);
-    setTypedCode(STAGES[2].code);
-    setComplete(true);
+    selectStage(2);
   };
 
   const replay = () => {
@@ -428,6 +556,8 @@ export default function Hero({ onExploreProjects }: HeroProps) {
 
     setAuto(true);
     setComplete(false);
+    setV3Executed(false);
+    setCursorPhase("idle");
     setStage(0);
     setProgress(0);
     setTypedCode("");
@@ -454,17 +584,18 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const v2Type = stage === 2 || (stage === 1 && progress >= 0.14);
   const v2Layout = stage === 2 || (stage === 1 && progress >= 0.42);
 
-  const v3Photo = stage === 2 && progress >= 0.28;
-  const v3Type = stage === 2 && progress >= 0.45;
-  const v3Interactive = stage === 2 && progress >= 0.6;
-  const v3Done = stage === 2 && progress >= 0.9;
+  // v3 visual upgrades fire ONLY when Run ▶ executes!
+  const v3Photo = stage === 2 && v3Executed;
+  const v3Type = stage === 2 && v3Executed;
+  const v3Interactive = stage === 2 && v3Executed;
+  const v3Done = stage === 2 && v3Executed;
 
   const pageClassName = [
     styles.page,
     isV2 && styles.v2,
     v2Type && styles.v2Type,
     v2Layout && styles.v2Layout,
-    stage === 2 && styles.v3,
+    stage === 2 && v3Executed && styles.v3,
     v3Photo && styles.v3Photo,
     v3Type && styles.v3Type,
     v3Done && styles.v3Done,
@@ -572,7 +703,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                   I build the whole product, from the engine to the surface.
                 </p>
 
-                {/* v3 Direct Action Bar (materializes as navy binary bits converge) */}
+                {/* v3 Direct Action Bar (materializes when Run ▶ fires) */}
                 {v3Interactive ? (
                   <div className={styles.v3Block}>
                     <div className={styles.v3Actions}>
@@ -653,23 +784,58 @@ export default function Hero({ onExploreProjects }: HeroProps) {
           className={styles.codePanel}
           aria-label="Code for the current hero version"
         >
-          <div className={styles.tabBar}>
-            {STAGE_FILES.map((item, index) => {
-              const active = index === stage;
+          {/* Scoped mini pointer that glides inside the editor to click Run ▶ */}
+          <span
+            aria-hidden="true"
+            className={`${styles.editorPointer} ${
+              cursorPhase === "gliding"
+                ? styles.editorPointerGliding
+                : cursorPhase === "clicking"
+                  ? styles.editorPointerClicking
+                  : ""
+            }`}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 3L11.2 20.5L14.2 13.8L20.8 10.8L4 3Z"
+                fill="#ffffff"
+                stroke="#0f172a"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
 
-              return (
-                <div
-                  key={item.file}
-                  className={`${styles.tab} ${active ? styles.tabActive : ""}`}
-                  data-active={active ? "true" : "false"}
-                >
-                  <span className={styles.tabName}>{item.file}</span>
-                  <span className={styles.tabClose} aria-hidden="true">
-                    ×
-                  </span>
-                </div>
-              );
-            })}
+          <div className={styles.tabBar}>
+            <div className={styles.tabsList}>
+              {STAGE_FILES.map((item, index) => {
+                const active = index === stage;
+
+                return (
+                  <div
+                    key={item.file}
+                    className={`${styles.tab} ${active ? styles.tabActive : ""}`}
+                    data-active={active ? "true" : "false"}
+                  >
+                    <span className={styles.tabName}>{item.file}</span>
+                    <span className={styles.tabClose} aria-hidden="true">
+                      ×
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {stage === 2 ? (
+              <button
+                type="button"
+                onClick={handleRunV3}
+                className={`${styles.runBtn} ${runPressed ? styles.runBtnPressed : ""}`}
+                aria-label="Run App.tsx animation"
+              >
+                <span aria-hidden="true">▶</span> Run
+              </button>
+            ) : null}
           </div>
 
           <div className={styles.codeScroll} ref={codeRef}>
