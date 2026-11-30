@@ -17,51 +17,103 @@ type Stage = 0 | 1 | 2 | 3;
 type CursorPhase = "idle" | "gliding" | "clicking";
 type PersonaIndex = 0 | 1 | 2;
 
-export const TRACK_THEMES: Record<
+function BrandLogo({ persona }: { persona: PersonaIndex }) {
+  if (persona === 0) {
+    // Official .NET Purple Brand Mark
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect width="48" height="48" rx="10" fill="#512BD4" />
+        <text
+          x="24"
+          y="30"
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontFamily="Inter, system-ui, sans-serif"
+          fontWeight="800"
+          fontSize="16"
+          letterSpacing="-0.5"
+        >
+          .NET
+        </text>
+      </svg>
+    );
+  }
+  if (persona === 1) {
+    // Official Flutter Geometric Wing Mark
+    return (
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect width="48" height="48" rx="10" fill="#0B2239" />
+        <path d="M26.5 9L12 23.5L16.5 28L35.5 9H26.5Z" fill="#54C5F8" />
+        <path d="M26.5 22.5L18.8 30.2L23.3 34.7L35.5 22.5H26.5Z" fill="#54C5F8" />
+        <path d="M18.8 30.2L23.3 34.7L28 32.3L23.5 27.8L18.8 30.2Z" fill="#01579B" />
+        <path d="M23.3 34.7L27.8 39.2H36.8L28 30.4L23.3 34.7Z" fill="#29B6F6" />
+      </svg>
+    );
+  }
+  // Official Power BI / Data Analytics Ascending Gold Bars Mark
+  return (
+    <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect width="48" height="48" rx="10" fill="#231B08" />
+      <rect x="11" y="25" width="7" height="14" rx="2" fill="#C87E0E" />
+      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="#E6AD10" />
+      <rect x="30" y="10" width="7" height="29" rx="2" fill="#F2C811" />
+    </svg>
+  );
+}
+
+const DARK_PERSONAS: Record<
   PersonaIndex,
   {
     id: string;
     label: string;
     role: string;
-    stack: string;
+    stack: string[];
     summary: string;
     accent: string;
-    tint: string;
-    border: string;
+    siteAccent: string;
+    darkBg: string;
+    darkBorder: string;
+    pillBg: string;
   }
 > = {
   0: {
     id: "dotnet",
-    label: ".NET & Systems",
-    role: "SOFTWARE ENGINEER · .NET BACKEND",
-    stack: "C# · .NET 10 · ASP.NET Core · Clean Architecture · SQL Server · SignalR",
+    label: ".NET",
+    role: "BACKEND & SYSTEMS ENGINEER",
+    stack: ["C#", ".NET 10", "ASP.NET Core", "Clean Arch", "SQL Server", "SignalR"],
     summary:
-      "Multi-tenant SaaS platforms, CQRS pipelines, real-time SignalR hubs, and automated integration testing.",
-    accent: "#059669",
-    tint: "#ecfdf5",
-    border: "#a7f3d0",
+      "Multi-tenant SaaS platforms, 4-layer Clean Architecture, CQRS pipelines, real-time SignalR hubs, and automated integration testing.",
+    accent: "#A78BFA",
+    siteAccent: "#512BD4",
+    darkBg: "linear-gradient(145deg, #130E24 0%, #0B0A14 100%)",
+    darkBorder: "rgba(139, 92, 246, 0.45)",
+    pillBg: "rgba(81, 43, 212, 0.24)",
   },
   1: {
     id: "flutter",
     label: "Flutter",
     role: "FLUTTER MOBILE DEVELOPER",
-    stack: "Flutter · Dart · BLoC · Drift (SQLite) · Offline-First · JWT Auto-Refresh",
+    stack: ["Flutter", "Dart", "BLoC", "Drift SQLite", "Offline-First", "RTL / LTR"],
     summary:
-      "Offline-first Arabic/English Android & iOS apps with exact lock-screen alarms and multi-role RBAC portals.",
-    accent: "#0284c7",
-    tint: "#f0f9ff",
-    border: "#bae6fd",
+      "Offline-first Arabic & English Android/iOS apps with exact lock-screen alarms, multi-role RBAC portals, and resilient 401 JWT auto-refresh.",
+    accent: "#54C5F8",
+    siteAccent: "#0284C7",
+    darkBg: "linear-gradient(145deg, #08182B 0%, #070E1A 100%)",
+    darkBorder: "rgba(84, 197, 248, 0.42)",
+    pillBg: "rgba(2, 132, 199, 0.22)",
   },
   2: {
     id: "data",
     label: "Data Analysis",
     role: "DATA ANALYST & BI DEVELOPER",
-    stack: "Python · SQL (Star Schema) · Power BI (DAX) · Tableau · Statistical Testing",
+    stack: ["Python", "SQL", "Power BI", "Tableau", "DAX", "Statistics"],
     summary:
-      "DEPI Best Project Award winner — transforming raw datasets into star-schema BI models and statistical insights.",
-    accent: "#4f46e5",
-    tint: "#eef2ff",
-    border: "#c7d2fe",
+      "DEPI Best Project Award winner — turning raw data into Star-Schema BI ecosystems, SQL window analytics, and statistical hypothesis tests.",
+    accent: "#F2C811",
+    siteAccent: "#D97706",
+    darkBg: "linear-gradient(145deg, #1C1608 0%, #0E0C07 100%)",
+    darkBorder: "rgba(242, 200, 17, 0.42)",
+    pillBg: "rgba(242, 200, 17, 0.16)",
   },
 };
 
@@ -278,18 +330,15 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [cursorPhase, setCursorPhase] = useState<CursorPhase>("idle");
   const [runPressed, setRunPressed] = useState(false);
 
-  // v4 states: editor exit -> unmount -> centered interactive 3D flip card
+  // v4 states: editor exit -> centered 180° Light Front / Dark Brand Back flip card
   const [editorExiting, setEditorExiting] = useState(false);
   const [editorUnmounted, setEditorUnmounted] = useState(false);
+  const [cardFlipped, setCardFlipped] = useState(false);
   const [persona, setPersona] = useState<PersonaIndex>(0);
-  const [flipping, setFlipping] = useState(false);
-  const [flipDir, setFlipDir] = useState<1 | -1>(1);
 
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverDwellRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const personaRef = useRef<PersonaIndex>(0);
 
   // Refs for v3 binary convergence
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -299,18 +348,17 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const binaryFrameRef = useRef<number | null>(null);
 
-  // Sync global site --accent color pattern whenever persona changes in v4
+  // Sync global site --accent: Light Mode default when outside card, Brand Color when flipped!
   useEffect(() => {
-    personaRef.current = persona;
-    if (stage === 3) {
+    if (stage === 3 && cardFlipped) {
       document.documentElement.style.setProperty(
         "--accent",
-        TRACK_THEMES[persona].accent
+        DARK_PERSONAS[persona].siteAccent
       );
     } else {
       document.documentElement.style.setProperty("--accent", "#059669");
     }
-  }, [persona, stage]);
+  }, [persona, stage, cardFlipped]);
 
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -338,12 +386,12 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     return () => media.removeEventListener("change", applyPreference);
   }, []);
 
-  // Enter v4 smoothly: editor slides down & exits, then unmounts cleanly so card centers
   const enterV4 = useCallback(() => {
     setStage(3);
     setV3Executed(true);
     setComplete(true);
     setCursorPhase("idle");
+    setCardFlipped(false);
 
     if (reducedMotion) {
       setEditorExiting(true);
@@ -357,28 +405,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     }, 440);
   }, [reducedMotion]);
 
-  // Smooth 3D flip transition between personas (with mid-flip content swap!)
-  const switchPersona = useCallback(
-    (next: PersonaIndex) => {
-      if (next === personaRef.current) return;
-      if (reducedMotion) {
-        setPersona(next);
-        return;
-      }
-
-      setFlipDir(next > personaRef.current ? 1 : -1);
-      setFlipping(true);
-
-      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
-      flipTimerRef.current = setTimeout(() => {
-        setPersona(next);
-        setTimeout(() => setFlipping(false), 260);
-      }, 170);
-    },
-    [reducedMotion]
-  );
-
-  // Desktop hover-zone handler on v4 card (Left = .NET, Center = Flutter, Right = Data)
+  // Smooth mouse entry -> 180° flip to Dark Brand Back; smooth zone glide across .NET / Flutter / Data
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (stage !== 3) return;
     if (
@@ -392,22 +419,26 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const targetZone: PersonaIndex = relX < 0.33 ? 0 : relX < 0.67 ? 1 : 2;
 
-    if (targetZone === personaRef.current) {
-      if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+    if (!cardFlipped) {
+      setPersona(targetZone);
+      setCardFlipped(true);
       return;
     }
 
-    if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
-    hoverDwellRef.current = setTimeout(() => {
-      switchPersona(targetZone);
-    }, 110);
+    if (targetZone !== persona) {
+      if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+      hoverDwellRef.current = setTimeout(() => {
+        setPersona(targetZone);
+      }, 65);
+    }
   };
 
   const handleCardMouseLeave = () => {
+    if (stage !== 3) return;
     if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
+    setCardFlipped(false);
   };
 
-  // Color-coded binary streams converging onto portrait (circle), Software Engineer (blue), and View projects (navy)
   const triggerV3BinaryStreams = useCallback(() => {
     if (reducedMotion) return;
     const viewport = viewportRef.current;
@@ -578,7 +609,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     };
   }, [stage]);
 
-  // Automatic pipeline: v1 -> v2 -> v3 (88 lines + Run click + binary) -> v4 (editor exits, card centers!)
   useEffect(() => {
     if (!motionReady || !auto || reducedMotion || stage === 3) return;
 
@@ -621,7 +651,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
           }, timing.hold)
         );
       } else {
-        // v3 finished typing -> glide mini pointer to green Run ▶ button, click, then transition into v4!
         timers.push(
           setTimeout(() => {
             if (cancelled) return;
@@ -673,7 +702,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
-      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
     };
   }, []);
 
@@ -686,6 +714,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     }
     setEditorExiting(false);
     setEditorUnmounted(false);
+    setCardFlipped(false);
     setStage(next);
     setProgress(1);
     setTypedCode(STAGES[next].code);
@@ -714,6 +743,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     setV3Executed(false);
     setEditorExiting(false);
     setEditorUnmounted(false);
+    setCardFlipped(false);
     setCursorPhase("idle");
     setPersona(0);
     setStage(0);
@@ -739,7 +769,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   };
 
   const isV4 = stage === 3;
-  const activeTheme = TRACK_THEMES[persona];
+  const darkTheme = DARK_PERSONAS[persona];
 
   const isV2 = stage >= 1;
   const v2Type = stage >= 2 || (stage === 1 && progress >= 0.14);
@@ -755,8 +785,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     isV2 && styles.v2,
     v2Type && styles.v2Type,
     v2Layout && styles.v2Layout,
-    (stage === 2 && v3Executed) && styles.v3,
-    isV4 && styles.v4Page,
+    stage === 2 && v3Executed && styles.v3,
     v3Photo && styles.v3Photo,
     v3Type && styles.v3Type,
     v3Done && styles.v3Done,
@@ -800,223 +829,286 @@ export default function Hero({ onExploreProjects }: HeroProps) {
         <div
           className={`${styles.stageColumn} ${isV4 ? styles.stageColumnV4 : ""}`}
         >
-          {/* 3D Perspective Flip Wrapper (active in v4) */}
+          {/* Real 180° 3D Flip Scene: Front = Light Software Engineer, Back = Dark Mode Brand Faces */}
           <div
             className={`${styles.flipScene} ${isV4 ? styles.flipSceneV4 : ""}`}
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
           >
             <div
-              className={`${styles.browser} ${
-                isV4 ? styles.browserV4 : ""
-              } ${
-                flipping
-                  ? flipDir > 0
-                    ? styles.browserFlipRight
-                    : styles.browserFlipLeft
-                  : ""
+              className={`${styles.flipInner} ${
+                isV4 && cardFlipped ? styles.flipInnerFlipped : ""
               }`}
-              style={
-                isV4
-                  ? ({
-                      "--v4-accent": activeTheme.accent,
-                      "--v4-tint": activeTheme.tint,
-                      "--v4-border": activeTheme.border,
-                    } as React.CSSProperties)
-                  : undefined
-              }
             >
-              <div className={styles.browserBar}>
-                <div className={styles.browserDots} aria-hidden="true">
-                  <span className={styles.browserDot} />
-                  <span className={styles.browserDot} />
-                  <span
-                    className={styles.browserDotAccent}
-                    style={
-                      isV4 ? { backgroundColor: activeTheme.accent } : undefined
-                    }
-                  />
-                </div>
+              {/* ================= FRONT FACE (Always Light Mode Software Engineer) ================= */}
+              <div className={`${styles.flipFace} ${styles.flipFront}`}>
+                <div className={styles.browser}>
+                  <div className={styles.browserBar}>
+                    <div className={styles.browserDots} aria-hidden="true">
+                      <span className={styles.browserDot} />
+                      <span className={styles.browserDot} />
+                      <span className={styles.browserDotAccent} />
+                    </div>
 
-                {isV4 ? (
-                  <span className={styles.v4Hint}>
-                    Glide across card · {activeTheme.label}
-                  </span>
-                ) : (
-                  <a
-                    href="#projects"
-                    className={`${styles.persistentCta} link-group`}
-                    onClick={handleProjectsClick}
-                  >
-                    <span className="text-link">View projects</span>{" "}
-                    <span className="arrow arrow-down" aria-hidden="true">
-                      ↓
-                    </span>
-                  </a>
-                )}
-              </div>
-
-              <div className={styles.viewport} ref={viewportRef}>
-                <canvas
-                  ref={canvasRef}
-                  aria-hidden="true"
-                  className={styles.binaryCanvas}
-                />
-
-                <div className={pageClassName} data-stage={stage}>
-                  <h1
-                    id="hero-name"
-                    className={`${styles.name} ${revealClassName(showName)}`}
-                  >
-                    MOAAZ ALI
-                  </h1>
-
-                  <div
-                    ref={portraitRef}
-                    className={`${styles.portraitWrap} ${revealClassName(
-                      showPhoto
-                    )}`}
-                  >
-                    <Image
-                      src="/moaaz_portrait.jpg"
-                      alt="Moaaz Ali"
-                      width={160}
-                      height={160}
-                      sizes="(max-width: 900px) 112px, 136px"
-                      priority
-                      className={styles.portrait}
-                    />
+                    {isV4 ? (
+                      <span className={styles.frontHint}>
+                        Hover to inspect stacks · .NET / Flutter / Data
+                      </span>
+                    ) : (
+                      <a
+                        href="#projects"
+                        className={`${styles.persistentCta} link-group`}
+                        onClick={handleProjectsClick}
+                      >
+                        <span className="text-link">View projects</span>{" "}
+                        <span className="arrow arrow-down" aria-hidden="true">
+                          ↓
+                        </span>
+                      </a>
+                    )}
                   </div>
 
-                  <p
-                    ref={roleRef}
-                    className={`${styles.role} ${revealClassName(showTitle)}`}
-                    style={isV4 ? { color: activeTheme.accent } : undefined}
-                  >
-                    {isV4 ? activeTheme.role : "Software Engineer"}
-                  </p>
+                  <div className={styles.viewport} ref={viewportRef}>
+                    <canvas
+                      ref={canvasRef}
+                      aria-hidden="true"
+                      className={styles.binaryCanvas}
+                    />
 
-                  <p
-                    ref={taglineRef}
-                    className={`${styles.tagline} ${revealClassName(
-                      showTagline
-                    )}`}
-                  >
-                    {isV4
-                      ? activeTheme.summary
-                      : "I build the whole product, from the engine to the surface."}
-                  </p>
-
-                  {/* v4 Stack Line & Subtle 3-Zone Hover/Tap Track Bar */}
-                  {isV4 ? (
-                    <div className={styles.v4Footer}>
-                      <p className={styles.v4Stack}>{activeTheme.stack}</p>
-                      <div
-                        className={styles.zoneBar}
-                        role="tablist"
-                        aria-label="Engineering personas"
+                    <div className={pageClassName} data-stage={stage}>
+                      <h1
+                        id="hero-name"
+                        className={`${styles.name} ${revealClassName(showName)}`}
                       >
-                        {([0, 1, 2] as PersonaIndex[]).map((idx) => {
-                          const item = TRACK_THEMES[idx];
-                          const active = persona === idx;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              role="tab"
-                              aria-selected={active}
-                              onClick={() => switchPersona(idx)}
-                              className={`${styles.zoneBtn} ${
-                                active ? styles.zoneBtnActive : ""
-                              }`}
-                              style={
-                                active
-                                  ? {
-                                      borderColor: item.accent,
-                                      color: item.accent,
-                                      backgroundColor: item.tint,
-                                    }
-                                  : undefined
-                              }
+                        MOAAZ ALI
+                      </h1>
+
+                      <div
+                        ref={portraitRef}
+                        className={`${styles.portraitWrap} ${revealClassName(
+                          showPhoto
+                        )}`}
+                      >
+                        <Image
+                          src="/moaaz_portrait.jpg"
+                          alt="Moaaz Ali"
+                          width={160}
+                          height={160}
+                          sizes="(max-width: 900px) 112px, 136px"
+                          priority
+                          className={styles.portrait}
+                        />
+                      </div>
+
+                      <p
+                        ref={roleRef}
+                        className={`${styles.role} ${revealClassName(showTitle)}`}
+                      >
+                        Software Engineer
+                      </p>
+
+                      <p
+                        ref={taglineRef}
+                        className={`${styles.tagline} ${revealClassName(
+                          showTagline
+                        )}`}
+                      >
+                        I build the whole product, from the engine to the surface.
+                      </p>
+
+                      {v3Interactive ? (
+                        <div className={styles.v3Block}>
+                          <div className={styles.v3Actions}>
+                            <a
+                              href="#projects"
+                              onClick={handleProjectsClick}
+                              className={styles.primaryBtn}
                             >
-                              {item.label}
+                              View projects ↓
+                            </a>
+
+                            <button
+                              type="button"
+                              onClick={handleCopyEmail}
+                              className={styles.secondaryBtn}
+                            >
+                              {copied ? "Copied ✓" : "Copy email"}
                             </button>
-                          );
-                        })}
-                      </div>
+
+                            <a
+                              href={CONTACT_INFO.github}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={`${styles.githubLink} link-group`}
+                            >
+                              <span className="text-link">GitHub</span>
+                              <span className="arrow" aria-hidden="true">
+                                ↗
+                              </span>
+                            </a>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
-                  ) : null}
-
-                  {/* v3 Inline Action Bar (before v4 moves actions cleanly below the card) */}
-                  {v3Interactive ? (
-                    <div className={styles.v3Block}>
-                      <div className={styles.v3Actions}>
-                        <a
-                          href="#projects"
-                          onClick={handleProjectsClick}
-                          className={styles.primaryBtn}
-                        >
-                          View projects ↓
-                        </a>
-
-                        <button
-                          type="button"
-                          onClick={handleCopyEmail}
-                          className={styles.secondaryBtn}
-                        >
-                          {copied ? "Copied ✓" : "Copy email"}
-                        </button>
-
-                        <a
-                          href={CONTACT_INFO.github}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`${styles.githubLink} link-group`}
-                        >
-                          <span className="text-link">GitHub</span>
-                          <span className="arrow" aria-hidden="true">
-                            ↗
-                          </span>
-                        </a>
-                      </div>
-                    </div>
-                  ) : null}
+                  </div>
                 </div>
               </div>
+
+              {/* ================= BACK FACE (Rich Dark Mode Brand Showcase: .NET / Flutter / Data) ================= */}
+              {isV4 ? (
+                <div className={`${styles.flipFace} ${styles.flipBack}`}>
+                  <div
+                    className={styles.darkCard}
+                    style={{
+                      background: darkTheme.darkBg,
+                      borderColor: darkTheme.darkBorder,
+                    }}
+                  >
+                    <div className={styles.darkBar}>
+                      <div className={styles.darkBrandRow}>
+                        <BrandLogo persona={persona} />
+                        <div>
+                          <div
+                            className={styles.darkRole}
+                            style={{ color: darkTheme.accent }}
+                          >
+                            {darkTheme.role}
+                          </div>
+                          <div className={styles.darkName}>MOAAZ ALI</div>
+                        </div>
+                      </div>
+
+                      <span
+                        className={styles.darkZoneTag}
+                        style={{
+                          color: darkTheme.accent,
+                          backgroundColor: darkTheme.pillBg,
+                          borderColor: darkTheme.darkBorder,
+                        }}
+                      >
+                        {darkTheme.label}
+                      </span>
+                    </div>
+
+                    <div className={styles.darkBody}>
+                      <p className={styles.darkSummary}>{darkTheme.summary}</p>
+
+                      <div className={styles.darkStackRow}>
+                        {darkTheme.stack.map((tech) => (
+                          <span
+                            key={tech}
+                            className={styles.darkPill}
+                            style={{
+                              borderColor: darkTheme.darkBorder,
+                              backgroundColor: darkTheme.pillBg,
+                            }}
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className={styles.darkZoneFooter}>
+                      {([0, 1, 2] as PersonaIndex[]).map((idx) => {
+                        const item = DARK_PERSONAS[idx];
+                        const active = persona === idx;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setPersona(idx)}
+                            className={styles.darkZoneBtn}
+                            style={
+                              active
+                                ? {
+                                    color: item.accent,
+                                    borderColor: item.accent,
+                                    backgroundColor: item.pillBg,
+                                  }
+                                : undefined
+                            }
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
 
-          {/* In v4, primary actions sit cleanly BELOW the card so mouse-gliding never interferes with clicking */}
+          {/* In v4: clean mobile/desktop persona toggle + primary action buttons BELOW the card */}
           {isV4 ? (
-            <div className={styles.v4ExternalActions}>
-              <a
-                href="#projects"
-                onClick={handleProjectsClick}
-                className={styles.primaryBtn}
-                style={{ backgroundColor: activeTheme.accent }}
-              >
-                View projects ↓
-              </a>
+            <div className={styles.v4Below}>
+              <div className={styles.v4MobilePills} role="group" aria-label="Flip card to track">
+                <button
+                  type="button"
+                  onClick={() => setCardFlipped(false)}
+                  className={`${styles.mobilePill} ${!cardFlipped ? styles.mobilePillActive : ""}`}
+                >
+                  Light · Overview
+                </button>
+                {([0, 1, 2] as PersonaIndex[]).map((idx) => {
+                  const item = DARK_PERSONAS[idx];
+                  const active = cardFlipped && persona === idx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setPersona(idx);
+                        setCardFlipped(true);
+                      }}
+                      className={`${styles.mobilePill} ${active ? styles.mobilePillActive : ""}`}
+                      style={
+                        active
+                          ? { backgroundColor: item.siteAccent, borderColor: item.siteAccent, color: "#fff" }
+                          : undefined
+                      }
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className={styles.secondaryBtn}
-              >
-                {copied ? "Copied ✓" : "Copy email"}
-              </button>
+              <div className={styles.v4ExternalActions}>
+                <a
+                  href="#projects"
+                  onClick={handleProjectsClick}
+                  className={styles.primaryBtn}
+                  style={
+                    cardFlipped
+                      ? { backgroundColor: darkTheme.siteAccent }
+                      : undefined
+                  }
+                >
+                  View projects ↓
+                </a>
 
-              <a
-                href={CONTACT_INFO.github}
-                target="_blank"
-                rel="noreferrer"
-                className={`${styles.githubLink} link-group`}
-              >
-                <span className="text-link">GitHub</span>
-                <span className="arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className={styles.secondaryBtn}
+                >
+                  {copied ? "Copied ✓" : "Copy email"}
+                </button>
+
+                <a
+                  href={CONTACT_INFO.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${styles.githubLink} link-group`}
+                >
+                  <span className="text-link">GitHub</span>
+                  <span className="arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              </div>
             </div>
           ) : null}
 

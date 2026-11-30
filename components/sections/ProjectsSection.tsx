@@ -585,9 +585,9 @@ function ProjectCard({
 
 const FILTER_ACCENT: Record<ProjectCategory, string> = {
   All: "#059669",
-  Web: "#059669",
-  Mobile: "#0284c7",
-  Data: "#4f46e5",
+  Web: "#512BD4",
+  Mobile: "#0284C7",
+  Data: "#D97706",
 };
 
 export default function ProjectsSection() {
