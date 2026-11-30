@@ -506,6 +506,41 @@ export const PROJECTS: Project[] = [
       },
     ],
   },
+  {
+    id: "custom-api-mocker",
+    name: "Custom API Mocker",
+    category: "Web",
+    categories: ["Web"],
+    tagline:
+      "Instant dynamic mock JSON endpoint generator for frontend & mobile testing built with ASP.NET Core & IMemoryCache.",
+    period: "2026",
+    link: "http://mockapi.runasp.net/",
+    sourceUrl: "https://github.com/moaazali3/CustomApiMocker",
+    badge: "Developer Tool · Live",
+    description:
+      "A lightweight developer tool that lets frontend and mobile engineers paste any JSON payload and instantly generate a live mock REST endpoint with configurable delays and HTTP status codes—powered by ASP.NET Core and in-memory caching.",
+    stats: "Zero-DB in-memory · Instant REST URL · Live JSON mocking",
+    statsHover: "engine: ASP.NET Core + IMemoryCache · purpose: Frontend/Mobile API mocking",
+    techStack: ["ASP.NET Core", "C#", "IMemoryCache", "REST API", "Glassmorphism UI"],
+    accentColor: "#7C3AED",
+    engine:
+      "ASP.NET Core Web API backed by IMemoryCache for sub-millisecond dynamic endpoint provisioning with sliding expiration, custom response payloads, simulated latency delays, and configurable HTTP status codes.",
+    surface:
+      "Focused single-screen developer console with live JSON payload editor, one-click endpoint generation, instant copyable URL, and dark glassmorphism styling.",
+    primaryImage: {
+      src: "/assets/harvest/projects/mockapi/mockapi_landing.webp",
+      alt: "Custom API Mocker Developer Console",
+      caption: "Instant JSON Payload Editor & Dynamic Endpoint Generator",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/mockapi/mockapi_landing.webp",
+        alt: "Custom API Mocker Console",
+        caption: "Instant JSON Payload Editor & Dynamic Endpoint Generator",
+      },
+    ],
+  },
 ];
 
 /**
@@ -531,8 +566,8 @@ export const ABOUT_CONTENT: AboutContent = {
   education:
     "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
-    { value: "9", label: "Shipped Projects" },
-    { value: "6", label: "Live Products" },
+    { value: "10", label: "Shipped Projects" },
+    { value: "7", label: "Live Products" },
     { value: "112", label: "Automated Tests (FPL)" },
     { value: "DEPI", label: "Best Project Award" },
   ],
