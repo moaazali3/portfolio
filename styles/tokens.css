@@ -1,8 +1,10 @@
 :root {
-  /* Pristine Architectural Light Mode Palette */
+  /* Pristine Architectural Light Mode Palette (Default / Overview) */
   --bg: #FFFFFF;
   --surface: #F8FAFC;
   --surface-2: #F1F5F9;
+  --card-bg: #FFFFFF;
+  --header-bg: rgba(255, 255, 255, 0.92);
   --border: #E2E8F0;
   --border-dim: #E2E8F0;
   --border-dim-hover: rgba(5, 150, 105, 0.5);
@@ -13,6 +15,13 @@
 
   /* Accent & Interactive (Emerald Tech) */
   --accent: #059669;
+
+  /* Dynamic MZ Logo Tokens */
+  --logo-z-1: #8BFFD0;
+  --logo-z-2: #34D399;
+  --logo-z-3: #059669;
+  --logo-glow: #10B981;
+  --logo-stroke: #34D399;
 
   /* Category Specific Colors */
   --web: #2563EB;
@@ -37,4 +46,63 @@
   --text-lg: 20px;
   --text-xl: 24px;
   --text-2xl: 32px;
+}
+
+/* ================= FULL-SITE BRAND DARK THEMES ================= */
+
+html[data-theme="dotnet"] {
+  --bg: #0B0816;
+  --surface: #130E24;
+  --surface-2: #1B1433;
+  --card-bg: #120D22;
+  --header-bg: rgba(11, 8, 22, 0.92);
+  --border: rgba(139, 92, 246, 0.28);
+  --border-dim: rgba(139, 92, 246, 0.22);
+  --border-dim-hover: rgba(167, 139, 250, 0.65);
+  --text: #F8FAFC;
+  --text-dim: #B2AED0;
+  --accent: #A78BFA;
+  --logo-z-1: #EDE9FE;
+  --logo-z-2: #A78BFA;
+  --logo-z-3: #512BD4;
+  --logo-glow: #7C3AED;
+  --logo-stroke: #A78BFA;
+}
+
+html[data-theme="flutter"] {
+  --bg: #06111F;
+  --surface: #0A1B30;
+  --surface-2: #0F2642;
+  --card-bg: #09182B;
+  --header-bg: rgba(6, 17, 31, 0.92);
+  --border: rgba(84, 197, 248, 0.26);
+  --border-dim: rgba(84, 197, 248, 0.2);
+  --border-dim-hover: rgba(84, 197, 248, 0.65);
+  --text: #F8FAFC;
+  --text-dim: #9CB9D6;
+  --accent: #54C5F8;
+  --logo-z-1: #E0F2FE;
+  --logo-z-2: #54C5F8;
+  --logo-z-3: #0284C7;
+  --logo-glow: #0284C7;
+  --logo-stroke: #54C5F8;
+}
+
+html[data-theme="data"] {
+  --bg: #0F0D07;
+  --surface: #1A1509;
+  --surface-2: #241D0C;
+  --card-bg: #161208;
+  --header-bg: rgba(15, 13, 7, 0.92);
+  --border: rgba(242, 200, 17, 0.28);
+  --border-dim: rgba(242, 200, 17, 0.2);
+  --border-dim-hover: rgba(242, 200, 17, 0.65);
+  --text: #FAF8F2;
+  --text-dim: #C9BD9F;
+  --accent: #F2C811;
+  --logo-z-1: #FEF08A;
+  --logo-z-2: #F2C811;
+  --logo-z-3: #C87E0E;
+  --logo-glow: #F2C811;
+  --logo-stroke: #F2C811;
 }

@@ -71,6 +71,7 @@ const DARK_PERSONAS: Record<
     summary: string;
     accent: string;
     siteAccent: string;
+    beamColor: string;
     darkBg: string;
     darkBorder: string;
     pillBg: string;
@@ -85,6 +86,7 @@ const DARK_PERSONAS: Record<
       "Multi-tenant SaaS platforms, 4-layer Clean Architecture, CQRS pipelines, real-time SignalR hubs, and automated integration testing.",
     accent: "#A78BFA",
     siteAccent: "#512BD4",
+    beamColor: "#8B5CF6",
     darkBg: "linear-gradient(145deg, #130E24 0%, #0B0A14 100%)",
     darkBorder: "rgba(139, 92, 246, 0.45)",
     pillBg: "rgba(81, 43, 212, 0.24)",
@@ -98,6 +100,7 @@ const DARK_PERSONAS: Record<
       "Offline-first Arabic & English Android/iOS apps with exact lock-screen alarms, multi-role RBAC portals, and resilient 401 JWT auto-refresh.",
     accent: "#54C5F8",
     siteAccent: "#0284C7",
+    beamColor: "#38BDF8",
     darkBg: "linear-gradient(145deg, #08182B 0%, #070E1A 100%)",
     darkBorder: "rgba(84, 197, 248, 0.42)",
     pillBg: "rgba(2, 132, 199, 0.22)",
@@ -111,6 +114,7 @@ const DARK_PERSONAS: Record<
       "DEPI Best Project Award winner — turning raw data into Star-Schema BI ecosystems, SQL window analytics, and statistical hypothesis tests.",
     accent: "#F2C811",
     siteAccent: "#D97706",
+    beamColor: "#F2C811",
     darkBg: "linear-gradient(145deg, #1C1608 0%, #0E0C07 100%)",
     darkBorder: "rgba(242, 200, 17, 0.42)",
     pillBg: "rgba(242, 200, 17, 0.16)",
@@ -311,11 +315,25 @@ interface BinaryBit {
   duration: number;
 }
 
+import type { SiteTheme } from "@/app/page";
+
 interface HeroProps {
+  siteTheme?: SiteTheme;
   onExploreProjects?: () => void;
+  onThemeChange?: (theme: SiteTheme) => void;
 }
 
-export default function Hero({ onExploreProjects }: HeroProps) {
+const PERSONA_TO_THEME: Record<PersonaIndex, SiteTheme> = {
+  0: "dotnet",
+  1: "flutter",
+  2: "data",
+};
+
+export default function Hero({
+  siteTheme,
+  onExploreProjects,
+  onThemeChange,
+}: HeroProps) {
   const [stage, setStage] = useState<Stage>(0);
   const [progress, setProgress] = useState(0);
   const [typedCode, setTypedCode] = useState("");
@@ -334,6 +352,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [editorExiting, setEditorExiting] = useState(false);
   const [editorUnmounted, setEditorUnmounted] = useState(false);
   const [cardFlipped, setCardFlipped] = useState(false);
+  const [themeLocked, setThemeLocked] = useState(false);
   const [persona, setPersona] = useState<PersonaIndex>(0);
 
   const codeRef = useRef<HTMLDivElement | null>(null);
@@ -348,17 +367,23 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const binaryFrameRef = useRef<number | null>(null);
 
-  // Sync global site --accent: Light Mode default when outside card, Brand Color when flipped!
+  // Sync ENTIRE site theme + Projects filter whenever flipped in v4!
   useEffect(() => {
-    if (stage === 3 && cardFlipped) {
-      document.documentElement.style.setProperty(
-        "--accent",
-        DARK_PERSONAS[persona].siteAccent
-      );
-    } else {
-      document.documentElement.style.setProperty("--accent", "#059669");
+    if (!onThemeChange) return;
+    if (stage === 3 && (cardFlipped || themeLocked)) {
+      onThemeChange(PERSONA_TO_THEME[persona]);
+    } else if (stage < 3) {
+      onThemeChange("light");
     }
-  }, [persona, stage, cardFlipped]);
+  }, [persona, stage, cardFlipped, themeLocked, onThemeChange]);
+
+  // If user clicks "All" in ProjectsSection (siteTheme -> "light"), unlock Hero back to Light Front
+  useEffect(() => {
+    if (siteTheme === "light" && themeLocked) {
+      setThemeLocked(false);
+      setCardFlipped(false);
+    }
+  }, [siteTheme, themeLocked]);
 
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -436,7 +461,10 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const handleCardMouseLeave = () => {
     if (stage !== 3) return;
     if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
-    setCardFlipped(false);
+    if (!themeLocked) {
+      setCardFlipped(false);
+      onThemeChange?.("light");
+    }
   };
 
   const triggerV3BinaryStreams = useCallback(() => {
@@ -708,6 +736,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const selectStage = (next: Stage) => {
     setAuto(false);
     setCursorPhase("idle");
+    setThemeLocked(false);
     if (next === 3) {
       enterV4();
       return;
@@ -744,6 +773,7 @@ export default function Hero({ onExploreProjects }: HeroProps) {
     setEditorExiting(false);
     setEditorUnmounted(false);
     setCardFlipped(false);
+    setThemeLocked(false);
     setCursorPhase("idle");
     setPersona(0);
     setStage(0);
@@ -868,7 +898,10 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                     )}
                   </div>
 
-                  <div className={styles.viewport} ref={viewportRef}>
+                  <div
+                    className={`${styles.viewport} ${isV4 ? styles.viewportV4 : ""}`}
+                    ref={viewportRef}
+                  >
                     <canvas
                       ref={canvasRef}
                       aria-hidden="true"
@@ -954,85 +987,97 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                 </div>
               </div>
 
-              {/* ================= BACK FACE (Rich Dark Mode Brand Showcase: .NET / Flutter / Data) ================= */}
+              {/* ================= BACK FACE (Ludova-inspired 3D Holographic Dark Mode Brand Showcase) ================= */}
               {isV4 ? (
                 <div className={`${styles.flipFace} ${styles.flipBack}`}>
                   <div
-                    className={styles.darkCard}
-                    style={{
-                      background: darkTheme.darkBg,
-                      borderColor: darkTheme.darkBorder,
-                    }}
+                    className={styles.darkCardFrame}
+                    style={
+                      {
+                        "--brand-beam": darkTheme.beamColor,
+                      } as React.CSSProperties
+                    }
                   >
-                    <div className={styles.darkBar}>
-                      <div className={styles.darkBrandRow}>
-                        <BrandLogo persona={persona} />
-                        <div>
-                          <div
-                            className={styles.darkRole}
-                            style={{ color: darkTheme.accent }}
-                          >
-                            {darkTheme.role}
+                    <div
+                      className={styles.darkCard}
+                      style={{
+                        background: darkTheme.darkBg,
+                      }}
+                    >
+                      <div className={styles.darkBar}>
+                        <div className={styles.darkBrandRow}>
+                          <BrandLogo persona={persona} />
+                          <div>
+                            <div
+                              className={styles.darkRole}
+                              style={{ color: darkTheme.accent }}
+                            >
+                              {darkTheme.role}
+                            </div>
+                            <div className={styles.darkName}>MOAAZ ALI</div>
                           </div>
-                          <div className={styles.darkName}>MOAAZ ALI</div>
+                        </div>
+
+                        <span
+                          className={styles.darkZoneTag}
+                          style={{
+                            color: darkTheme.accent,
+                            backgroundColor: darkTheme.pillBg,
+                            borderColor: darkTheme.darkBorder,
+                          }}
+                        >
+                          {darkTheme.label}
+                        </span>
+                      </div>
+
+                      <div className={styles.darkBody}>
+                        <p className={styles.darkSummary}>{darkTheme.summary}</p>
+
+                        <div className={styles.darkStackRow}>
+                          {darkTheme.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className={styles.darkPill}
+                              style={{
+                                borderColor: darkTheme.darkBorder,
+                                backgroundColor: darkTheme.pillBg,
+                              }}
+                            >
+                              {tech}
+                            </span>
+                          ))}
                         </div>
                       </div>
 
-                      <span
-                        className={styles.darkZoneTag}
-                        style={{
-                          color: darkTheme.accent,
-                          backgroundColor: darkTheme.pillBg,
-                          borderColor: darkTheme.darkBorder,
-                        }}
-                      >
-                        {darkTheme.label}
-                      </span>
-                    </div>
-
-                    <div className={styles.darkBody}>
-                      <p className={styles.darkSummary}>{darkTheme.summary}</p>
-
-                      <div className={styles.darkStackRow}>
-                        {darkTheme.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className={styles.darkPill}
-                            style={{
-                              borderColor: darkTheme.darkBorder,
-                              backgroundColor: darkTheme.pillBg,
-                            }}
-                          >
-                            {tech}
-                          </span>
-                        ))}
+                      <div className={styles.darkZoneFooter}>
+                        {([0, 1, 2] as PersonaIndex[]).map((idx) => {
+                          const item = DARK_PERSONAS[idx];
+                          const active = persona === idx;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setPersona(idx);
+                                setThemeLocked(true);
+                                setCardFlipped(true);
+                              }}
+                              className={styles.darkZoneBtn}
+                              style={
+                                active
+                                  ? {
+                                      color: item.accent,
+                                      borderColor: item.accent,
+                                      backgroundColor: item.pillBg,
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {item.label}
+                            </button>
+                          );
+                        })}
                       </div>
-                    </div>
-
-                    <div className={styles.darkZoneFooter}>
-                      {([0, 1, 2] as PersonaIndex[]).map((idx) => {
-                        const item = DARK_PERSONAS[idx];
-                        const active = persona === idx;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setPersona(idx)}
-                            className={styles.darkZoneBtn}
-                            style={
-                              active
-                                ? {
-                                    color: item.accent,
-                                    borderColor: item.accent,
-                                    backgroundColor: item.pillBg,
-                                  }
-                                : undefined
-                            }
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
                     </div>
                   </div>
                 </div>
@@ -1040,48 +1085,19 @@ export default function Hero({ onExploreProjects }: HeroProps) {
             </div>
           </div>
 
-          {/* In v4: clean mobile/desktop persona toggle + primary action buttons BELOW the card */}
+          {/* In v4: clean primary actions BELOW the card (no redundant track pills) */}
           {isV4 ? (
             <div className={styles.v4Below}>
-              <div className={styles.v4MobilePills} role="group" aria-label="Flip card to track">
-                <button
-                  type="button"
-                  onClick={() => setCardFlipped(false)}
-                  className={`${styles.mobilePill} ${!cardFlipped ? styles.mobilePillActive : ""}`}
-                >
-                  Light · Overview
-                </button>
-                {([0, 1, 2] as PersonaIndex[]).map((idx) => {
-                  const item = DARK_PERSONAS[idx];
-                  const active = cardFlipped && persona === idx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setPersona(idx);
-                        setCardFlipped(true);
-                      }}
-                      className={`${styles.mobilePill} ${active ? styles.mobilePillActive : ""}`}
-                      style={
-                        active
-                          ? { backgroundColor: item.siteAccent, borderColor: item.siteAccent, color: "#fff" }
-                          : undefined
-                      }
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-
               <div className={styles.v4ExternalActions}>
                 <a
                   href="#projects"
-                  onClick={handleProjectsClick}
+                  onClick={(e) => {
+                    if (cardFlipped) setThemeLocked(true);
+                    handleProjectsClick(e);
+                  }}
                   className={styles.primaryBtn}
                   style={
-                    cardFlipped
+                    cardFlipped || themeLocked
                       ? { backgroundColor: darkTheme.siteAccent }
                       : undefined
                   }

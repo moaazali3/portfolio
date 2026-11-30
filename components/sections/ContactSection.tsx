@@ -65,8 +65,8 @@ export default function ContactSection() {
           <div>
             <div
               style={{
-                backgroundColor: "#F8FAFC",
-                border: "1px solid #E2E8F0",
+                backgroundColor: "var(--surface)",
+                border: "1px solid var(--border)",
                 borderRadius: "8px",
                 padding: "clamp(28px, 5vw, 40px)",
                 display: "flex",
@@ -74,7 +74,8 @@ export default function ContactSection() {
                 justifyContent: "space-between",
                 gap: "24px",
                 height: "100%",
-                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.02)",
+                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+                transition: "background-color 350ms ease, border-color 300ms ease",
               }}
             >
               <div>
@@ -82,7 +83,7 @@ export default function ContactSection() {
                   style={{
                     fontSize: "var(--text-xs)",
                     fontFamily: "var(--font-mono)",
-                    color: "#64748B",
+                    color: "var(--text-dim)",
                     letterSpacing: "1px",
                     textTransform: "uppercase",
                     display: "block",
@@ -97,7 +98,7 @@ export default function ContactSection() {
                   style={{
                     fontFamily: "var(--font-display)",
                     fontSize: "clamp(20px, 2.5vw, 28px)",
-                    color: "#0F172A",
+                    color: "var(--text)",
                     fontWeight: 700,
                     wordBreak: "break-all",
                     display: "inline-block",
@@ -133,7 +134,7 @@ export default function ContactSection() {
                     alignItems: "center",
                     gap: "8px",
                     padding: "12px 20px",
-                    backgroundColor: "#059669",
+                    backgroundColor: "var(--accent)",
                     color: "#FFFFFF",
                     fontSize: "var(--text-xs)",
                     fontFamily: "var(--font-mono)",
@@ -142,8 +143,7 @@ export default function ContactSection() {
                     fontWeight: 700,
                     textDecoration: "none",
                     borderRadius: "4px",
-                    boxShadow: "0 2px 6px rgba(5, 150, 105, 0.2)",
-                    transition: "opacity 0.2s",
+                    transition: "opacity 0.2s, background-color 300ms ease",
                   }}
                 >
                   <span className="text-link">Compose Mail</span>
@@ -162,9 +162,9 @@ export default function ContactSection() {
                     alignItems: "center",
                     gap: "6px",
                     padding: "12px 18px",
-                    backgroundColor: "#FFFFFF",
-                    border: "1px solid #CBD5E1",
-                    color: "#0F172A",
+                    backgroundColor: "var(--card-bg)",
+                    border: "1px solid var(--border)",
+                    color: "var(--text)",
                     fontSize: "var(--text-xs)",
                     fontFamily: "var(--font-mono)",
                     letterSpacing: "1px",
@@ -187,8 +187,8 @@ export default function ContactSection() {
           <div>
             <div
               style={{
-                backgroundColor: "#F8FAFC",
-                border: "1px solid #E2E8F0",
+                backgroundColor: "var(--surface)",
+                border: "1px solid var(--border)",
                 borderRadius: "8px",
                 padding: "clamp(28px, 5vw, 40px)",
                 display: "flex",
@@ -196,7 +196,8 @@ export default function ContactSection() {
                 justifyContent: "space-between",
                 gap: "24px",
                 height: "100%",
-                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.02)",
+                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+                transition: "background-color 350ms ease, border-color 300ms ease",
               }}
             >
               <div>
@@ -225,10 +226,10 @@ export default function ContactSection() {
                       justifyContent: "space-between",
                       alignItems: "center",
                       padding: "12px 16px",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #E2E8F0",
+                      backgroundColor: "var(--card-bg)",
+                      border: "1px solid var(--border)",
                       borderRadius: "4px",
-                      color: "#0F172A",
+                      color: "var(--text)",
                       textDecoration: "none",
                       fontSize: "var(--text-sm)",
                       fontFamily: "var(--font-mono)",
@@ -240,7 +241,7 @@ export default function ContactSection() {
                     <span
                       className="arrow"
                       aria-hidden="true"
-                      style={{ color: "#64748B" }}
+                      style={{ color: "var(--text-dim)" }}
                     >
                       ↗
                     </span>
@@ -256,10 +257,10 @@ export default function ContactSection() {
                       justifyContent: "space-between",
                       alignItems: "center",
                       padding: "12px 16px",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #E2E8F0",
+                      backgroundColor: "var(--card-bg)",
+                      border: "1px solid var(--border)",
                       borderRadius: "4px",
-                      color: "#0F172A",
+                      color: "var(--text)",
                       textDecoration: "none",
                       fontSize: "var(--text-sm)",
                       fontFamily: "var(--font-mono)",
@@ -271,7 +272,7 @@ export default function ContactSection() {
                     <span
                       className="arrow"
                       aria-hidden="true"
-                      style={{ color: "#64748B" }}
+                      style={{ color: "var(--text-dim)" }}
                     >
                       ↗
                     </span>

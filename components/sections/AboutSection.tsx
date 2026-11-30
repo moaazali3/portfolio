@@ -58,8 +58,8 @@ export default function AboutSection() {
                   position: "relative",
                   borderRadius: "8px",
                   overflow: "hidden",
-                  border: "1px solid #E2E8F0",
-                  backgroundColor: "#F8FAFC",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--surface)",
                 }}
               >
                 {/* Portrait Image Container */}
@@ -68,7 +68,7 @@ export default function AboutSection() {
                     position: "relative",
                     width: "100%",
                     aspectRatio: "3 / 4",
-                    backgroundColor: "#F1F5F9",
+                    backgroundColor: "var(--surface)",
                   }}
                 >
                   <Image
@@ -217,8 +217,8 @@ export default function AboutSection() {
                   key={stat.label}
                   style={{
                     padding: "12px 14px",
-                    backgroundColor: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
+                    backgroundColor: "var(--surface)",
+                    border: "1px solid var(--border)",
                     borderRadius: "8px",
                     display: "flex",
                     flexDirection: "column",
@@ -278,9 +278,9 @@ export default function AboutSection() {
                       style={{
                         fontSize: "12px",
                         fontFamily: "var(--font-mono)",
-                        color: "#1E293B",
-                        backgroundColor: "#F8FAFC",
-                        border: "1px solid #E2E8F0",
+                        color: "var(--text)",
+                        backgroundColor: "var(--surface)",
+                        border: "1px solid var(--border)",
                         padding: "6px 12px",
                         borderRadius: "4px",
                         letterSpacing: "0.3px",

@@ -56,9 +56,9 @@ export default function MZLogo({ className, label }: MZLogoProps) {
           y2="88"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stopColor="#8BFFD0" />
-          <stop offset="0.48" stopColor="#34D399" />
-          <stop offset="1" stopColor="#059669" />
+          <stop offset="0" stopColor="var(--logo-z-1, #8BFFD0)" />
+          <stop offset="0.48" stopColor="var(--logo-z-2, #34D399)" />
+          <stop offset="1" stopColor="var(--logo-z-3, #059669)" />
         </linearGradient>
 
         <radialGradient
@@ -69,8 +69,8 @@ export default function MZLogo({ className, label }: MZLogoProps) {
           gradientTransform="translate(64 68) rotate(90) scale(50)"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#10B981" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#10B981" stopOpacity="0" />
+          <stop stopColor="var(--logo-glow, #10B981)" stopOpacity="0.4" />
+          <stop offset="1" stopColor="var(--logo-glow, #10B981)" stopOpacity="0" />
         </radialGradient>
 
         <linearGradient
@@ -129,8 +129,8 @@ export default function MZLogo({ className, label }: MZLogoProps) {
         height="118.5"
         rx="27.25"
         fill="none"
-        stroke="#34D399"
-        strokeOpacity="0.35"
+        stroke="var(--logo-stroke, #34D399)"
+        strokeOpacity="0.45"
         strokeWidth="1.5"
       />
       <rect
@@ -185,13 +185,13 @@ export default function MZLogo({ className, label }: MZLogoProps) {
 
       <path
         d="M101 22l1.6 4.4L107 28l-4.4 1.6L101 34l-1.6-4.4L95 28l4.4-1.6z"
-        fill="#A7F3D0"
+        fill="var(--logo-z-1, #A7F3D0)"
         opacity="0.9"
       />
       <path
         d="M27 95l1.15 3.15L31.3 99.3l-3.15 1.15L27 103.6l-1.15-3.15L22.7 99.3l3.15-1.15z"
-        fill="#34D399"
-        opacity="0.55"
+        fill="var(--logo-z-2, #34D399)"
+        opacity="0.65"
       />
     </svg>
   );

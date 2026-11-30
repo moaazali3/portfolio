@@ -583,28 +583,25 @@ function ProjectCard({
   );
 }
 
-const FILTER_ACCENT: Record<ProjectCategory, string> = {
-  All: "#059669",
-  Web: "#512BD4",
-  Mobile: "#0284C7",
-  Data: "#D97706",
-};
+interface ProjectsSectionProps {
+  activeFilter?: ProjectCategory;
+  onFilterChange?: (category: ProjectCategory) => void;
+}
 
-export default function ProjectsSection() {
-  const [activeFilter, setActiveFilter] = useState<ProjectCategory>("All");
+export default function ProjectsSection({
+  activeFilter: controlledFilter,
+  onFilterChange,
+}: ProjectsSectionProps = {}) {
+  const [internalFilter, setInternalFilter] = useState<ProjectCategory>("All");
+  const activeFilter = controlledFilter ?? internalFilter;
   const [modalState, setModalState] = useState<{
     project: Project;
     slideIndex: number;
   } | null>(null);
 
   const handleFilterChange = (category: ProjectCategory) => {
-    setActiveFilter(category);
-    if (typeof document !== "undefined") {
-      document.documentElement.style.setProperty(
-        "--accent",
-        FILTER_ACCENT[category]
-      );
-    }
+    setInternalFilter(category);
+    onFilterChange?.(category);
   };
 
   const { ref: gridRef, inView: gridInView } = useInView<HTMLDivElement>({
