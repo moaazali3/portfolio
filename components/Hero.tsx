@@ -13,25 +13,6 @@ import type { CodeLang, TokenKind } from "./heroTokens";
 import { CONTACT_INFO } from "@/content/projects";
 
 type Stage = 0 | 1 | 2;
-type TrackKey = "systems" | "flutter" | "data";
-
-const TRACKS: Record<
-  TrackKey,
-  { label: string; summary: string }
-> = {
-  systems: {
-    label: ".NET & Systems",
-    summary: "7 projects · ASP.NET Core, Clean Architecture, SQL Server, SignalR",
-  },
-  flutter: {
-    label: "Flutter",
-    summary: "3 apps · BLoC, Drift SQLite, Offline-First, JWT Auto-Refresh",
-  },
-  data: {
-    label: "Data Analysis",
-    summary: "4 projects · Python, SQL, Power BI, Tableau, Statistical Testing",
-  },
-};
 
 const STAGES = [
   {
@@ -70,13 +51,11 @@ const STAGES = [
   {
     label: "v3",
     code: `export function Hero() {
-  const [track, setTrack] = useState("systems");
   const [copied, setCopied] = useState(false);
 
   return (
     <section className="hero">
       <Identity name="MOAAZ ALI" role="Software Engineer" />
-      <TrackTabs value={track} onChange={setTrack} />
       <Actions
         onCopy={handleCopy}
         copied={copied}
@@ -146,7 +125,6 @@ export default function Hero({ onExploreProjects }: HeroProps) {
   const [motionReady, setMotionReady] = useState(false);
 
   // Real React interactive state in v3
-  const [activeTrack, setActiveTrack] = useState<TrackKey>("systems");
   const [copied, setCopied] = useState(false);
 
   const codeRef = useRef<HTMLDivElement | null>(null);
@@ -394,37 +372,9 @@ export default function Hero({ onExploreProjects }: HeroProps) {
                   I build the whole product, from the engine to the surface.
                 </p>
 
-                {/* v3 Interactive React layer: Track Switcher + Direct Actions */}
+                {/* v3 Interactive React layer: Direct Actions */}
                 {v3Interactive ? (
                   <div className={styles.v3Block}>
-                    <div
-                      className={styles.trackTabs}
-                      role="tablist"
-                      aria-label="Engineering tracks"
-                    >
-                      {(Object.keys(TRACKS) as TrackKey[]).map((key) => {
-                        const selected = activeTrack === key;
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            role="tab"
-                            aria-selected={selected}
-                            onClick={() => setActiveTrack(key)}
-                            className={`${styles.trackTab} ${
-                              selected ? styles.trackTabActive : ""
-                            }`}
-                          >
-                            {TRACKS[key].label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <p className={styles.trackSummary} aria-live="polite">
-                      {TRACKS[activeTrack].summary}
-                    </p>
-
                     <div className={styles.v3Actions}>
                       <a
                         href="#projects"
