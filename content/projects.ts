@@ -319,6 +319,46 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "tarabeza-lms",
+    name: "Tarabeza (طرابيزة)",
+    category: "Web",
+    categories: ["Web"],
+    tagline:
+      "Multi-tenant SaaS LMS ('Shopify for Educators') with custom branding, isolated tenant data, and join-code groups.",
+    period: "2026",
+    link: "http://tarabeza.runasp.net",
+    sourceUrl: "https://github.com/moaazali3/TeacherAssistant",
+    badge: "Multi-Tenant SaaS",
+    description:
+      "An Arabic-first multi-tenant SaaS LMS allowing educators and academies to launch independent branded learning platforms in minutes. Built with a 4-layer .NET 10 Clean Architecture backend with global tenant query filters, custom rate-limiting, integration tests, and a React + TypeScript interface with 24 customizable themes.",
+    stats: "8 API controllers · 24 themes · Full tenant isolation",
+    statsHover: "arch: 4-Layer .NET 10 Clean Arch · isolation: Global Tenant Filters · UI: React + Vite",
+    techStack: [".NET 10", "EF Core", "SQL Server", "React", "TypeScript", "Multi-Tenant"],
+    accentColor: "#3730A3",
+    engine:
+      "4-Layer Clean Architecture (.NET 10 + EF Core + SQL Server) enforcing automatic per-tenant data isolation via ITenantEntity global query filters and X-Tenant subdomain resolution, 8-character unambiguous JoinCode group memberships with unique (StudentId, SubjectId) indexes, custom rate-limiting (Login/JoinCode/Public returning 429), and SQLite in-memory WebApplicationFactory integration tests.",
+    surface:
+      "Arabic-first RTL platform builder built with React 18, TypeScript, Vite, Tailwind CSS, TanStack React Query, Radix UI, Framer Motion, and dnd-kit—offering 24 instant theme presets, live teacher platform previews, and role-isolated dashboards.",
+    primaryImage: {
+      src: "/assets/harvest/projects/teacher-assistant/tarabeza_landing.webp",
+      alt: "Tarabeza Multi-Tenant SaaS Educational Platform Builder",
+      caption: "Tarabeza SaaS Landing & Live Branded Teacher Platform Preview",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "/assets/harvest/projects/teacher-assistant/tarabeza_landing.webp",
+        alt: "Tarabeza Multi-Tenant SaaS Landing",
+        caption: "Tarabeza SaaS Landing & Live Branded Teacher Platform Preview",
+      },
+      {
+        src: "/assets/harvest/projects/teacher-assistant/tarabeza_features.webp",
+        alt: "Tarabeza Live Educator Platforms Showcase",
+        caption: "Live Multi-Tenant Educator Platforms & Customizable Themes",
+      },
+    ],
+  },
+  {
     id: "ludova",
     name: "Ludova",
     category: "Web",
@@ -490,8 +530,8 @@ export const ABOUT_CONTENT: AboutContent = {
   education:
     "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
-    { value: "8", label: "Shipped Projects" },
-    { value: "4", label: "Live Products" },
+    { value: "9", label: "Shipped Projects" },
+    { value: "5", label: "Live Products" },
     { value: "112", label: "Automated Tests (FPL)" },
     { value: "DEPI", label: "Best Project Award" },
   ],
