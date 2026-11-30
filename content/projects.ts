@@ -228,8 +228,9 @@ export const PROJECTS: Project[] = [
     tagline:
       "Statistical analysis of 5,855 verified tech roles from 123,849 LinkedIn postings with bilingual (EN/AR) explorer.",
     period: "2026",
-    link: "https://github.com/moaazali3/tech-job-market-analyzer",
-    badge: "Solo · 124K LinkedIn Data",
+    link: "/job-market",
+    sourceUrl: "https://github.com/moaazali3/tech-job-market-analyzer",
+    badge: "Solo · Live Interactive Demo",
     description:
       "An end-to-end data analysis platform that streams 123,849 LinkedIn job postings into a 3-table SQLite star schema (5,855 verified Tech & Data roles across 2,511 companies), runs SQL window-function & co-occurrence Lift analytics plus Welch's t-test and Chi-Square tests, and serves a bilingual (EN/AR) Next.js + Recharts explorer.",
     stats: "5,855 tech roles · 1,732 salaries · 30.6% remote",
@@ -531,7 +532,7 @@ export const ABOUT_CONTENT: AboutContent = {
     "BSc Computer Science & Statistics · Ain Shams University · 2026",
   stats: [
     { value: "9", label: "Shipped Projects" },
-    { value: "5", label: "Live Products" },
+    { value: "6", label: "Live Products" },
     { value: "112", label: "Automated Tests (FPL)" },
     { value: "DEPI", label: "Best Project Award" },
   ],

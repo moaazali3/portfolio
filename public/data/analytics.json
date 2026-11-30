@@ -1,0 +1,2223 @@
+{
+  "generated_at_utc": "2026-11-29T21:19:59.416152+00:00",
+  "dataset_source": "LinkedIn Job Postings (124K+ Kaggle Relational Dataset)",
+  "kpis": {
+    "total_scanned_linkedin": 123849,
+    "total_jobs": 5855,
+    "remote_jobs": 1792,
+    "remote_rate_pct": 30.6,
+    "unique_companies": 2511,
+    "unique_skills_matched": 33,
+    "avg_skills_per_job": 3.41,
+    "salary_records": 1732,
+    "median_salary_usd": 140000,
+    "p75_salary_usd": 168588
+  },
+  "remote_stat_test": {
+    "chi2": 7.44,
+    "df": 5,
+    "cramers_v": 0.036,
+    "significant_at_05": false
+  },
+  "salary_ttest": {
+    "remote_mean_usd": 144162,
+    "onsite_mean_usd": 143731,
+    "remote_median_usd": 141000,
+    "onsite_median_usd": 138600,
+    "diff_usd": 430,
+    "t_stat": 0.19,
+    "significant_at_05": false
+  },
+  "top_skills": [
+    {
+      "skill_name": "Python",
+      "skill_category": "Language",
+      "job_count": 2200,
+      "market_share_pct": 37.6,
+      "demand_rank": 1,
+      "median_salary_usd": 145000,
+      "salary_sample_n": 607
+    },
+    {
+      "skill_name": "SQL",
+      "skill_category": "Database",
+      "job_count": 2082,
+      "market_share_pct": 35.6,
+      "demand_rank": 2,
+      "median_salary_usd": 132400,
+      "salary_sample_n": 552
+    },
+    {
+      "skill_name": "AWS",
+      "skill_category": "Cloud & DevOps",
+      "job_count": 1610,
+      "market_share_pct": 27.5,
+      "demand_rank": 3,
+      "median_salary_usd": 145000,
+      "salary_sample_n": 445
+    },
+    {
+      "skill_name": "Java",
+      "skill_category": "Language",
+      "job_count": 1415,
+      "market_share_pct": 24.2,
+      "demand_rank": 4,
+      "median_salary_usd": 145600,
+      "salary_sample_n": 375
+    },
+    {
+      "skill_name": "Azure",
+      "skill_category": "Cloud & DevOps",
+      "job_count": 1274,
+      "market_share_pct": 21.8,
+      "demand_rank": 5,
+      "median_salary_usd": 139100,
+      "salary_sample_n": 331
+    },
+    {
+      "skill_name": "Terraform / CI-CD",
+      "skill_category": "Cloud & DevOps",
+      "job_count": 1206,
+      "market_share_pct": 20.6,
+      "demand_rank": 6,
+      "median_salary_usd": 144560,
+      "salary_sample_n": 337
+    },
+    {
+      "skill_name": "JavaScript",
+      "skill_category": "Language",
+      "job_count": 1068,
+      "market_share_pct": 18.2,
+      "demand_rank": 7,
+      "median_salary_usd": 140400,
+      "salary_sample_n": 230
+    },
+    {
+      "skill_name": "Kubernetes",
+      "skill_category": "Cloud & DevOps",
+      "job_count": 745,
+      "market_share_pct": 12.7,
+      "demand_rank": 8,
+      "median_salary_usd": 151400,
+      "salary_sample_n": 220
+    },
+    {
+      "skill_name": "Machine Learning / AI",
+      "skill_category": "Data & BI",
+      "job_count": 745,
+      "market_share_pct": 12.7,
+      "demand_rank": 8,
+      "median_salary_usd": 160000,
+      "salary_sample_n": 260
+    },
+    {
+      "skill_name": "Spark / Snowflake / dbt",
+      "skill_category": "Data & BI",
+      "job_count": 711,
+      "market_share_pct": 12.1,
+      "demand_rank": 10,
+      "median_salary_usd": 155325,
+      "salary_sample_n": 220
+    },
+    {
+      "skill_name": "Docker",
+      "skill_category": "Cloud & DevOps",
+      "job_count": 691,
+      "market_share_pct": 11.8,
+      "demand_rank": 11,
+      "median_salary_usd": 146062,
+      "salary_sample_n": 204
+    },
+    {
+      "skill_name": "React",
+      "skill_category": "Frontend",
+      "job_count": 676,
+      "market_share_pct": 11.5,
+      "demand_rank": 12,
+      "median_salary_usd": 145300,
+      "salary_sample_n": 220
+    },
+    {
+      "skill_name": "C# / .NET",
+      "skill_category": "Backend & API",
+      "job_count": 669,
+      "market_share_pct": 11.4,
+      "demand_rank": 13,
+      "median_salary_usd": 137500,
+      "salary_sample_n": 149
+    },
+    {
+      "skill_name": "GCP",
+      "skill_category": "Cloud & DevOps",
+      "job_count": 648,
+      "market_share_pct": 11.1,
+      "demand_rank": 14,
+      "median_salary_usd": 146120,
+      "salary_sample_n": 156
+    },
+    {
+      "skill_name": "REST / GraphQL",
+      "skill_category": "Backend & API",
+      "job_count": 521,
+      "market_share_pct": 8.9,
+      "demand_rank": 15,
+      "median_salary_usd": 137500,
+      "salary_sample_n": 131
+    },
+    {
+      "skill_name": "SQL Server",
+      "skill_category": "Database",
+      "job_count": 406,
+      "market_share_pct": 6.9,
+      "demand_rank": 16,
+      "median_salary_usd": 128500,
+      "salary_sample_n": 117
+    },
+    {
+      "skill_name": "Angular",
+      "skill_category": "Frontend",
+      "job_count": 397,
+      "market_share_pct": 6.8,
+      "demand_rank": 17,
+      "median_salary_usd": 134050,
+      "salary_sample_n": 93
+    },
+    {
+      "skill_name": "TypeScript",
+      "skill_category": "Language",
+      "job_count": 394,
+      "market_share_pct": 6.7,
+      "demand_rank": 18,
+      "median_salary_usd": 150000,
+      "salary_sample_n": 120
+    },
+    {
+      "skill_name": "Node.js",
+      "skill_category": "Backend & API",
+      "job_count": 364,
+      "market_share_pct": 6.2,
+      "demand_rank": 19,
+      "median_salary_usd": 150000,
+      "salary_sample_n": 106
+    },
+    {
+      "skill_name": "Power BI",
+      "skill_category": "Data & BI",
+      "job_count": 360,
+      "market_share_pct": 6.1,
+      "demand_rank": 20,
+      "median_salary_usd": 124550,
+      "salary_sample_n": 127
+    },
+    {
+      "skill_name": "Tableau",
+      "skill_category": "Data & BI",
+      "job_count": 311,
+      "market_share_pct": 5.3,
+      "demand_rank": 21,
+      "median_salary_usd": 125000,
+      "salary_sample_n": 113
+    },
+    {
+      "skill_name": "PostgreSQL",
+      "skill_category": "Database",
+      "job_count": 309,
+      "market_share_pct": 5.3,
+      "demand_rank": 22,
+      "median_salary_usd": 150400,
+      "salary_sample_n": 104
+    },
+    {
+      "skill_name": "MySQL",
+      "skill_category": "Database",
+      "job_count": 228,
+      "market_share_pct": 3.9,
+      "demand_rank": 23,
+      "median_salary_usd": 139750,
+      "salary_sample_n": 68
+    },
+    {
+      "skill_name": "Kotlin / Swift",
+      "skill_category": "Mobile",
+      "job_count": 178,
+      "market_share_pct": 3.0,
+      "demand_rank": 24,
+      "median_salary_usd": 145080,
+      "salary_sample_n": 48
+    },
+    {
+      "skill_name": "MongoDB",
+      "skill_category": "Database",
+      "job_count": 163,
+      "market_share_pct": 2.8,
+      "demand_rank": 25,
+      "median_salary_usd": 142480,
+      "salary_sample_n": 44
+    }
+  ],
+  "tracks": [
+    {
+      "role_track": "Backend & Systems",
+      "total_postings": 2208,
+      "remote_postings": 659,
+      "onsite_postings": 1549,
+      "remote_rate_pct": 29.8,
+      "median_salary_usd": 145000,
+      "p75_salary_usd": 176769,
+      "salary_n": 654
+    },
+    {
+      "role_track": "Data & AI",
+      "total_postings": 1581,
+      "remote_postings": 501,
+      "onsite_postings": 1080,
+      "remote_rate_pct": 31.7,
+      "median_salary_usd": 135200,
+      "p75_salary_usd": 166400,
+      "salary_n": 513
+    },
+    {
+      "role_track": "Frontend & Full-Stack",
+      "total_postings": 786,
+      "remote_postings": 249,
+      "onsite_postings": 537,
+      "remote_rate_pct": 31.7,
+      "median_salary_usd": 139900,
+      "p75_salary_usd": 156125,
+      "salary_n": 183
+    },
+    {
+      "role_track": "DevOps & Cloud",
+      "total_postings": 656,
+      "remote_postings": 214,
+      "onsite_postings": 442,
+      "remote_rate_pct": 32.6,
+      "median_salary_usd": 142500,
+      "p75_salary_usd": 167888,
+      "salary_n": 187
+    },
+    {
+      "role_track": "Security & QA",
+      "total_postings": 508,
+      "remote_postings": 134,
+      "onsite_postings": 374,
+      "remote_rate_pct": 26.4,
+      "median_salary_usd": 133810,
+      "p75_salary_usd": 162575,
+      "salary_n": 176
+    },
+    {
+      "role_track": "Mobile",
+      "total_postings": 116,
+      "remote_postings": 35,
+      "onsite_postings": 81,
+      "remote_rate_pct": 30.2,
+      "median_salary_usd": 135200,
+      "p75_salary_usd": 159600,
+      "salary_n": 19
+    }
+  ],
+  "experience": [
+    {
+      "experience_level": "Mid-Senior",
+      "postings": 2571,
+      "share_pct": 43.9,
+      "median_salary_usd": 140400
+    },
+    {
+      "experience_level": "Entry / Junior",
+      "postings": 1281,
+      "share_pct": 21.9,
+      "median_salary_usd": 115000
+    },
+    {
+      "experience_level": "Unspecified",
+      "postings": 1216,
+      "share_pct": 20.8,
+      "median_salary_usd": 135200
+    },
+    {
+      "experience_level": "Lead / Staff",
+      "postings": 787,
+      "share_pct": 13.4,
+      "median_salary_usd": 168944
+    }
+  ],
+  "co_occurrences": [
+    {
+      "skill_a": "Python",
+      "skill_b": "SQL",
+      "co_occurrences": 1112,
+      "lift": 1.42
+    },
+    {
+      "skill_a": "Python",
+      "skill_b": "AWS",
+      "co_occurrences": 883,
+      "lift": 1.46
+    },
+    {
+      "skill_a": "AWS",
+      "skill_b": "Azure",
+      "co_occurrences": 683,
+      "lift": 1.95
+    },
+    {
+      "skill_a": "Python",
+      "skill_b": "Java",
+      "co_occurrences": 668,
+      "lift": 1.26
+    },
+    {
+      "skill_a": "AWS",
+      "skill_b": "Terraform / CI-CD",
+      "co_occurrences": 649,
+      "lift": 1.96
+    },
+    {
+      "skill_a": "SQL",
+      "skill_b": "AWS",
+      "co_occurrences": 629,
+      "lift": 1.1
+    },
+    {
+      "skill_a": "SQL",
+      "skill_b": "Azure",
+      "co_occurrences": 612,
+      "lift": 1.35
+    },
+    {
+      "skill_a": "Java",
+      "skill_b": "AWS",
+      "co_occurrences": 601,
+      "lift": 1.54
+    },
+    {
+      "skill_a": "Python",
+      "skill_b": "Azure",
+      "co_occurrences": 599,
+      "lift": 1.25
+    },
+    {
+      "skill_a": "SQL",
+      "skill_b": "JavaScript",
+      "co_occurrences": 548,
+      "lift": 1.44
+    },
+    {
+      "skill_a": "Python",
+      "skill_b": "Terraform / CI-CD",
+      "co_occurrences": 546,
+      "lift": 1.2
+    },
+    {
+      "skill_a": "SQL",
+      "skill_b": "Java",
+      "co_occurrences": 539,
+      "lift": 1.07
+    }
+  ],
+  "skill_categories": [
+    {
+      "skill_category": "Language",
+      "unique_jobs": 3433,
+      "total_mentions": 5327
+    },
+    {
+      "skill_category": "Cloud & DevOps",
+      "unique_jobs": 2768,
+      "total_mentions": 6174
+    },
+    {
+      "skill_category": "Database",
+      "unique_jobs": 2353,
+      "total_mentions": 3285
+    },
+    {
+      "skill_category": "Data & BI",
+      "unique_jobs": 1574,
+      "total_mentions": 2127
+    },
+    {
+      "skill_category": "Backend & API",
+      "unique_jobs": 1355,
+      "total_mentions": 1554
+    },
+    {
+      "skill_category": "Frontend",
+      "unique_jobs": 909,
+      "total_mentions": 1213
+    },
+    {
+      "skill_category": "Mobile",
+      "unique_jobs": 243,
+      "total_mentions": 267
+    }
+  ],
+  "skills_by_track": {
+    "Backend & Systems": [
+      {
+        "skill_name": "Java",
+        "skill_category": "Language",
+        "job_count": 770
+      },
+      {
+        "skill_name": "SQL",
+        "skill_category": "Database",
+        "job_count": 745
+      },
+      {
+        "skill_name": "Python",
+        "skill_category": "Language",
+        "job_count": 743
+      },
+      {
+        "skill_name": "AWS",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 538
+      },
+      {
+        "skill_name": "JavaScript",
+        "skill_category": "Language",
+        "job_count": 473
+      },
+      {
+        "skill_name": "Terraform / CI-CD",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 417
+      },
+      {
+        "skill_name": "Azure",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 397
+      },
+      {
+        "skill_name": "C# / .NET",
+        "skill_category": "Backend & API",
+        "job_count": 373
+      },
+      {
+        "skill_name": "Kubernetes",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 281
+      },
+      {
+        "skill_name": "Docker",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 275
+      }
+    ],
+    "Data & AI": [
+      {
+        "skill_name": "SQL",
+        "skill_category": "Database",
+        "job_count": 928
+      },
+      {
+        "skill_name": "Python",
+        "skill_category": "Language",
+        "job_count": 836
+      },
+      {
+        "skill_name": "Machine Learning / AI",
+        "skill_category": "Data & BI",
+        "job_count": 518
+      },
+      {
+        "skill_name": "Spark / Snowflake / dbt",
+        "skill_category": "Data & BI",
+        "job_count": 498
+      },
+      {
+        "skill_name": "AWS",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 373
+      },
+      {
+        "skill_name": "Azure",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 334
+      },
+      {
+        "skill_name": "Power BI",
+        "skill_category": "Data & BI",
+        "job_count": 317
+      },
+      {
+        "skill_name": "Tableau",
+        "skill_category": "Data & BI",
+        "job_count": 285
+      },
+      {
+        "skill_name": "Java",
+        "skill_category": "Language",
+        "job_count": 182
+      },
+      {
+        "skill_name": "GCP",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 172
+      }
+    ],
+    "Frontend & Full-Stack": [
+      {
+        "skill_name": "JavaScript",
+        "skill_category": "Language",
+        "job_count": 392
+      },
+      {
+        "skill_name": "React",
+        "skill_category": "Frontend",
+        "job_count": 340
+      },
+      {
+        "skill_name": "Java",
+        "skill_category": "Language",
+        "job_count": 261
+      },
+      {
+        "skill_name": "SQL",
+        "skill_category": "Database",
+        "job_count": 256
+      },
+      {
+        "skill_name": "AWS",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 239
+      },
+      {
+        "skill_name": "Python",
+        "skill_category": "Language",
+        "job_count": 213
+      },
+      {
+        "skill_name": "Angular",
+        "skill_category": "Frontend",
+        "job_count": 205
+      },
+      {
+        "skill_name": "TypeScript",
+        "skill_category": "Language",
+        "job_count": 192
+      },
+      {
+        "skill_name": "Terraform / CI-CD",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 169
+      },
+      {
+        "skill_name": "C# / .NET",
+        "skill_category": "Backend & API",
+        "job_count": 152
+      }
+    ],
+    "DevOps & Cloud": [
+      {
+        "skill_name": "Terraform / CI-CD",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 383
+      },
+      {
+        "skill_name": "AWS",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 311
+      },
+      {
+        "skill_name": "Python",
+        "skill_category": "Language",
+        "job_count": 275
+      },
+      {
+        "skill_name": "Azure",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 274
+      },
+      {
+        "skill_name": "Kubernetes",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 241
+      },
+      {
+        "skill_name": "Docker",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 195
+      },
+      {
+        "skill_name": "GCP",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 137
+      },
+      {
+        "skill_name": "Java",
+        "skill_category": "Language",
+        "job_count": 111
+      },
+      {
+        "skill_name": "SQL",
+        "skill_category": "Database",
+        "job_count": 102
+      },
+      {
+        "skill_name": "JavaScript",
+        "skill_category": "Language",
+        "job_count": 47
+      }
+    ],
+    "Security & QA": [
+      {
+        "skill_name": "Python",
+        "skill_category": "Language",
+        "job_count": 128
+      },
+      {
+        "skill_name": "AWS",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 125
+      },
+      {
+        "skill_name": "Azure",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 116
+      },
+      {
+        "skill_name": "Terraform / CI-CD",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 69
+      },
+      {
+        "skill_name": "Java",
+        "skill_category": "Language",
+        "job_count": 62
+      },
+      {
+        "skill_name": "GCP",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 44
+      },
+      {
+        "skill_name": "SQL",
+        "skill_category": "Database",
+        "job_count": 43
+      },
+      {
+        "skill_name": "JavaScript",
+        "skill_category": "Language",
+        "job_count": 39
+      },
+      {
+        "skill_name": "Kubernetes",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 19
+      },
+      {
+        "skill_name": "Machine Learning / AI",
+        "skill_category": "Data & BI",
+        "job_count": 19
+      }
+    ],
+    "Mobile": [
+      {
+        "skill_name": "Kotlin / Swift",
+        "skill_category": "Mobile",
+        "job_count": 72
+      },
+      {
+        "skill_name": "React",
+        "skill_category": "Frontend",
+        "job_count": 41
+      },
+      {
+        "skill_name": "React Native",
+        "skill_category": "Mobile",
+        "job_count": 35
+      },
+      {
+        "skill_name": "Terraform / CI-CD",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 34
+      },
+      {
+        "skill_name": "REST / GraphQL",
+        "skill_category": "Backend & API",
+        "job_count": 30
+      },
+      {
+        "skill_name": "Java",
+        "skill_category": "Language",
+        "job_count": 29
+      },
+      {
+        "skill_name": "JavaScript",
+        "skill_category": "Language",
+        "job_count": 26
+      },
+      {
+        "skill_name": "AWS",
+        "skill_category": "Cloud & DevOps",
+        "job_count": 24
+      },
+      {
+        "skill_name": "Flutter",
+        "skill_category": "Mobile",
+        "job_count": 17
+      },
+      {
+        "skill_name": "C# / .NET",
+        "skill_category": "Backend & API",
+        "job_count": 10
+      }
+    ]
+  },
+  "sample_jobs": [
+    {
+      "job_id": "3901651266",
+      "title": "Full Stack Engineer",
+      "company": "Dealers United",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 102500.0,
+      "url": "https://www.linkedin.com/jobs/view/3901651266/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "MySQL",
+        "React",
+        "Vue.js",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3901374467",
+      "title": "Software Engineer",
+      "company": "Insight Global",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 185120.0,
+      "url": "https://www.linkedin.com/jobs/view/3901374467/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "Go",
+        "PostgreSQL",
+        "MySQL",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Power BI"
+      ]
+    },
+    {
+      "job_id": "3902753451",
+      "title": "Business Intelligence Lead",
+      "company": "Humana",
+      "role_track": "Data & AI",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 124550.0,
+      "url": "https://www.linkedin.com/jobs/view/3902753451/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "SQL Server",
+        "Azure",
+        "Power BI",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3884437640",
+      "title": "Software Engineer",
+      "company": "Ascendion",
+      "role_track": "Backend & Systems",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 135000.0,
+      "url": "https://www.linkedin.com/jobs/view/3884437640/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "C# / .NET",
+        "AWS",
+        "Azure",
+        "GCP",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3902755598",
+      "title": "Software Development Engineer II - Backend (Remote)",
+      "company": "HackerRank",
+      "role_track": "Backend & Systems",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 107500.0,
+      "url": "https://www.linkedin.com/jobs/view/3902755598/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "JavaScript",
+        "React",
+        "Node.js",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3899520843",
+      "title": "Data Engineer",
+      "company": "ALOIS Solutions",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "San Diego, CA",
+      "salary_usd": 114400.0,
+      "url": "https://www.linkedin.com/jobs/view/3899520843/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "C# / .NET",
+        "Java",
+        "PostgreSQL",
+        "REST / GraphQL"
+      ]
+    },
+    {
+      "job_id": "3901647821",
+      "title": "Sr. Data Analyst II (BI Associate)",
+      "company": "Flexton Inc.",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 132256.8,
+      "url": "https://www.linkedin.com/jobs/view/3901647821/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Tableau",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3898163066",
+      "title": "Java Developer III",
+      "company": "AllSTEM Connections",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 140400.0,
+      "url": "https://www.linkedin.com/jobs/view/3898163066/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "Java",
+        "PostgreSQL",
+        "MongoDB",
+        "React",
+        "Node.js"
+      ]
+    },
+    {
+      "job_id": "3889900670",
+      "title": "Front-End Developer",
+      "company": "FutureWork Systems LLC",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 102500.0,
+      "url": "https://www.linkedin.com/jobs/view/3889900670/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "MySQL"
+      ]
+    },
+    {
+      "job_id": "3887100812",
+      "title": "Power BI Developer",
+      "company": "Optomi",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 133120.0,
+      "url": "https://www.linkedin.com/jobs/view/3887100812/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "SQL Server",
+        "Azure",
+        "Power BI",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3904955521",
+      "title": "Data Engineer",
+      "company": "Denver Corporate Search | DCS",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 125000.0,
+      "url": "https://www.linkedin.com/jobs/view/3904955521/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "PostgreSQL",
+        "SQL Server"
+      ]
+    },
+    {
+      "job_id": "3900967031",
+      "title": "Data Analyst",
+      "company": "Ascendion",
+      "role_track": "Data & AI",
+      "experience_level": "Entry / Junior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Seattle, WA",
+      "salary_usd": 80500.0,
+      "url": "https://www.linkedin.com/jobs/view/3900967031/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Java",
+        "AWS",
+        "Azure",
+        "Spark / Snowflake / dbt",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901345527",
+      "title": "Software Engineer",
+      "company": "Entegee",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Chicago, IL",
+      "salary_usd": 140400.0,
+      "url": "https://www.linkedin.com/jobs/view/3901345527/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "TypeScript",
+        "JavaScript",
+        "React",
+        "Node.js",
+        "REST / GraphQL"
+      ]
+    },
+    {
+      "job_id": "3903444500",
+      "title": "Data Engineer",
+      "company": "Collabera",
+      "role_track": "Data & AI",
+      "experience_level": "Entry / Junior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Bellevue, WA",
+      "salary_usd": 130000.0,
+      "url": "https://www.linkedin.com/jobs/view/3903444500/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "AWS",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3899542595",
+      "title": "Power BI Analyst",
+      "company": "Insight Global",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Florida, United States",
+      "salary_usd": 100500.0,
+      "url": "https://www.linkedin.com/jobs/view/3899542595/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Power BI"
+      ]
+    },
+    {
+      "job_id": "3902914840",
+      "title": "Data Scientist",
+      "company": "Tetricus Labs",
+      "role_track": "Data & AI",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 140000.0,
+      "url": "https://www.linkedin.com/jobs/view/3902914840/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "AWS",
+        "Azure",
+        "GCP",
+        "Spark / Snowflake / dbt",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3900079030",
+      "title": "SDET/QA Automation Engineer",
+      "company": "Eviden",
+      "role_track": "Security & QA",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 95000.0,
+      "url": "https://www.linkedin.com/jobs/view/3900079030/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "Java",
+        "SQL Server",
+        "REST / GraphQL",
+        "Azure"
+      ]
+    },
+    {
+      "job_id": "3903454514",
+      "title": "Data Analyst",
+      "company": "EPITEC",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Chicago, IL",
+      "salary_usd": 146640.0,
+      "url": "https://www.linkedin.com/jobs/view/3903454514/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "Power BI",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3901180393",
+      "title": "Senior React Developer",
+      "company": "developrec",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 140400.0,
+      "url": "https://www.linkedin.com/jobs/view/3901180393/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "JavaScript",
+        "React",
+        "Next.js"
+      ]
+    },
+    {
+      "job_id": "3886891770",
+      "title": "Python Developer",
+      "company": "EPITEC",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Illinois, United States",
+      "salary_usd": 135200.0,
+      "url": "https://www.linkedin.com/jobs/view/3886891770/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3901676629",
+      "title": "Programmer Analyst: Front-End Developer (Vue)",
+      "company": "Acuity Insurance",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 100750.0,
+      "url": "https://www.linkedin.com/jobs/view/3901676629/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "TypeScript",
+        "JavaScript",
+        "React",
+        "Angular",
+        "Vue.js"
+      ]
+    },
+    {
+      "job_id": "3898163607",
+      "title": "Web Developer",
+      "company": "Randstad USA",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Mountain View, CA",
+      "salary_usd": 120000.0,
+      "url": "https://www.linkedin.com/jobs/view/3898163607/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Java",
+        "Node.js"
+      ]
+    },
+    {
+      "job_id": "3902925977",
+      "title": "Senior Software Engineer",
+      "company": "Blueworks Technologies",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Phoenix, AZ",
+      "salary_usd": 135200.0,
+      "url": "https://www.linkedin.com/jobs/view/3902925977/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Java",
+        "REST / GraphQL",
+        "AWS",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3899512960",
+      "title": "Power BI Developer & Reporting Analyst II",
+      "company": "Akkodis",
+      "role_track": "Data & AI",
+      "experience_level": "Entry / Junior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Houston, TX",
+      "salary_usd": 73455.2,
+      "url": "https://www.linkedin.com/jobs/view/3899512960/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "SQL Server",
+        "REST / GraphQL",
+        "Power BI",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3898176021",
+      "title": "Senior AWS DevOps Engineer",
+      "company": "Insight Global",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 175000.0,
+      "url": "https://www.linkedin.com/jobs/view/3898176021/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "AWS",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3903450989",
+      "title": "Data Analyst",
+      "company": "Straight Arrow News",
+      "role_track": "Data & AI",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 115000.0,
+      "url": "https://www.linkedin.com/jobs/view/3903450989/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3887114364",
+      "title": "SQL Developer",
+      "company": "Confidential",
+      "role_track": "Backend & Systems",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 112848.0,
+      "url": "https://www.linkedin.com/jobs/view/3887114364/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "SQL Server",
+        "MySQL"
+      ]
+    },
+    {
+      "job_id": "3904964385",
+      "title": "Data Analyst",
+      "company": "Matrix Finance and Accounting",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Bellevue, WA",
+      "salary_usd": 104000.0,
+      "url": "https://www.linkedin.com/jobs/view/3904964385/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Power BI",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3903480322",
+      "title": "Software Engineer",
+      "company": "Akkodis",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 145000.0,
+      "url": "https://www.linkedin.com/jobs/view/3903480322/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "JavaScript",
+        "PostgreSQL",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3904402875",
+      "title": "Back End Developer",
+      "company": "Applicantz",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 121929.6,
+      "url": "https://www.linkedin.com/jobs/view/3904402875/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Java",
+        "React",
+        "REST / GraphQL",
+        "Kotlin / Swift",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3904385624",
+      "title": "Software Engineer, Full Stack, 3+ Years of Experience",
+      "company": "Snap Inc.",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Los Angeles, CA",
+      "salary_usd": 178500.0,
+      "url": "https://www.linkedin.com/jobs/view/3904385624/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "Go",
+        "Redis",
+        "React",
+        "Angular",
+        "Vue.js",
+        "Node.js",
+        "Kubernetes",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3906091847",
+      "title": "Data Analyst",
+      "company": "Vertisystem",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Pennsylvania, United States",
+      "salary_usd": 85280.0,
+      "url": "https://www.linkedin.com/jobs/view/3906091847/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3901691656",
+      "title": "Cloud Engineer",
+      "company": "Magnit",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Bloomfield, CT",
+      "salary_usd": 144560.0,
+      "url": "https://www.linkedin.com/jobs/view/3901691656/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Java",
+        "Kotlin / Swift",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Terraform / CI-CD",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3905213869",
+      "title": "Full Stack Engineer",
+      "company": "Radiansys Inc.",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 114400.0,
+      "url": "https://www.linkedin.com/jobs/view/3905213869/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "Java",
+        "React",
+        "Node.js",
+        "REST / GraphQL"
+      ]
+    },
+    {
+      "job_id": "3901697720",
+      "title": "Staff Software Engineer (SDET)",
+      "company": "Fanatics",
+      "role_track": "Backend & Systems",
+      "experience_level": "Lead / Staff",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 173500.0,
+      "url": "https://www.linkedin.com/jobs/view/3901697720/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "JavaScript",
+        "Java",
+        "Go",
+        "Docker",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3901341955",
+      "title": "Site Reliability Engineer",
+      "company": "Akkodis",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Plano, TX",
+      "salary_usd": 140400.0,
+      "url": "https://www.linkedin.com/jobs/view/3901341955/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Go",
+        "Kubernetes",
+        "AWS",
+        "Azure",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3898160133",
+      "title": "Data Analyst 1 - 10315",
+      "company": "blueStone Staffing",
+      "role_track": "Data & AI",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 57200.0,
+      "url": "https://www.linkedin.com/jobs/view/3898160133/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "Azure",
+        "Power BI",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3904396592",
+      "title": "Junior Java Developer",
+      "company": "Flexton Inc.",
+      "role_track": "Backend & Systems",
+      "experience_level": "Entry / Junior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Cincinnati, OH",
+      "salary_usd": 83200.0,
+      "url": "https://www.linkedin.com/jobs/view/3904396592/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "Java",
+        "REST / GraphQL",
+        "Azure"
+      ]
+    },
+    {
+      "job_id": "3901372773",
+      "title": "Java Software Engineer",
+      "company": "Brooksource",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Morris Plains, NJ",
+      "salary_usd": 140400.0,
+      "url": "https://www.linkedin.com/jobs/view/3901372773/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Java",
+        "React",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3884438451",
+      "title": "Data Engineer",
+      "company": "Robert Half",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 110000.0,
+      "url": "https://www.linkedin.com/jobs/view/3884438451/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "SQL Server",
+        "Tableau",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3903451013",
+      "title": "SQL Database Administrator",
+      "company": "Apex Systems",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 153920.0,
+      "url": "https://www.linkedin.com/jobs/view/3903451013/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "PostgreSQL",
+        "SQL Server"
+      ]
+    },
+    {
+      "job_id": "3886897827",
+      "title": "Senior Software Developer",
+      "company": "Evolution Recruitment Solutions, USA",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 192400.0,
+      "url": "https://www.linkedin.com/jobs/view/3886897827/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "JavaScript",
+        "React",
+        "Vue.js",
+        "Node.js",
+        "Docker",
+        "Kubernetes",
+        "Azure",
+        "Terraform / CI-CD",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3906064342",
+      "title": "Data Engineer / Power BI Developer",
+      "company": "Triumph Innovation, LLC",
+      "role_track": "Data & AI",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 145600.0,
+      "url": "https://www.linkedin.com/jobs/view/3906064342/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "AWS",
+        "Azure",
+        "Power BI"
+      ]
+    },
+    {
+      "job_id": "3899528223",
+      "title": "Software Engineer",
+      "company": "EPITEC",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Dearborn, MI",
+      "salary_usd": 156000.0,
+      "url": "https://www.linkedin.com/jobs/view/3899528223/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "React",
+        "Angular",
+        "Docker",
+        "GCP",
+        "Terraform / CI-CD",
+        "Spark / Snowflake / dbt",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901638345",
+      "title": "Business Intelligence Developer",
+      "company": "eNGINE",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Pittsburgh, PA",
+      "salary_usd": 90000.0,
+      "url": "https://www.linkedin.com/jobs/view/3901638345/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "SQL Server",
+        "Power BI"
+      ]
+    },
+    {
+      "job_id": "3902941891",
+      "title": "Data Engineer",
+      "company": "CAI",
+      "role_track": "Data & AI",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 138500.0,
+      "url": "https://www.linkedin.com/jobs/view/3902941891/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Spark / Snowflake / dbt",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901692909",
+      "title": "Senior Software Engineer, Edge (Infra)",
+      "company": "GitHub",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 190650.0,
+      "url": "https://www.linkedin.com/jobs/view/3901692909/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Azure",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3903447822",
+      "title": "Lead Data Engineer (W2) (REMOTE)",
+      "company": "Quess US",
+      "role_track": "Data & AI",
+      "experience_level": "Lead / Staff",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 119600.0,
+      "url": "https://www.linkedin.com/jobs/view/3903447822/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Java",
+        "Kubernetes",
+        "AWS",
+        "Terraform / CI-CD",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3899540515",
+      "title": "Data Analyst",
+      "company": "Numero Data",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Herndon, VA",
+      "salary_usd": 72500.0,
+      "url": "https://www.linkedin.com/jobs/view/3899540515/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "AWS",
+        "GCP"
+      ]
+    },
+    {
+      "job_id": "3902937388",
+      "title": "Senior Web Developer",
+      "company": "BCforward",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Redmond, WA",
+      "salary_usd": 161200.0,
+      "url": "https://www.linkedin.com/jobs/view/3902937388/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "JavaScript",
+        "C# / .NET",
+        "Java",
+        "React",
+        "Node.js",
+        "REST / GraphQL"
+      ]
+    },
+    {
+      "job_id": "3899529783",
+      "title": "Software Engineer",
+      "company": "Akkodis",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Cupertino, CA",
+      "salary_usd": 190320.0,
+      "url": "https://www.linkedin.com/jobs/view/3899529783/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Java",
+        "Kubernetes",
+        "AWS",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3901695667",
+      "title": "Lead Java Developer - No C2C",
+      "company": "Rangam",
+      "role_track": "Backend & Systems",
+      "experience_level": "Lead / Staff",
+      "work_mode": "On-site / Hybrid",
+      "location": "Reston, VA",
+      "salary_usd": 130000.0,
+      "url": "https://www.linkedin.com/jobs/view/3901695667/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "Java",
+        "Azure",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3903455388",
+      "title": "Sr. Python Developer with Devops exp- W2 only",
+      "company": "Apex IT Services",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Montgomery County, MD",
+      "salary_usd": 130000.0,
+      "url": "https://www.linkedin.com/jobs/view/3903455388/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "AWS",
+        "Terraform / CI-CD",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901161902",
+      "title": "Data Engineer - Python [74476]",
+      "company": "Onward Play",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Orlando, FL",
+      "salary_usd": 118560.0,
+      "url": "https://www.linkedin.com/jobs/view/3901161902/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Docker",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3901394057",
+      "title": "Data Scientist/Data Analyst",
+      "company": "Tentek, Inc.",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Orlando, FL",
+      "salary_usd": 175760.0,
+      "url": "https://www.linkedin.com/jobs/view/3901394057/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "Power BI",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3901166848",
+      "title": "Computer Vision/ Machine Learning Engineer",
+      "company": "Akkodis",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Los Angeles, CA",
+      "salary_usd": 145600.0,
+      "url": "https://www.linkedin.com/jobs/view/3901166848/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Java",
+        "Spark / Snowflake / dbt",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901801201",
+      "title": "Cloud Engineer",
+      "company": "TALENDICA",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "New York, NY",
+      "salary_usd": 130000.0,
+      "url": "https://www.linkedin.com/jobs/view/3901801201/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Java",
+        "Go",
+        "REST / GraphQL",
+        "Kubernetes",
+        "AWS",
+        "Azure",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3904951712",
+      "title": "Manager, Data Analytics",
+      "company": "Sightline Payments",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 150000.0,
+      "url": "https://www.linkedin.com/jobs/view/3904951712/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Power BI",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3901684810",
+      "title": "Applied Researcher - Machine Learning",
+      "company": "PointClickCare",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 141500.0,
+      "url": "https://www.linkedin.com/jobs/view/3901684810/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "AWS",
+        "Azure",
+        "GCP",
+        "Spark / Snowflake / dbt",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901607912",
+      "title": "Software Developer",
+      "company": "Dagen",
+      "role_track": "Backend & Systems",
+      "experience_level": "Entry / Junior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Houston, TX",
+      "salary_usd": 222560.0,
+      "url": "https://www.linkedin.com/jobs/view/3901607912/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "C# / .NET",
+        "AWS",
+        "Azure"
+      ]
+    },
+    {
+      "job_id": "3886896623",
+      "title": "Full Stack Developer",
+      "company": "Ascendion",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Chicago, IL",
+      "salary_usd": 107500.0,
+      "url": "https://www.linkedin.com/jobs/view/3886896623/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Node.js",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3898167298",
+      "title": "Senior Data Scientist",
+      "company": "AVAILABILITY Professional Staffing",
+      "role_track": "Data & AI",
+      "experience_level": "Lead / Staff",
+      "work_mode": "On-site / Hybrid",
+      "location": "San Luis Obispo County, CA",
+      "salary_usd": 150000.0,
+      "url": "https://www.linkedin.com/jobs/view/3898167298/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "PostgreSQL",
+        "MongoDB",
+        "React",
+        "AWS",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3903456502",
+      "title": "Lead Cloud Engineer / Architect (AWS)",
+      "company": "Tier4 Group",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Lead / Staff",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 200000.0,
+      "url": "https://www.linkedin.com/jobs/view/3903456502/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "C# / .NET",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3899538732",
+      "title": "Data Analyst",
+      "company": "Russell Tobin",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "San Jose, CA",
+      "salary_usd": 134160.0,
+      "url": "https://www.linkedin.com/jobs/view/3899538732/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "3898168520",
+      "title": "Full Stack Engineer",
+      "company": "Strategic Employment Partners (SEP)",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Irvine, CA",
+      "salary_usd": 155000.0,
+      "url": "https://www.linkedin.com/jobs/view/3898168520/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "C# / .NET",
+        "Java",
+        "React",
+        "Angular"
+      ]
+    },
+    {
+      "job_id": "3901389257",
+      "title": "Business Data Analyst",
+      "company": "Catapult Solutions Group",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "San Diego, CA",
+      "salary_usd": 133712.8,
+      "url": "https://www.linkedin.com/jobs/view/3901389257/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Tableau",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3886897592",
+      "title": "Mobile Developer - React Native",
+      "company": "AllSTEM Connections",
+      "role_track": "Mobile",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 159120.0,
+      "url": "https://www.linkedin.com/jobs/view/3886897592/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "MySQL",
+        "React",
+        "React Native",
+        "AWS",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3891264848",
+      "title": "Full Stack Engineer",
+      "company": "Outpay",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Unspecified",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 160000.0,
+      "url": "https://www.linkedin.com/jobs/view/3891264848/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "PostgreSQL",
+        "Redis",
+        "React",
+        "Node.js",
+        "REST / GraphQL",
+        "React Native",
+        "Kotlin / Swift",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3898157658",
+      "title": "Full Stack Engineer",
+      "company": "EPITEC",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Dearborn, MI",
+      "salary_usd": 150800.0,
+      "url": "https://www.linkedin.com/jobs/view/3898157658/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Java",
+        "Angular",
+        "GCP",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3889767931",
+      "title": "Senior DevOps Engineer (CLT)",
+      "company": "Matlen Silver",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Charlotte, NC",
+      "salary_usd": 149760.0,
+      "url": "https://www.linkedin.com/jobs/view/3889767931/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Java",
+        "Kubernetes",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3905215005",
+      "title": "Senior Software Engineer - ECM / FileNet",
+      "company": "Rangam",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "New York, United States",
+      "salary_usd": 156000.0,
+      "url": "https://www.linkedin.com/jobs/view/3905215005/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "JavaScript",
+        "C# / .NET",
+        "Java",
+        "SQL Server",
+        "React",
+        "Docker",
+        "AWS"
+      ]
+    },
+    {
+      "job_id": "3898171204",
+      "title": "Senior Software Engineer (React+Full Stack)",
+      "company": "ServiceCore",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Lakewood, CO",
+      "salary_usd": 125000.0,
+      "url": "https://www.linkedin.com/jobs/view/3898171204/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "TypeScript",
+        "JavaScript",
+        "C# / .NET",
+        "React",
+        "Angular",
+        "Vue.js",
+        "Node.js",
+        "Docker",
+        "GCP"
+      ]
+    },
+    {
+      "job_id": "3887102462",
+      "title": "Lead Software Engineer",
+      "company": "Selby Jennings",
+      "role_track": "Backend & Systems",
+      "experience_level": "Lead / Staff",
+      "work_mode": "On-site / Hybrid",
+      "location": "Boston, MA",
+      "salary_usd": 160000.0,
+      "url": "https://www.linkedin.com/jobs/view/3887102462/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "PostgreSQL",
+        "MongoDB",
+        "Kubernetes",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3904366169",
+      "title": "Senior Data Scientist - Virtual",
+      "company": "Alight Solutions",
+      "role_track": "Data & AI",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "Chicago, IL",
+      "salary_usd": 132500.0,
+      "url": "https://www.linkedin.com/jobs/view/3904366169/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "SQL",
+        "Machine Learning / AI"
+      ]
+    },
+    {
+      "job_id": "3901388559",
+      "title": "React Developer",
+      "company": "Insight Global",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "Orlando, FL",
+      "salary_usd": 171600.0,
+      "url": "https://www.linkedin.com/jobs/view/3901388559/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "PostgreSQL",
+        "React",
+        "Next.js",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3900977334",
+      "title": "Sr DevOps Engineer `100% remote",
+      "company": "Irvine Technology Corporation",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "North Carolina, United States",
+      "salary_usd": 150800.0,
+      "url": "https://www.linkedin.com/jobs/view/3900977334/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Python",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3902757348",
+      "title": "Senior Software Engineer",
+      "company": "Skillable",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 151500.0,
+      "url": "https://www.linkedin.com/jobs/view/3902757348/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "JavaScript",
+        "C# / .NET",
+        "Java",
+        "SQL Server",
+        "React",
+        "Next.js",
+        "Node.js",
+        "REST / GraphQL",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3898177281",
+      "title": "Senior Software Engineer, 32707699",
+      "company": "Cypress HCM",
+      "role_track": "Backend & Systems",
+      "experience_level": "Mid-Senior",
+      "work_mode": "On-site / Hybrid",
+      "location": "San Jose, CA",
+      "salary_usd": 185120.0,
+      "url": "https://www.linkedin.com/jobs/view/3898177281/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "Java",
+        "REST / GraphQL",
+        "Docker",
+        "Kubernetes",
+        "Terraform / CI-CD",
+        "Spark / Snowflake / dbt"
+      ]
+    },
+    {
+      "job_id": "3899534539",
+      "title": "Cloud Architect- AWS, FISMA security , ATO Process: Need Local to Washington DC",
+      "company": "Mudrasys",
+      "role_track": "DevOps & Cloud",
+      "experience_level": "Lead / Staff",
+      "work_mode": "Remote",
+      "location": "Washington, DC",
+      "salary_usd": 135200.0,
+      "url": "https://www.linkedin.com/jobs/view/3899534539/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "AWS",
+        "Azure",
+        "Terraform / CI-CD"
+      ]
+    },
+    {
+      "job_id": "3900075250",
+      "title": "Full Stack Engineer",
+      "company": "Perseus Group, Constellation Software",
+      "role_track": "Frontend & Full-Stack",
+      "experience_level": "Entry / Junior",
+      "work_mode": "Remote",
+      "location": "United States",
+      "salary_usd": 105000.0,
+      "url": "https://www.linkedin.com/jobs/view/3900075250/?trk=jobs_biz_prem_srch",
+      "skills_list": [
+        "SQL",
+        "C# / .NET",
+        "React",
+        "Azure"
+      ]
+    }
+  ]
+}

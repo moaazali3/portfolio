@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import TypedHeading from "@/components/ui/TypedHeading";
 import { useInView } from "@/lib/useInView";
 import { PROJECTS, Project, ProjectCategory } from "@/content/projects";
@@ -147,14 +148,239 @@ function StatsLine({
   );
 }
 
+function ProjectActionLink({
+  href,
+  label,
+  className,
+}: {
+  href: string;
+  label: string;
+  className: string;
+}) {
+  const isInternal = href.startsWith("/");
+  if (isInternal) {
+    return (
+      <Link href={href} className={`${className} link-group`}>
+        <span className="text-link">{label}</span>
+        <span className="arrow" aria-hidden="true">
+          ↗
+        </span>
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`${className} link-group`}
+    >
+      <span className="text-link">{label}</span>
+      <span className="arrow" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+  );
+}
+
+function ProjectModal({
+  project,
+  initialSlide,
+  onClose,
+}: {
+  project: Project;
+  initialSlide: number;
+  onClose: () => void;
+}) {
+  const slides =
+    project.gallery && project.gallery.length > 0
+      ? project.gallery
+      : [project.primaryImage];
+  const [slideIdx, setSlideIdx] = useState(initialSlide);
+  const accent = project.accentColor || FALLBACK_ACCENT;
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") setSlideIdx((i) => (i + 1) % slides.length);
+      if (e.key === "ArrowLeft")
+        setSlideIdx((i) => (i - 1 + slides.length) % slides.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose, slides.length]);
+
+  const currentSlide = slides[slideIdx] || project.primaryImage;
+
+  return (
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-project-title"
+      onClick={onClose}
+      data-lenis-prevent
+    >
+      <div
+        className={styles.modalDialog}
+        style={{ "--accent": accent } as React.CSSProperties}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={styles.modalHeader}>
+          <div className={styles.modalTitleWrap}>
+            <h3 id="modal-project-title" className={styles.modalTitle}>
+              {project.name}
+            </h3>
+            {project.badge ? (
+              <span className={styles.badge}>{project.badge}</span>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className={styles.modalClose}
+            onClick={onClose}
+            aria-label="Close project preview"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className={styles.modalBody}>
+          {/* Full-resolution unoptimized screenshot stage */}
+          <div className={styles.modalStage}>
+            <Image
+              src={currentSlide.src}
+              alt={currentSlide.alt}
+              width={1440}
+              height={900}
+              unoptimized
+              className={styles.modalImage}
+            />
+            {slides.length > 1 ? (
+              <div className={styles.modalNav}>
+                <button
+                  type="button"
+                  className={styles.modalNavBtn}
+                  onClick={() =>
+                    setSlideIdx((i) => (i - 1 + slides.length) % slides.length)
+                  }
+                  aria-label="Previous screenshot"
+                >
+                  ‹
+                </button>
+                <span className={styles.modalNavCount}>
+                  {slideIdx + 1} / {slides.length}
+                </span>
+                <button
+                  type="button"
+                  className={styles.modalNavBtn}
+                  onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
+                  aria-label="Next screenshot"
+                >
+                  ›
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          {currentSlide.caption ? (
+            <p className={styles.modalCaption}>{currentSlide.caption}</p>
+          ) : null}
+
+          {slides.length > 1 ? (
+            <div className={styles.thumbRow}>
+              {slides.map((s, idx) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  onClick={() => setSlideIdx(idx)}
+                  className={`${styles.thumbBtn} ${
+                    idx === slideIdx ? styles.thumbBtnActive : ""
+                  }`}
+                  aria-label={`View screenshot ${idx + 1}`}
+                >
+                  <Image
+                    src={s.src}
+                    alt={s.alt}
+                    width={160}
+                    height={100}
+                    unoptimized
+                    className={styles.thumbImg}
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <p className={styles.modalOverview}>{project.description}</p>
+
+          <div className={styles.modalSpecs}>
+            <div className={styles.modalSpecBox}>
+              <span className={styles.modalSpecLabel}>Engine / Architecture</span>
+              <p className={styles.modalSpecText}>{project.engine}</p>
+            </div>
+            <div className={styles.modalSpecBox}>
+              <span className={styles.modalSpecLabel}>Surface / Interface</span>
+              <p className={styles.modalSpecText}>{project.surface}</p>
+            </div>
+          </div>
+
+          <div className={styles.modalFooter}>
+            <ul className={styles.tags}>
+              {project.techStack.map((tech) => (
+                <li key={tech} className={styles.tag}>
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            <div className={styles.modalActions}>
+              {project.sourceUrl ? (
+                <ProjectActionLink
+                  href={project.sourceUrl}
+                  label="View source"
+                  className={styles.modalBtnSecondary}
+                />
+              ) : null}
+              {project.link ? (
+                <ProjectActionLink
+                  href={project.link}
+                  label={
+                    project.link.includes("github.com")
+                      ? "Open GitHub Repo"
+                      : "Open Live Project"
+                  }
+                  className={styles.modalBtnPrimary}
+                />
+              ) : (
+                <span className={styles.privateLabel}>
+                  {project.linkLabel || "Private repo"}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectCard({
   project,
   index,
   gridInView,
+  onOpenModal,
 }: {
   project: Project;
   index: number;
   gridInView: boolean;
+  onOpenModal: (project: Project, slideIndex: number) => void;
 }) {
   const [activeTab, setActiveTab] = useState<CardTab>("overview");
   const [slideIndex, setSlideIndex] = useState(0);
@@ -167,11 +393,13 @@ function ProjectCard({
   const currentSlide = slides[slideIndex] || project.primaryImage;
   const hasMultipleSlides = slides.length > 1;
 
-  const prevSlide = () => {
+  const prevSlide = (e: React.MouseEvent) => {
+    e.stopPropagation();
     setSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
-  const nextSlide = () => {
+  const nextSlide = (e: React.MouseEvent) => {
+    e.stopPropagation();
     setSlideIndex((prev) => (prev + 1) % slides.length);
   };
 
@@ -196,14 +424,30 @@ function ProjectCard({
         className={styles.card}
         style={{ "--accent": accent } as React.CSSProperties}
       >
-        <div className={styles.imageWrap}>
+        <div
+          className={styles.imageWrap}
+          onClick={() => onOpenModal(project, slideIndex)}
+          role="button"
+          tabIndex={0}
+          aria-label={`Open ${project.name} full preview`}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onOpenModal(project, slideIndex);
+            }
+          }}
+        >
           <Image
             src={currentSlide.src}
             alt={currentSlide.alt}
             fill
-            sizes="(max-width: 720px) 100vw, (max-width: 1140px) 50vw, 540px"
+            unoptimized
             className={styles.image}
           />
+
+          <span className={styles.expandHint} aria-hidden="true">
+            Expand ⤢
+          </span>
 
           {hasMultipleSlides ? (
             <div className={styles.galleryControls}>
@@ -236,7 +480,15 @@ function ProjectCard({
 
         <div className={styles.body}>
           <div className={styles.titleRow}>
-            <h3 className={styles.title}>{project.name}</h3>
+            <h3 className={styles.title}>
+              <button
+                type="button"
+                className={styles.titleBtn}
+                onClick={() => onOpenModal(project, slideIndex)}
+              >
+                {project.name}
+              </button>
+            </h3>
             {project.badge ? (
               <span className={styles.badge}>{project.badge}</span>
             ) : null}
@@ -292,36 +544,32 @@ function ProjectCard({
           <div className={styles.footer}>
             <span className={styles.period}>{project.period}</span>
             <div className={styles.links}>
+              <button
+                type="button"
+                className={styles.inspectBtn}
+                onClick={() => onOpenModal(project, slideIndex)}
+              >
+                Preview
+              </button>
+
               {project.sourceUrl ? (
-                <a
+                <ProjectActionLink
                   href={project.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`${styles.secondaryLink} link-group`}
-                >
-                  <span className="text-link">Source</span>
-                  <span className="arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
+                  label="Source"
+                  className={styles.secondaryLink}
+                />
               ) : null}
 
               {project.link ? (
-                <a
+                <ProjectActionLink
                   href={project.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`${styles.projectLink} link-group`}
-                >
-                  <span className="text-link">
-                    {project.link.includes("github.com")
+                  label={
+                    project.link.includes("github.com")
                       ? "View source"
-                      : "View live"}
-                  </span>
-                  <span className="arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
+                      : "View live"
+                  }
+                  className={styles.projectLink}
+                />
               ) : (
                 <span className={styles.privateLabel}>
                   {project.linkLabel || "Private repo"}
@@ -337,6 +585,11 @@ function ProjectCard({
 
 export default function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState<ProjectCategory>("All");
+  const [modalState, setModalState] = useState<{
+    project: Project;
+    slideIndex: number;
+  } | null>(null);
+
   const { ref: gridRef, inView: gridInView } = useInView<HTMLDivElement>({
     threshold: 0.08,
   });
@@ -368,7 +621,7 @@ export default function ProjectsSection() {
             </h2>
             <p className={styles.subheading}>
               Shipped systems across Backend &amp; Web, Flutter Mobile, and Data
-              Analysis.
+              Analysis. Click any project to inspect full-res screens.
             </p>
           </div>
 
@@ -406,10 +659,21 @@ export default function ProjectsSection() {
               project={project}
               index={index}
               gridInView={gridInView}
+              onOpenModal={(proj, slide) =>
+                setModalState({ project: proj, slideIndex: slide })
+              }
             />
           ))}
         </div>
       </div>
+
+      {modalState ? (
+        <ProjectModal
+          project={modalState.project}
+          initialSlide={modalState.slideIndex}
+          onClose={() => setModalState(null)}
+        />
+      ) : null}
     </section>
   );
 }
