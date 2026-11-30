@@ -669,7 +669,7 @@ export default function ProjectsSection({
         <div ref={gridRef} className={styles.grid}>
           {filteredProjects.map((project, index) => (
             <ProjectCard
-              key={project.id}
+              key={`${activeFilter}-${project.id}`}
               project={project}
               index={index}
               gridInView={gridInView}

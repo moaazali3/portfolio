@@ -348,17 +348,15 @@ export default function Hero({
   const [cursorPhase, setCursorPhase] = useState<CursorPhase>("idle");
   const [runPressed, setRunPressed] = useState(false);
 
-  // v4 states: editor exit -> centered 180° Light Front / Dark Brand Back flip card
+  // v4 states: editor exit -> centered 180° Light Front / Dark Brand Back flip card (sticky once activated!)
   const [editorExiting, setEditorExiting] = useState(false);
   const [editorUnmounted, setEditorUnmounted] = useState(false);
   const [cardFlipped, setCardFlipped] = useState(false);
-  const [themeLocked, setThemeLocked] = useState(false);
   const [persona, setPersona] = useState<PersonaIndex>(0);
 
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverDwellRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Refs for v3 binary convergence
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -368,23 +366,31 @@ export default function Hero({
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const binaryFrameRef = useRef<number | null>(null);
 
-  // Sync ENTIRE site theme + Projects filter whenever flipped in v4!
+  // Sync ENTIRE site theme + Projects filter whenever flipped in v4 (stays locked on scroll!)
   useEffect(() => {
     if (!onThemeChange) return;
-    if (stage === 3 && (cardFlipped || themeLocked)) {
+    if (stage === 3 && cardFlipped) {
       onThemeChange(PERSONA_TO_THEME[persona]);
     } else if (stage < 3) {
       onThemeChange("light");
     }
-  }, [persona, stage, cardFlipped, themeLocked, onThemeChange]);
+  }, [persona, stage, cardFlipped, onThemeChange]);
 
-  // If user clicks "All" in ProjectsSection (siteTheme -> "light"), unlock Hero back to Light Front
+  // Sync Hero card only when siteTheme actually changes from outside (e.g. clicking filter in ProjectsSection)
+  const prevSiteThemeRef = useRef<SiteTheme | undefined>(siteTheme);
   useEffect(() => {
-    if (siteTheme === "light" && themeLocked) {
-      setThemeLocked(false);
+    if (prevSiteThemeRef.current === siteTheme) return;
+    prevSiteThemeRef.current = siteTheme;
+
+    if (siteTheme === "light") {
       setCardFlipped(false);
+    } else if (siteTheme && stage === 3) {
+      const idx: PersonaIndex =
+        siteTheme === "dotnet" ? 0 : siteTheme === "flutter" ? 1 : 2;
+      setPersona(idx);
+      setCardFlipped(true);
     }
-  }, [siteTheme, themeLocked]);
+  }, [siteTheme, stage]);
 
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -431,7 +437,7 @@ export default function Hero({
     }, 440);
   }, [reducedMotion]);
 
-  // Smooth mouse entry -> 180° flip to Dark Brand Back; smooth zone glide across .NET / Flutter / Data
+  // Smooth mouse entry -> 180° flip to Dark Brand Back; stays LOCKED on scroll so it never flashes white!
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (stage !== 3) return;
     if (
@@ -439,11 +445,6 @@ export default function Hero({
       !window.matchMedia("(hover: hover) and (pointer: fine)").matches
     ) {
       return;
-    }
-
-    if (leaveTimerRef.current) {
-      clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = null;
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
@@ -465,15 +466,8 @@ export default function Hero({
   };
 
   const handleCardMouseLeave = () => {
-    if (stage !== 3) return;
+    // Only cancel pending zone switch — NEVER reset to Light Mode on mouseleave/scroll!
     if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
-    if (!themeLocked) {
-      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = setTimeout(() => {
-        setCardFlipped(false);
-        onThemeChange?.("light");
-      }, 140);
-    }
   };
 
   const triggerV3BinaryStreams = useCallback(() => {
@@ -739,14 +733,12 @@ export default function Hero({
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
-      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     };
   }, []);
 
   const selectStage = (next: Stage) => {
     setAuto(false);
     setCursorPhase("idle");
-    setThemeLocked(false);
     if (next === 3) {
       enterV4();
       return;
@@ -783,12 +775,12 @@ export default function Hero({
     setEditorExiting(false);
     setEditorUnmounted(false);
     setCardFlipped(false);
-    setThemeLocked(false);
     setCursorPhase("idle");
     setPersona(0);
     setStage(0);
     setProgress(0);
     setTypedCode("");
+    onThemeChange?.("light");
   };
 
   const handleProjectsClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -1069,7 +1061,6 @@ export default function Hero({
                               type="button"
                               onClick={() => {
                                 setPersona(idx);
-                                setThemeLocked(true);
                                 setCardFlipped(true);
                               }}
                               className={styles.darkZoneBtn}
@@ -1101,13 +1092,10 @@ export default function Hero({
               <div className={styles.v4ExternalActions}>
                 <a
                   href="#projects"
-                  onClick={(e) => {
-                    if (cardFlipped) setThemeLocked(true);
-                    handleProjectsClick(e);
-                  }}
+                  onClick={handleProjectsClick}
                   className={styles.primaryBtn}
                   style={
-                    cardFlipped || themeLocked
+                    cardFlipped
                       ? { backgroundColor: darkTheme.siteAccent }
                       : undefined
                   }
@@ -1160,20 +1148,36 @@ export default function Hero({
               })}
             </div>
 
-            {!reducedMotion && (
-              <button
-                type="button"
-                className={styles.action}
-                onClick={complete ? replay : skipToFinal}
-                aria-label={
-                  complete
-                    ? "Replay the hero animation"
-                    : "Skip to the final version"
-                }
-              >
-                {complete ? "Replay" : "Skip"}
-              </button>
-            )}
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              {isV4 && cardFlipped ? (
+                <button
+                  type="button"
+                  className={styles.action}
+                  onClick={() => {
+                    setCardFlipped(false);
+                    onThemeChange?.("light");
+                  }}
+                  aria-label="Return to Light Mode overview"
+                >
+                  Light ↺
+                </button>
+              ) : null}
+
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  className={styles.action}
+                  onClick={complete ? replay : skipToFinal}
+                  aria-label={
+                    complete
+                      ? "Replay the hero animation"
+                      : "Skip to the final version"
+                  }
+                >
+                  {complete ? "Replay" : "Skip"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
