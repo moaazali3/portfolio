@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import TypedHeading from "@/components/ui/TypedHeading";
 import CopyButton from "@/components/ui/CopyButton";
 import { CONTACT_INFO } from "@/content/projects";
@@ -152,6 +153,32 @@ export default function ContactSection() {
                 </a>
 
                 <CopyButton value={CONTACT_INFO.email} />
+
+                <Link
+                  href="/cv"
+                  className="link-group"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    padding: "12px 18px",
+                    backgroundColor: "#FFFFFF",
+                    border: "1px solid #CBD5E1",
+                    color: "#0F172A",
+                    fontSize: "var(--text-xs)",
+                    fontFamily: "var(--font-mono)",
+                    letterSpacing: "1px",
+                    textTransform: "uppercase",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    borderRadius: "4px",
+                  }}
+                >
+                  <span className="text-link">Download CV</span>
+                  <span className="arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </Link>
               </div>
             </div>
           </div>

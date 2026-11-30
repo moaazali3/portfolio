@@ -69,8 +69,8 @@ export default function TopBar() {
     nav.scrollLeft = Math.max(0, tabCenter - nav.clientWidth / 2);
   }, [activeSection, pathname]);
 
-  // The simple route has its own header; avoid a duplicated fixed bar.
-  if (pathname === "/simple") return null;
+  // The simple & cv routes have their own headers; avoid a duplicated fixed bar.
+  if (pathname === "/simple" || pathname === "/cv") return null;
 
   const scrollToTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -129,6 +129,14 @@ export default function TopBar() {
         </nav>
 
         <div className={styles.actions}>
+          <Link
+            href="/cv"
+            data-magnetic
+            aria-label="Open and download printable CV"
+            className={styles.action}
+          >
+            Download CV
+          </Link>
           <Link
             href="/simple"
             data-magnetic

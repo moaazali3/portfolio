@@ -77,6 +77,34 @@ export interface ProcessStep {
   body: string;
 }
 
+export type CvTrackId = "general" | "backend" | "flutter" | "data";
+
+export interface CvTrackConfig {
+  id: CvTrackId;
+  label: string;
+  title: string;
+  summary: string;
+  projectFilter: "All" | "Web" | "Mobile" | "Data";
+  maxProjects: number;
+  skills: { group: string; items: string }[];
+}
+
+export interface CvContent {
+  fullName: string;
+  degree: string;
+  institution: string;
+  graduationDate: string;
+  coursework: string;
+  training: {
+    title: string;
+    award?: string;
+    period: string;
+    org: string;
+    bullet: string;
+  }[];
+  tracks: Record<CvTrackId, CvTrackConfig>;
+}
+
 /**
  * Verified portfolio projects across Software Engineering (.NET/Web),
  * Flutter Mobile, and Data Analysis.
@@ -611,3 +639,90 @@ export const PROCESS_STEPS: ProcessStep[] = [
     body: "I collect inspiration from other products, pick a direction (colors, layout, feel), then design the UI from scratch.",
   },
 ];
+
+/**
+ * Single Source of Truth for the dynamic Printable / PDF CV (/cv).
+ * Projects, contact details, and bio are pulled directly from PROJECTS & CONTACT_INFO above.
+ */
+export const CV_CONTENT: CvContent = {
+  fullName: "Moaaz Ali Ali",
+  degree: "B.Sc. in Computer Science and Statistics",
+  institution: "Faculty of Science, Ain Shams University — Cairo, Egypt",
+  graduationDate: "Jun 2026",
+  coursework:
+    "Database Systems · Data Structures & Algorithms · Software Engineering · Mathematical Statistics · Probability Theory · Operating Systems",
+  training: [
+    {
+      title: "Data Analysis & Power BI Track",
+      award: "Best Project Award",
+      period: "Jun – Dec 2025",
+      org: "Digital Egypt Pioneers Initiative (DEPI) — Intensive 6-Month Offline Program",
+      bullet:
+        "6-month program covering SQL analytics, ETL pipelines, Power BI (DAX · Power Query), Tableau, and statistics. Formally awarded 'Best Project' across all program cohorts for Apple Retail Sales Analysis.",
+    },
+  ],
+  tracks: {
+    general: {
+      id: "general",
+      label: "Software Engineer",
+      title: "Software Engineer — .NET, Flutter & Data Analytics",
+      summary:
+        "Software Engineer with a B.Sc. in Computer Science & Statistics (Ain Shams University, 2026) specializing in .NET backend architectures, Flutter mobile development, and Data Analytics. Shipped 10 end-to-end projects (7 live products)—from multi-tenant SaaS & QA platforms to offline-first Flutter apps and statistical market analytics. Awarded 'Best Project' at DEPI.",
+      projectFilter: "All",
+      maxProjects: 6,
+      skills: [
+        { group: "Backend", items: "C#, .NET 10, ASP.NET Core, 4-Layer Clean Architecture, CQRS (MediatR), EF Core, SignalR, REST APIs" },
+        { group: "Mobile", items: "Flutter (Dart), BLoC, Drift (SQLite), GoRouter, Offline-First Alarms, RTL/LTR i18n, QR & Auth Interceptors" },
+        { group: "Databases", items: "SQL Server, PostgreSQL, SQLite, Multi-Tenant Isolation, Star-Schema Modeling, T-SQL" },
+        { group: "Frontend & Data", items: "React, Next.js, TypeScript, Tailwind CSS — Power BI, Tableau, DAX, Python, Statistical Testing" },
+        { group: "Auth & Security", items: "JWT & Refresh Tokens, OAuth 2.0, PBKDF2, RBAC, Rate Limiting, Integration Testing" },
+        { group: "Tools", items: "Git/GitHub, Docker, Postman, Visual Studio, VS Code, Production Hosting" },
+      ],
+    },
+    backend: {
+      id: "backend",
+      label: "Backend (.NET)",
+      title: "Backend Software Engineer — .NET / ASP.NET Core",
+      summary:
+        "Backend Software Engineer (B.Sc. Computer Science & Statistics, 2026) focused on 4-layer Clean Architecture, multi-tenant SaaS isolation, CQRS, real-time SignalR hubs, and relational database design in ASP.NET Core (.NET 10) with SQL Server & PostgreSQL.",
+      projectFilter: "Web",
+      maxProjects: 6,
+      skills: [
+        { group: "Core Backend", items: "C#, .NET 10, ASP.NET Core Web API, Clean Architecture, CQRS (MediatR), FluentValidation" },
+        { group: "Data & ORM", items: "Entity Framework Core, SQL Server, PostgreSQL, SQLite, Global Tenant Filters, Migrations, T-SQL" },
+        { group: "Real-Time & Caching", items: "SignalR Hubs, IMemoryCache, ConcurrentDictionary, Rate Limiting, Scheduled Sync Pipelines" },
+        { group: "Security & Testing", items: "JWT + Refresh Rotation, RBAC, PBKDF2-HMAC-SHA512, OAuth 2.0, WebApplicationFactory Integration Tests" },
+      ],
+    },
+    flutter: {
+      id: "flutter",
+      label: "Flutter Mobile",
+      title: "Flutter Mobile Developer — Cross-Platform & Offline-First",
+      summary:
+        "Flutter Developer (B.Sc. Computer Science & Statistics, 2026) building reliable offline-first, Arabic-first (RTL/LTR) Android & iOS applications backed by .NET REST APIs—covering BLoC state management, Drift SQLite persistence, exact Android lock-screen alarms, and resilient 401 JWT auto-refresh interceptors.",
+      projectFilter: "Mobile",
+      maxProjects: 5,
+      skills: [
+        { group: "Flutter & Dart", items: "Flutter 3.10+, Dart, BLoC, GoRouter, Freezed, Injectable, Custom Themes & Accessibility (2.0x scale)" },
+        { group: "Offline & Hardware", items: "Drift (SQLite), flutter_local_notifications, Exact Lock-Screen Alarms, mobile_scanner, qr_flutter" },
+        { group: "Networking & Auth", items: "REST API Integration, 401 Auto-Refresh JWT Interceptor, flutter_secure_storage, Role-Based Routing" },
+        { group: "Backend Companion", items: "ASP.NET Core (.NET 10), EF Core, PostgreSQL, SQL Server, PDF Report Generation" },
+      ],
+    },
+    data: {
+      id: "data",
+      label: "Data Analysis",
+      title: "Data Analyst & BI Developer — SQL, Python, Power BI & Tableau",
+      summary:
+        "Data Analyst with a B.Sc. in Computer Science & Statistics (Ain Shams University, 2026) and formal DEPI 'Best Project' Award winner. Experienced in Star-Schema data modeling, SQL window functions & CTEs, Python ETL & hypothesis testing (Welch's t-test, Chi-Square, Lift), and cross-platform BI in Power BI (DAX, .pbip Git DevOps) and Tableau.",
+      projectFilter: "Data",
+      maxProjects: 5,
+      skills: [
+        { group: "BI & Visualization", items: "Microsoft Power BI (DAX, Power Query, .pbip Git DevOps), Tableau, Excel, Recharts / Interactive Dashboards" },
+        { group: "SQL & Modeling", items: "SQL Server (T-SQL), SQLite, Star-Schema Warehouse Design, CTEs, Window Functions (RANK/OVER), Self-Joins" },
+        { group: "Python & Statistics", items: "Python ETL, Hypothesis Testing (Welch's t-test, Pearson Chi-Square, Cramér's V), Association Lift, Probability" },
+        { group: "Engineering Edge", items: "Automated API Data Pipelines (.NET / Python), Live Sports & Market Analytics, Git/GitHub" },
+      ],
+    },
+  },
+};
