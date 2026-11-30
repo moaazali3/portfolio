@@ -348,11 +348,24 @@ export default function Hero({
   const [cursorPhase, setCursorPhase] = useState<CursorPhase>("idle");
   const [runPressed, setRunPressed] = useState(false);
 
-  // v4 states: editor exit -> centered 180° Light Front / Dark Brand Back flip card (sticky once activated!)
+  // v4 states: editor exit -> centered 180° Light Front / Dark Brand Back flip card
+  // Single source of truth: cardFlipped & persona are derived from siteTheme (zero useEffect ping-pong!)
   const [editorExiting, setEditorExiting] = useState(false);
   const [editorUnmounted, setEditorUnmounted] = useState(false);
-  const [cardFlipped, setCardFlipped] = useState(false);
-  const [persona, setPersona] = useState<PersonaIndex>(0);
+  const [localTheme, setLocalTheme] = useState<SiteTheme>("light");
+
+  const activeSiteTheme: SiteTheme = siteTheme ?? localTheme;
+  const setHeroTheme = useCallback(
+    (next: SiteTheme) => {
+      setLocalTheme(next);
+      onThemeChange?.(next);
+    },
+    [onThemeChange]
+  );
+
+  const cardFlipped = stage === 3 && activeSiteTheme !== "light";
+  const persona: PersonaIndex =
+    activeSiteTheme === "flutter" ? 1 : activeSiteTheme === "data" ? 2 : 0;
 
   const codeRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -365,32 +378,6 @@ export default function Hero({
   const roleRef = useRef<HTMLParagraphElement | null>(null);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const binaryFrameRef = useRef<number | null>(null);
-
-  // Sync ENTIRE site theme + Projects filter whenever flipped in v4 (stays locked on scroll!)
-  useEffect(() => {
-    if (!onThemeChange) return;
-    if (stage === 3 && cardFlipped) {
-      onThemeChange(PERSONA_TO_THEME[persona]);
-    } else if (stage < 3) {
-      onThemeChange("light");
-    }
-  }, [persona, stage, cardFlipped, onThemeChange]);
-
-  // Sync Hero card only when siteTheme actually changes from outside (e.g. clicking filter in ProjectsSection)
-  const prevSiteThemeRef = useRef<SiteTheme | undefined>(siteTheme);
-  useEffect(() => {
-    if (prevSiteThemeRef.current === siteTheme) return;
-    prevSiteThemeRef.current = siteTheme;
-
-    if (siteTheme === "light") {
-      setCardFlipped(false);
-    } else if (siteTheme && stage === 3) {
-      const idx: PersonaIndex =
-        siteTheme === "dotnet" ? 0 : siteTheme === "flutter" ? 1 : 2;
-      setPersona(idx);
-      setCardFlipped(true);
-    }
-  }, [siteTheme, stage]);
 
   useIsomorphicLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -423,7 +410,6 @@ export default function Hero({
     setV3Executed(true);
     setComplete(true);
     setCursorPhase("idle");
-    setCardFlipped(false);
 
     if (reducedMotion) {
       setEditorExiting(true);
@@ -450,17 +436,17 @@ export default function Hero({
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const targetZone: PersonaIndex = relX < 0.33 ? 0 : relX < 0.67 ? 1 : 2;
+    const targetTheme = PERSONA_TO_THEME[targetZone];
 
     if (!cardFlipped) {
-      setPersona(targetZone);
-      setCardFlipped(true);
+      setHeroTheme(targetTheme);
       return;
     }
 
-    if (targetZone !== persona) {
+    if (targetTheme !== activeSiteTheme) {
       if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
       hoverDwellRef.current = setTimeout(() => {
-        setPersona(targetZone);
+        setHeroTheme(targetTheme);
       }, 65);
     }
   };
@@ -745,7 +731,7 @@ export default function Hero({
     }
     setEditorExiting(false);
     setEditorUnmounted(false);
-    setCardFlipped(false);
+    setHeroTheme("light");
     setStage(next);
     setProgress(1);
     setTypedCode(STAGES[next].code);
@@ -774,13 +760,11 @@ export default function Hero({
     setV3Executed(false);
     setEditorExiting(false);
     setEditorUnmounted(false);
-    setCardFlipped(false);
     setCursorPhase("idle");
-    setPersona(0);
     setStage(0);
     setProgress(0);
     setTypedCode("");
-    onThemeChange?.("light");
+    setHeroTheme("light");
   };
 
   const handleProjectsClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -1059,10 +1043,7 @@ export default function Hero({
                             <button
                               key={item.id}
                               type="button"
-                              onClick={() => {
-                                setPersona(idx);
-                                setCardFlipped(true);
-                              }}
+                              onClick={() => setHeroTheme(PERSONA_TO_THEME[idx])}
                               className={styles.darkZoneBtn}
                               style={
                                 active
@@ -1153,10 +1134,7 @@ export default function Hero({
                 <button
                   type="button"
                   className={styles.action}
-                  onClick={() => {
-                    setCardFlipped(false);
-                    onThemeChange?.("light");
-                  }}
+                  onClick={() => setHeroTheme("light")}
                   aria-label="Return to Light Mode overview"
                 >
                   Light ↺

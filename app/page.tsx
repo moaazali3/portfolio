@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Hero from "@/components/Hero";
 import AboutSection from "@/components/sections/AboutSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
@@ -47,15 +47,15 @@ export default function Home() {
     };
   }, []);
 
-  const handleThemeAndFilterChange = (theme: SiteTheme) => {
+  const handleThemeAndFilterChange = useCallback((theme: SiteTheme) => {
     setSiteTheme(theme);
     setActiveCategory(THEME_TO_CATEGORY[theme]);
-  };
+  }, []);
 
-  const handleFilterChange = (category: ProjectCategory) => {
+  const handleFilterChange = useCallback((category: ProjectCategory) => {
     setActiveCategory(category);
     setSiteTheme(CATEGORY_TO_THEME[category]);
-  };
+  }, []);
 
   const handleExploreProjects = () => {
     if (typeof window !== "undefined") {
