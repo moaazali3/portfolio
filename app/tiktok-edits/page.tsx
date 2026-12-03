@@ -1,8 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import React from "react";
-import TikTokEditExperience from "@/components/TikTokEditExperience";
-
+// TikTok Edit mode is currently disabled; keep component archived in components/TikTokEditExperience.tsx.
 export default function TikTokEditsPage() {
-  return <TikTokEditExperience />;
+  redirect("/");
 }

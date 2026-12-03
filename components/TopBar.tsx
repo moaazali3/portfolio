@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./TopBar.module.css";
 import MZLogo from "@/components/ui/MZLogo";
-import TikTokEditExperience from "@/components/TikTokEditExperience";
 
 const SECTION_TABS = [
   { id: "projects", label: "projects.ts" },
@@ -16,7 +15,6 @@ const SECTION_TABS = [
 
 export default function TopBar() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
 
@@ -145,15 +143,6 @@ export default function TopBar() {
           >
             Download CV
           </Link>
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            data-magnetic
-            aria-label="Launch Coming For You Stickman Edit Mode"
-            className={styles.action}
-          >
-            TikTok Edit
-          </button>
           <Link
             href="/simple"
             data-magnetic
@@ -164,13 +153,6 @@ export default function TopBar() {
           </Link>
         </div>
       </div>
-
-      {editOpen ? (
-        <TikTokEditExperience
-          autoStart
-          onClose={() => setEditOpen(false)}
-        />
-      ) : null}
     </header>
   );
 }
