@@ -85,6 +85,7 @@ export interface CvTrackConfig {
   title: string;
   summary: string;
   projectFilter: "All" | "Web" | "Mobile" | "Data";
+  projectIds?: string[];
   maxProjects: number;
   skills: { group: string; items: string }[];
 }
@@ -684,14 +685,17 @@ export const CV_CONTENT: CvContent = {
       label: "Backend (.NET)",
       title: "Backend Software Engineer — .NET / ASP.NET Core",
       summary:
-        "Backend Software Engineer (B.Sc. Computer Science & Statistics, 2026) focused on 4-layer Clean Architecture, multi-tenant SaaS isolation, CQRS, real-time SignalR hubs, and relational database design in ASP.NET Core (.NET 10) with SQL Server & PostgreSQL.",
+        "Entry-level Backend Software Engineer and 2026 B.Sc. Computer Science and Statistics graduate specializing in C#, .NET 10, and ASP.NET Core Web API. Designed and built production-style REST APIs and backend services using Clean Architecture, CQRS, Entity Framework Core, SQL Server, and PostgreSQL. Project experience includes multi-tenant SaaS, authentication and authorization, real-time applications, API integrations, caching, and automated integration testing.",
       projectFilter: "Web",
+      projectIds: ["tarabeza-lms", "qc-system", "ludova", "jorati", "fpl-scout", "custom-api-mocker"],
       maxProjects: 6,
       skills: [
-        { group: "Core Backend", items: "C#, .NET 10, ASP.NET Core Web API, Clean Architecture, CQRS (MediatR), FluentValidation" },
-        { group: "Data & ORM", items: "Entity Framework Core, SQL Server, PostgreSQL, SQLite, Global Tenant Filters, Migrations, T-SQL" },
-        { group: "Real-Time & Caching", items: "SignalR Hubs, IMemoryCache, ConcurrentDictionary, Rate Limiting, Scheduled Sync Pipelines" },
-        { group: "Security & Testing", items: "JWT + Refresh Rotation, RBAC, PBKDF2-HMAC-SHA512, OAuth 2.0, WebApplicationFactory Integration Tests" },
+        { group: "Programming Languages", items: "C#, SQL, T-SQL" },
+        { group: "Backend Development", items: ".NET 10, .NET, ASP.NET Core, ASP.NET Core Web API, REST API, Clean Architecture, CQRS, MediatR" },
+        { group: "Databases & Data Access", items: "Entity Framework Core (EF Core), SQL Server, PostgreSQL, SQLite, LINQ, Database Design, Migrations, Multi-Tenant Data Isolation" },
+        { group: "API Security", items: "JWT Authentication, Refresh Tokens, OAuth 2.0, Role-Based Access Control (RBAC), Password Hashing (PBKDF2), Rate Limiting" },
+        { group: "Additional Technologies", items: "SignalR, IMemoryCache, ConcurrentDictionary, Git, GitHub, Postman, Docker" },
+        { group: "Testing", items: "ASP.NET Core Integration Testing, WebApplicationFactory, SQLite In-Memory Testing" },
       ],
     },
     flutter: {

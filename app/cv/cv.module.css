@@ -155,9 +155,11 @@
 }
 
 .skillsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 7px 22px;
+  display: block;
+}
+
+.skillRow + .skillRow {
+  margin-top: 4px;
 }
 
 .skillRow {

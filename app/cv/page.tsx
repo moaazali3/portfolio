@@ -13,13 +13,16 @@ import styles from "./cv.module.css";
 const TRACK_ORDER: CvTrackId[] = ["general", "backend", "flutter", "data"];
 
 export default function CvPage() {
-  const [trackId, setTrackId] = useState<CvTrackId>("general");
+  const [trackId, setTrackId] = useState<CvTrackId>("backend");
 
   const track = CV_CONTENT.tracks[trackId];
 
   const projects = useMemo(() => {
-    const filtered =
-      track.projectFilter === "All"
+    const filtered = track.projectIds
+      ? track.projectIds
+          .map((id) => PROJECTS.find((project) => project.id === id))
+          .filter((project) => project !== undefined)
+      : track.projectFilter === "All"
         ? PROJECTS
         : PROJECTS.filter((p) => p.categories.includes(track.projectFilter as "Web" | "Mobile" | "Data"));
     return filtered.slice(0, track.maxProjects);
@@ -155,12 +158,16 @@ export default function CvPage() {
 
                   <ul className={styles.bullets}>
                     <li>
-                      <strong>Architecture &amp; Engine:</strong> {p.engine}
+                      <strong>{trackId === "backend" ? "Backend Implementation:" : "Architecture and Engine:"}</strong> {p.engine}
                     </li>
-                    <li>
-                      <strong>Product &amp; Surface:</strong> {p.surface}{" "}
-                      <span className={styles.statsInline}>({p.stats})</span>
-                    </li>
+                    {trackId === "backend" ? (
+                      <li><strong>Project Scope:</strong> {p.stats}</li>
+                    ) : (
+                      <li>
+                        <strong>Product &amp; Surface:</strong> {p.surface}{" "}
+                        <span className={styles.statsInline}>({p.stats})</span>
+                      </li>
+                    )}
                   </ul>
                 </div>
               );
