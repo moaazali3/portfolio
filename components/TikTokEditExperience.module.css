@@ -1,0 +1,389 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #03040a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: overlayMorphIn 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes overlayMorphIn {
+  0% {
+    opacity: 0;
+    clip-path: inset(4% 6% 4% 6% round 24px);
+    transform: perspective(1200px) scale(0.96) rotateX(4deg);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 0px);
+    transform: perspective(1200px) scale(1) rotateX(0deg);
+  }
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 18%, #0d162c 0%, #03040a 70%);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Background project flash layer during the Beat Drop */
+.bgProjectLayer {
+  position: absolute;
+  inset: -24px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.bgProjectVisible {
+  opacity: 0.34;
+}
+
+.bgProjectImg {
+  object-fit: cover;
+  object-position: top center;
+  filter: contrast(1.25) saturate(1.2) blur(1px);
+}
+
+.bgVignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(3, 4, 10, 0.25) 0%,
+    rgba(3, 4, 10, 0.88) 78%,
+    #03040a 100%
+  );
+}
+
+.canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Front Page Morph Ghost (first 1.6s: shrinks & dissolves into the stairs) */
+.morphGhost {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: frontPageShatter 1450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.morphCard {
+  width: min(680px, 88vw);
+  padding: 36px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.morphRole {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.morphName {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.morphSub {
+  font-family: var(--font-body), sans-serif;
+  font-size: 15px;
+  color: #475569;
+}
+
+@keyframes frontPageShatter {
+  0% {
+    opacity: 1;
+    transform: perspective(1100px) scale(1) rotateX(0deg) rotateZ(0deg);
+    filter: blur(0px);
+  }
+  38% {
+    opacity: 0.92;
+    transform: perspective(1100px) scale(0.84) rotateX(18deg) rotateZ(-6deg)
+      skewX(-8deg);
+    filter: contrast(1.4) brightness(1.1);
+  }
+  78% {
+    opacity: 0.35;
+    transform: perspective(1100px) scale(0.45) translateY(80px) rotateX(35deg)
+      rotateZ(-24deg);
+    filter: blur(4px) brightness(1.6);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1100px) scale(0.18) translateY(160px) rotateZ(-34deg);
+    filter: blur(10px);
+  }
+}
+
+/* Beat-Drop Hard White Flash */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #ffffff;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.flashActive {
+  animation: flashBang 360ms ease-out forwards;
+}
+
+@keyframes flashBang {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ================= HUD ================= */
+
+.topBar {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.leftControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hudBtn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(5, 8, 18, 0.72);
+  backdrop-filter: blur(10px);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.hudBtn:hover {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.scoreBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(5, 10, 24, 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.16);
+}
+
+.scoreMetric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.05;
+}
+
+.scoreLabel {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.scoreValue {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 800;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+.comboPill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #a78bfa, #38bdf8);
+  color: #020617;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* Active collected project banner */
+.collectedBanner {
+  position: absolute;
+  left: 20px;
+  bottom: 34px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(420px, 78vw);
+  pointer-events: none;
+}
+
+.bannerTag {
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--proj-accent, #38bdf8);
+  color: #020617;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bannerTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(22px, 3.6vw, 34px);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+}
+
+.bannerAudio {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* Bottom Progress Bar */
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 11;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa, #f2c811);
+  transform-origin: left center;
+}
+
+/* Start / Outro Center Modals */
+.centerModal {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: rgba(3, 4, 10, 0.78);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.modalTitle {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.modalStats {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.primaryBtn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: none;
+  background: #ffffff;
+  color: #020617;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.4);
+}
+
+.secondaryBtn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.7);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+}
