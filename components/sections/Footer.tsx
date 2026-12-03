@@ -15,7 +15,8 @@ export default function Footer() {
         width: "100%",
         backgroundColor: "var(--bg)",
         borderTop: "1px solid var(--border-dim)",
-        padding: "var(--space-2xl) clamp(16px, 4vw, var(--space-xl))",
+        padding:
+          "var(--space-2xl) clamp(16px, 4vw, var(--space-xl)) max(var(--space-2xl), env(safe-area-inset-bottom, 0px))",
       }}
     >
       <div

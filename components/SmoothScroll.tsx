@@ -28,9 +28,15 @@ export function startScroll() {
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Respect prefers-reduced-motion: if enabled, do not initialize smooth scroll
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
+    // Respect prefers-reduced-motion AND skip Lenis + 60fps GSAP ticker on touch/mobile devices
+    // so mobile browsers use hardware-accelerated native momentum scrolling with zero JS overhead.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const isCoarsePointer = window.matchMedia(
+      "(hover: none), (pointer: coarse)"
+    ).matches;
+    if (prefersReducedMotion || isCoarsePointer) {
       return;
     }
 

@@ -88,6 +88,20 @@
   letter-spacing: 0.02em;
 }
 
+.hintTouch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hintDesktop {
+    display: none;
+  }
+
+  .hintTouch {
+    display: inline;
+  }
+}
+
 /* Ludova-inspired 3D Holographic Rotating Luminous Border Beam */
 .darkCardFrame {
   position: relative;
@@ -1066,7 +1080,38 @@
   }
 
   .viewport {
-    min-height: 360px;
+    min-height: 350px;
+  }
+
+  .viewportV4 {
+    min-height: 410px;
+  }
+
+  .darkCardFrame {
+    contain: layout paint;
+    box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.65);
+  }
+
+  .darkCard {
+    padding: 22px 18px;
+    gap: 16px;
+  }
+
+  .darkZoneBtn {
+    min-height: 40px;
+    padding: 8px 6px;
+    font-size: 10.5px;
+  }
+
+  .primaryBtn,
+  .secondaryBtn,
+  .action {
+    min-height: 40px;
+  }
+
+  .step {
+    min-height: 36px;
+    padding: 6px 11px;
   }
 
   .v2Type .name {

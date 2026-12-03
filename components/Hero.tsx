@@ -451,6 +451,19 @@ export default function Hero({
     }
   };
 
+  const handleCardTap = () => {
+    if (stage !== 3) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    if (!cardFlipped) {
+      setHeroTheme("dotnet");
+    }
+  };
+
   const handleCardMouseLeave = () => {
     // Only cancel pending zone switch — NEVER reset to Light Mode on mouseleave/scroll!
     if (hoverDwellRef.current) clearTimeout(hoverDwellRef.current);
@@ -850,6 +863,7 @@ export default function Hero({
             className={`${styles.flipScene} ${isV4 ? styles.flipSceneV4 : ""}`}
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
+            onClick={handleCardTap}
           >
             <div
               className={`${styles.flipInner} ${
@@ -868,7 +882,12 @@ export default function Hero({
 
                     {isV4 ? (
                       <span className={styles.frontHint}>
-                        Hover to inspect stacks · .NET / Flutter / Data
+                        <span className={styles.hintDesktop}>
+                          Hover to inspect stacks · .NET / Flutter / Data
+                        </span>
+                        <span className={styles.hintTouch}>
+                          Tap card to flip · .NET / Flutter / Data
+                        </span>
                       </span>
                     ) : (
                       <a

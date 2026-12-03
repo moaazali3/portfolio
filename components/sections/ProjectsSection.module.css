@@ -109,8 +109,57 @@
 
 .cardCell {
   display: flex;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 520px;
   animation: cardFilterReveal 520ms cubic-bezier(0.22, 1, 0.36, 1)
     var(--card-delay, 0ms) both;
+}
+
+@keyframes cardFilterRevealMobile {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .cardCell {
+    animation: cardFilterRevealMobile 380ms cubic-bezier(0.22, 1, 0.36, 1)
+      var(--card-delay, 0ms) both;
+  }
+
+  .filterBar {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filterBar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterBtn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 13px;
+  }
+
+  .viewTab {
+    min-height: 34px;
+    padding: 6px 12px;
+  }
+}
+
+@media (hover: none) {
+  .expandHint {
+    opacity: 0.88;
+  }
 }
 
 @keyframes cardFilterReveal {

@@ -4,6 +4,7 @@
   left: 0;
   z-index: 9990;
   width: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--header-bg, rgba(255, 255, 255, 0.92));
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(10px);

@@ -1,42 +1,45 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function ScrollProgress() {
   const lineRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
     const el = lineRef.current;
     if (!el) return;
 
-    // Set initial scale to 0
-    gsap.set(el, { scaleX: 0, transformOrigin: "left center" });
+    let frame = 0;
 
-    // Animate scaleX from 0 to 1 as the page scrolls from top to bottom
-    const tween = gsap.to(el, {
-      scaleX: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-      },
-    });
+    const update = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      el.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
   return (
     <div
       ref={lineRef}
+      aria-hidden="true"
       style={{
         position: "fixed",
         top: 0,
@@ -44,10 +47,12 @@ export default function ScrollProgress() {
         width: "100%",
         height: "2px",
         backgroundColor: "var(--accent)",
+        transform: "scaleX(0)",
+        transformOrigin: "left center",
+        willChange: "transform",
         zIndex: 10000,
         pointerEvents: "none",
       }}
     />
   );
 }
-
