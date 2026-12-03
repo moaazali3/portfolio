@@ -913,7 +913,7 @@ export default function Hero({
                           alt="Moaaz Ali"
                           width={160}
                           height={160}
-                          sizes="(max-width: 900px) 112px, 136px"
+                          unoptimized
                           priority
                           className={styles.portrait}
                         />

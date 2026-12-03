@@ -75,7 +75,7 @@ export default function AboutSection() {
                     src={ABOUT_CONTENT.portraitPath}
                     alt={ABOUT_CONTENT.name}
                     fill
-                    sizes="(max-width: 768px) 100vw, 400px)"
+                    unoptimized
                     priority={false}
                     style={{
                       objectFit: "cover",
