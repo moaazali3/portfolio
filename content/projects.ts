@@ -615,7 +615,7 @@ export const CONTACT_INFO: ContactInfo = {
   email: "moaazali3@gmail.com",
   phone: "+20 106 705 3948",
   github: "https://github.com/moaazali3",
-  linkedin: "https://linkedin.com/in/moaz-ali-ali",
+  linkedin: "https://linkedin.com/in/moaaz-ali-ali",
   location: "10th of Ramadan City, Ash Sharqia, Egypt",
 };
 

@@ -268,7 +268,7 @@ export default function ContactSection() {
                       transition: "border-color 0.2s, background-color 0.2s",
                     }}
                   >
-                    <span className="text-link">LinkedIn: /in/moaz-ali-ali</span>
+                    <span className="text-link">LinkedIn: /in/moaaz-ali-ali</span>
                     <span
                       className="arrow"
                       aria-hidden="true"

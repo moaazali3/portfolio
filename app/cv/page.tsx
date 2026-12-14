@@ -86,7 +86,7 @@ export default function CvPage() {
             </a>
             <span>·</span>
             <a href={CONTACT_INFO.linkedin} target="_blank" rel="noreferrer">
-              linkedin.com/in/moaz-ali-ali
+              linkedin.com/in/moaaz-ali-ali
             </a>
             <span>·</span>
             <a href={CONTACT_INFO.github} target="_blank" rel="noreferrer">
