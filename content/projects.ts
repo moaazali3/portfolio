@@ -496,50 +496,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: "qc-system",
-    name: "QC.System",
-    category: "Web",
-    categories: ["Web"],
-    tagline:
-      "Enterprise multi-tenant quality control & automated executive escalation platform.",
-    period: "2026",
-    linkLabel: "Private repo · Demo on request",
-    description:
-      "A multi-tenant quality-control system for a group of four sister marketing companies. A weekly 12-point audit turns into a weighted score, open issues, and executive reports. I built the .NET Clean Architecture backend, SQL Server schema, RBAC, and real-time React interface.",
-    stats: "105 endpoints · 7 roles · 25 screens",
-    statsHover: "endpoints: 105 · roles: 7 · screens: 25",
-    badge: "Demo screens with mock data",
-    techStack: [".NET", "React", "SignalR", "SQL Server"],
-    accentColor: "#2D3961",
-    engine:
-      "4-Layer Clean Architecture with a weighted 100-point scoring engine (IQcScoringEngine), automated role-based escalation matrix (CEO, QC Manager, Auditor), PBKDF2-HMAC-SHA512 auth, and real-time SignalR telemetry.",
-    surface:
-      "High-density multi-tenant command dashboard, live critical escalation banners, interactive 12-axis audit forms, and automated Arabic/English executive PDF reporting.",
-    primaryImage: {
-      src: "/assets/harvest/projects/qc/qc_homepage.webp",
-      alt: "QC.System Real-Time Enterprise Quality Control Dashboard",
-      caption: "Executive Portal & Multi-Agency Quality Telemetry",
-      isPrimary: true,
-    },
-    gallery: [
-      {
-        src: "/assets/harvest/projects/qc/qc_homepage.webp",
-        alt: "QC.System Multi-Tenant Dashboard",
-        caption: "Multi-Agency Health Index & Client Portfolio",
-      },
-      {
-        src: "/assets/harvest/projects/qc/qc_landing.webp",
-        alt: "QC.System Portal Architecture",
-        caption: "Agency Switcher & Multi-Station Auditing",
-      },
-      {
-        src: "/assets/harvest/projects/qc/qc_login.webp",
-        alt: "Enterprise Authentication Interface",
-        caption: "Role-Based Access Control Terminal (RBAC)",
-      },
-    ],
-  },
-  {
     id: "game-recommender",
     name: "Game Recommender",
     category: "Web",
@@ -634,6 +590,7 @@ export const EXPERIENCE: ExperienceItem[] = [
       "Building and shipping production systems for clients end to end — requirements, build, deployment and handover.",
     highlights: [
       "First Step: bilingual (AR/EN) Astro factory website with a 3D product hero and WhatsApp quote/sample flows, live on the client's custom domain (first-step-pp.com) with Cloudflare hosting and a zero-email-downtime DNS migration.",
+      "QC.System: multi-tenant quality-control system for a group of four sister marketing companies — a weekly 12-point audit becomes a weighted score, open issues and executive reports. .NET Clean Architecture backend, SQL Server, RBAC and a real-time React interface (105 endpoints · 7 roles · 25 screens).",
       "Multi-tenant and client-facing systems across .NET, React/Next.js and Flutter (see Projects).",
     ],
   },
@@ -790,7 +747,7 @@ export const CV_CONTENT: CvContent = {
       summary:
         "Entry-level Backend Software Engineer and 2026 B.Sc. Computer Science and Statistics graduate specializing in C#, .NET 10, and ASP.NET Core Web API. Designed and built production-style REST APIs and backend services using Clean Architecture, CQRS, Entity Framework Core, SQL Server, and PostgreSQL. Project experience includes multi-tenant SaaS, authentication and authorization, real-time applications, API integrations, caching, and automated integration testing.",
       projectFilter: "Web",
-      projectIds: ["tarabeza-lms", "qc-system", "ludova", "jorati", "fpl-scout", "custom-api-mocker"],
+      projectIds: ["tarabeza-lms", "ludova", "jorati", "fpl-scout", "custom-api-mocker"],
       maxProjects: 6,
       skills: [
         { group: "Programming Languages", items: "C#, SQL, T-SQL" },
