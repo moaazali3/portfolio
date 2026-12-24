@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Hero from "@/components/Hero";
 import AboutSection from "@/components/sections/AboutSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
+import ExperienceSection from "@/components/sections/ExperienceSection";
 import HowIWorkSection from "@/components/sections/HowIWorkSection";
 import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/sections/Footer";
@@ -92,7 +93,10 @@ export default function Home() {
         />
       </div>
 
-      {/* Section 3: About */}
+      {/* Section 3: Experience (separate from Projects) */}
+      <ExperienceSection />
+
+      {/* Section 4: About */}
       <AboutSection />
 
       {/* Section 4: How I work */}

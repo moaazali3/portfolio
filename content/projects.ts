@@ -77,6 +77,15 @@ export interface ProcessStep {
   body: string;
 }
 
+export interface ExperienceItem {
+  id: string;
+  role: string;
+  org: string;
+  period: string;
+  summary: string;
+  highlights: string[];
+}
+
 export type CvTrackId = "general" | "backend" | "flutter" | "data";
 
 export interface CvTrackConfig {
@@ -111,6 +120,45 @@ export interface CvContent {
  * Flutter Mobile, and Data Analysis.
  */
 export const PROJECTS: Project[] = [
+  {
+    id: "first-step",
+    name: "First Step",
+    category: "Web",
+    categories: ["Web"],
+    tagline:
+      "Bilingual factory website for a B2B medical & pharmaceutical plastic-packaging manufacturer, built around a 3D eye-drop bottle.",
+    period: "2026",
+    link: "https://first-step-pp.com",
+    badge: "Client work · Live on custom domain",
+    description:
+      "A bilingual Arabic (RTL) / English website for a new Egyptian factory making medical plastic packaging. Instead of an ordinary landing page, the hero is the factory's main product — a 3-part eye-drop bottle modelled in 3D over about a week to match the real product — with product pages and WhatsApp quote/sample request flows. Live on its custom domain since 22 Dec 2026.",
+    stats: "2 languages · 4 products · 1 custom domain",
+    statsHover: "languages: AR/EN RTL · products: 4 · hosting: Cloudflare",
+    techStack: ["Astro", "TypeScript", "3D Product Model", "Cloudflare", "SEO"],
+    accentColor: "#1D4E78",
+    engine:
+      "Astro bilingual build (AR/EN with RTL, hreflang, sitemap and structured data, verified in Google Search Console), deployed on Cloudflare with the client's custom domain and HTTPS. The DNS migration was done with zero email downtime, and WhatsApp deep links carry prefilled quote/sample messages per product.",
+    surface:
+      "Product-first design: the eye-drop bottle 3D model is the hero, with closed/cap/exploded states, blueprint-style technical framing, and one-tap WhatsApp quote and sample requests instead of a generic contact form.",
+    primaryImage: {
+      src: "https://first-step-pp.com/models/dropper-closed.png",
+      alt: "First Step 3-part eye-drop bottle 3D model from the live factory website",
+      caption: "3D Eye-Drop Bottle Hero · Live at first-step-pp.com",
+      isPrimary: true,
+    },
+    gallery: [
+      {
+        src: "https://first-step-pp.com/models/dropper-closed.png",
+        alt: "First Step eye-drop bottle, closed state",
+        caption: "Eye-Drop Bottle — Closed State",
+      },
+      {
+        src: "https://first-step-pp.com/models/dropper-exploded.png",
+        alt: "First Step eye-drop bottle, exploded view of its 3 parts",
+        caption: "Eye-Drop Bottle — Exploded 3-Part View",
+      },
+    ],
+  },
   {
     id: "jorati",
     name: "Jor'ati (جرعتي)",
@@ -568,6 +616,61 @@ export const PROJECTS: Project[] = [
         alt: "Custom API Mocker Console",
         caption: "Instant JSON Payload Editor & Dynamic Endpoint Generator",
       },
+    ],
+  },
+];
+
+
+/**
+ * Experience — real roles/training, separate from built Projects above.
+ */
+export const EXPERIENCE: ExperienceItem[] = [
+  {
+    id: "freelance-software",
+    role: "Freelance Software Developer",
+    org: "Client work",
+    period: "2026 – Present",
+    summary:
+      "Building and shipping production systems for clients end to end — requirements, build, deployment and handover.",
+    highlights: [
+      "First Step: bilingual (AR/EN) Astro factory website with a 3D product hero and WhatsApp quote/sample flows, live on the client's custom domain (first-step-pp.com) with Cloudflare hosting and a zero-email-downtime DNS migration.",
+      "Multi-tenant and client-facing systems across .NET, React/Next.js and Flutter (see Projects).",
+    ],
+  },
+  {
+    id: "depi-fullstack",
+    role: "Full Stack Development Track",
+    org: "Digital Egypt Pioneers Initiative (DEPI)",
+    period: "Jun – Dec 2026",
+    summary:
+      "Six-month internship track in full-stack development; track project was Tarabeza, a multi-tenant SaaS LMS.",
+    highlights: [
+      "ASP.NET Core (.NET 10), EF Core, SQL Server, React + TypeScript.",
+      "Multi-tenant data isolation, join-code groups and integration tests.",
+    ],
+  },
+  {
+    id: "depi-data",
+    role: "Data Analysis & Power BI Track",
+    org: "Digital Egypt Pioneers Initiative (DEPI)",
+    period: "Jun – Dec 2025",
+    summary:
+      "Six-month internship track in data analysis and BI; final project won Best Project.",
+    highlights: [
+      "SQL Server, Power Query, star-schema modelling over 2M+ rows, Power BI/DAX and Tableau.",
+      "Best Project Award for the Apple Retail Sales Analysis dashboard.",
+    ],
+  },
+  {
+    id: "computer-maintenance",
+    role: "Freelance Computer Maintenance Technician",
+    org: "Shops & individual clients",
+    period: "~6 months equivalent",
+    summary:
+      "On-call hardware and software support for shops and individual clients.",
+    highlights: [
+      "Hardware troubleshooting, Windows setup/repair, IP/networking and LAN/Wi-Fi issues.",
+      "Client-facing support in Arabic and English.",
     ],
   },
 ];
